@@ -72,6 +72,13 @@ function legacy(title, path, selector, filter) {
   frame.onload = () => {
     const doc = frame.contentDocument
     if (!doc) return
+    // A home link inside a game should return to the existing WebGL scene.
+    doc.querySelectorAll('a[href="index.html"]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault()
+        dialog.close()
+      })
+    })
     if (filter) doc.querySelector('[data-filter=' + filter + ']')?.click()
     const target = doc.querySelector(selector || 'body')
     if (target) setTimeout(() => target.scrollIntoView({ behavior: 'instant' }), 80)
@@ -390,7 +397,7 @@ export function setup(view) {
         view.toggleQuality()
         e.currentTarget.textContent = 'Grafik: ' + view.quality
       })
-      main.insertAdjacentHTML('beforeend', '<p><a href="index.html">Zur klassischen Website →</a></p>')
+      main.insertAdjacentHTML('beforeend', '<p><a href="klassisch.html">Zur klassischen Website →</a></p>')
     },
     'menu',
     false,

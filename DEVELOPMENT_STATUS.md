@@ -1,6 +1,6 @@
 # Darias Traumwohnung 2.0
 
-**Entwicklungsstand auf `traumwohnung-v2`** · Spielbare Vorabversion für den Gerätetest. Der Einstieg ist [traumwohnung.html](traumwohnung.html). Die bisherige Website startet weiterhin über `index.html`. Es gab keine Umstellung von GitHub Pages.
+**Veröffentlichung auf `main`** · [3D-Startseite](https://nilsundso.github.io/Daria/) und [klassische Website](https://nilsundso.github.io/Daria/klassisch.html). Die bisherige Adresse `traumwohnung.html` führt zur neuen Startseite. Der letzte klassische Stand liegt auf `backup/vor-traumwohnung-a45b967`.
 
 ![Sommeransicht der Wohnung mit Garten](docs/wohnung/day.jpg)
 
@@ -13,7 +13,7 @@ Die Aufnahmen stammen aus dem Browser. Für die grüne Wiese wurde Sommer gewäh
 Mit installiertem Git und Python 3 in einem freien Ordner ausführen.
 
 ```sh
-git clone --branch traumwohnung-v2 --single-branch --depth 1 https://github.com/Nilsundso/Daria.git Daria-Vorschau
+git clone --branch main --single-branch --depth 1 https://github.com/Nilsundso/Daria.git Daria-Vorschau
 cd Daria-Vorschau
 python3 -m http.server 8111 --bind 127.0.0.1
 ```
@@ -63,13 +63,13 @@ python3 tests/camera.py
 python3 tests/objects.py
 ```
 
-## Grenzen und nächste Schritte vor einer Freigabe
+## Grenzen und nächste Schritte für weitere Verbesserungen
 
 1. **Echte Geräte prüfen.** Die Touch-Tests liefen in der Emulation. Auf iOS Safari und Android Chrome Hoch- und Querformat, Pinch, Vollbild, Ton, Galerie-Upload und Wiederherstellung nach App-Wechsel prüfen. Auch Desktop-Firefox und Safari stehen aus.
 2. **Rendering messen.** In der Cloud benötigte die lokale Desktop-Ansicht mit Software-WebGL rund fünf bis sieben Sekunden bis zum ersten gerenderten Bild. Die Animation war dort langsam. Das ist keine Messung auf einem echten Smartphone oder einer Hardware-GPU. Auf Zielgeräten Bildzeiten und Speicher bei Kamerafahrt, Niederschlag und Nacht erfassen. Bei Bedarf die gleichzeitigen Punktlichter und die Detailstufe kleiner Pflanzen weiter reduzieren. Die aktuelle Automatik senkt bei langen Bildzeiten die Auflösung.
 3. **Grafik und Bedienung verfeinern.** Die Tiere sind stilisierte eigene Modelle mit festgelegten Laufbahnen. Die Kamera blendet Wände und bei Nahansicht der hinteren Räume die vordere Einrichtung aus. Bei extrem flachen Winkeln können Möbel und Bäume noch die Sicht verdecken. Schatten sind überwiegend statisch, die Tiere verwenden mitbewegte Kontaktschatten.
 4. **Dienste testen.** In einem normalen Browser die Playlist und die vier Videos inklusive Vollbild und externem Link mit den gewünschten Konten testen. Eine vollständige Wiedergabe ist weder durch einen erfolgreichen HTTP-Abruf noch durch korrekt erzeugte Frames belegt.
-5. **Vor einer Veröffentlichung** die persönlichen Texte, Bilder und die gewünschte Einstiegsseite gemeinsam prüfen. Die bestehende Website ist unverändert. Eine Veröffentlichung erfordert eine eigene Entscheidung.
+5. **Rückkehr zur klassischen Ansicht.** Über das Menü „Zur klassischen Website“ wählen. Vorhandene Kapitel-Links und `?tv=1` führen ebenfalls zur klassischen Ansicht.
 
 ## Orientierung im Code
 
