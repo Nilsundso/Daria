@@ -45,7 +45,7 @@ footer{text-align:center;padding:20px 10px 45px;color:#906f80}
 @media(max-width:560px){.wrap{width:calc(100% - 22px)}.panel{border-radius:23px;padding:19px}.rec{padding:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-</head>
+<link rel="stylesheet" href="universe.css"></head>
 <body>
 <header class="wrap">
   <div class="eyebrow">Zusammen spielen ist doppelt schön</div>
@@ -160,13 +160,17 @@ const videoGames = [
 ];
 const platformNames={switch:'Switch',switch2:'Switch 2',ps5:'PS5',pc:'PC'};
 const platformClasses={switch:'switch',switch2:'switch',ps5:'ps',pc:'pc'};
+const steamIds={'Boomerang Fu':965680,'Split Fiction':2001120,'It Takes Two':1426210,'Sonic Racing: CrossWorlds':2486820,'Helldivers 2':553850,'Returnal':1649240,'Baldur’s Gate 3':1086940,'Diablo IV':2344520,'Tekken 8':1778820,'Deep Rock Galactic':548430,'Lethal Company':1966720,'Phasmophobia':739630,'Valheim':892970,'Terraria':105600,'Sea of Thieves':1172620,'Don’t Starve Together':322330,'Left 4 Dead 2':550,'Tabletop Simulator':286160,'Age of Empires IV':1466860,'Sackboy: A Big Adventure':1599660};
+const artworkTitles={'Codenames: Duett':'Codenames (board game)','Dorfromantik – Das Brettspiel':'Dorfromantik: The Board Game','EXIT – Das Spiel':'Exit: The Game','Die Crew: Reist gemeinsam zum 9. Planeten':'The Crew: The Quest for Planet Nine','Kirby und das vergessene Land – Switch 2 Edition':'Kirby and the Forgotten Land','Hyrule Warriors: Chronik der Versiegelung':'Hyrule Warriors: Age of Imprisonment','Ghost of Tsushima – Legends':'Ghost of Tsushima','6 nimmt!':'6 nimmt!','The Mind':'The Mind (card game)','Patchwork':'Patchwork (board game)','Jaipur':'Jaipur (board game)','Cascadia':'Cascadia (board game)','Azul':'Azul (board game)','Pandemic':'Pandemic (board game)','Wingspan':'Wingspan (board game)','Dixit':'Dixit (board game)','Mysterium':'Mysterium (board game)','Carcassonne':'Carcassonne (board game)','Sky Team':'Sky Team (board game)','Just One':'Just One (board game)'};
+async function findArtwork(name){const title=artworkTitles[name]||name;const u='https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles='+encodeURIComponent(title);const r=await fetch(u);if(!r.ok)return null;const d=await r.json();const page=Object.values(d.query.pages)[0];return page.thumbnail&&page.thumbnail.source;}
+function decorateGame(card,g){const img=document.createElement('img');img.className='cover';img.alt=g.name;img.loading='lazy';const slug=g.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');const fallback=()=>{const el=document.createElement('a');el.className='cover-fallback';el.textContent='Spielcover ansehen ↗';el.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(g.name+' Spiel Cover');el.target='_blank';el.rel='noopener';img.replaceWith(el)};img.onerror=()=>{if(steamIds[g.name]&&!img.dataset.remote){img.dataset.remote='1';img.src='https://cdn.cloudflare.steamstatic.com/steam/apps/'+steamIds[g.name]+'/header.jpg'}else if(!img.dataset.wiki){img.dataset.wiki='1';findArtwork(g.name).then(url=>{if(url)img.src=url;else fallback()}).catch(fallback)}else fallback()};img.src='cover/'+slug+'.jpg';card.prepend(img);const fav=document.createElement('button');fav.className='favorite';let saved=false;try{saved=localStorage.getItem('fav:'+g.name)==='1'}catch(e){}function label(){fav.textContent=saved?'♥ Favorit':'♡ Favorit';fav.setAttribute('aria-pressed',String(saved))}label();fav.onclick=()=>{saved=!saved;try{localStorage.setItem('fav:'+g.name,saved?'1':'0')}catch(e){}label()};card.append(fav)}
 function renderVideo(filter='all'){
  const host=document.getElementById('video-list');host.innerHTML='';
  videoGames.filter(g=>filter==='all'||g.platforms.includes(filter)).forEach(g=>{
   const card=document.createElement('article');card.className='rec';
   const tags=g.platforms.map(p=>`<span class="tag ${platformClasses[p]}">${platformNames[p]}</span>`).join('');
   card.innerHTML=`<h3>${g.name}</h3><p>${g.desc}</p><p><strong>${g.type}</strong> · ${g.players}</p><div>${tags}</div>`;
-  host.append(card);
+  decorateGame(card,g);host.append(card);
  });
 }
 document.querySelectorAll('#platform-filters button').forEach(button=>button.addEventListener('click',()=>{
@@ -205,7 +209,7 @@ function renderBoard(filter='all'){
  boardGames.filter(g=>filter==='all'||g.mood.includes(filter)).forEach(g=>{
   const card=document.createElement('article');card.className='rec';
   card.innerHTML=`<h3>${g.name}</h3><p>${g.desc}</p><p><strong>${g.time}</strong> · ${g.players} Spieler</p><div>${g.mood.map(m=>`<span class="tag">${({kurz:'Kurz & locker',kooperativ:'Kooperativ',strategie:'Strategie',party:'Party'})[m]}</span>`).join('')}</div>`;
-  host.append(card);
+  decorateGame(card,g);host.append(card);
  });
 }
 document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{
@@ -229,4 +233,4 @@ function startReaction(){clearTimeout(reactionTimer);reactionState='waiting';rea
 function tapReaction(){if(reactionState==='idle'){startReaction();return}if(reactionState==='waiting'){clearTimeout(reactionTimer);reactionState='idle';reactionText.textContent='Zu früh! Nochmal versuchen';reactionStatus.textContent='Geduld zahlt sich aus 😄';reactionArea.style.background='';return}if(reactionState==='ready'){const ms=Math.round(performance.now()-reactionStart);reactionState='idle';reactionText.textContent='Tippe hier zum Starten 💗';reactionStatus.textContent=`Deine Reaktionszeit: ${ms} ms ${ms<250?'Wow, blitzschnell! ⚡':'Stark! Noch eine Runde?'}`;reactionArea.style.background=''}}
 reactionArea.addEventListener('click',tapReaction);reactionArea.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapReaction()}});document.getElementById('reaction-start').addEventListener('click',startReaction);
 </script>
-</body></html>
+<script src="universe.js"></script></body></html>
