@@ -66,6 +66,9 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('audio').currentTime>0")
     assert ev("model.state.music")
     print('Six tracks played')
+    page.locator('#close').click()
+    page.wait_for_timeout(450)
+    assert ev('model.state.music && !document.querySelector("audio").paused')
     for key in ['pc','switch','switch2','ps5']:
         open_action(key)
         frame().locator('[data-filter='+key+'].active').wait_for(state='attached')

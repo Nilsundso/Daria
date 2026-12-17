@@ -1,26 +1,60 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Unser Zuhause · Daria &amp; Nils</title>
-<link rel="stylesheet" href="wohnung/home.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='29' fill='%23c96446'%3E♥%3C/text%3E%3C/svg%3E">
-<script type="importmap">{"imports":{"three":"./wohnung/vendor/three.module.min.js"}}</script>
-</head>
-<body>
-<header><svg viewBox="0 0 64 64" width="56" aria-hidden="true"><path d="M7 30 32 8l25 22M14 26v28h36V26" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 46C9 32 27 23 32 32 37 23 55 32 32 46" fill="#cf7052"/></svg><div><h1>Unser Zuhause</h1><small>DARIA &amp; NILS</small></div></header>
-<div id="tools"></div>
-<div id="camera"></div>
-<div id="dock"><div id="actions"></div><nav aria-label="Räume"></nav></div>
-<span id="tip" hidden></span><output id="message" hidden></output>
-<dialog><div class="title"><h2></h2><button aria-label="Schließen" id="close">×</button></div><main></main></dialog>
-<audio controls preload="none" hidden></audio>
-<div id="loading">Wir machen es gemütlich …<br><a href="index.html">Zur klassischen Website</a></div>
-<script type="module">
-import('./wohnung/main.js').catch(e=>{
-console.error(e)
-document.querySelector('#loading').firstChild.textContent='Die 3D-Ansicht konnte nicht starten. Bitte prüfe WebGL oder versuche es in einem aktuellen Browser.'
-})
-</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unser Zuhause · Daria &amp; Nils</title>
+    <link rel="stylesheet" href="wohnung/home.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='29' fill='%23c96446'%3E♥%3C/text%3E%3C/svg%3E"
+    />
+    <script type="importmap">
+      { "imports": { "three": "./wohnung/vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 64 64" width="56" aria-hidden="true">
+        <path
+          d="M7 30 32 8l25 22M14 26v28h36V26"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path d="M32 46C9 32 27 23 32 32 37 23 55 32 32 46" fill="#cf7052" />
+      </svg>
+      <div>
+        <h1>Unser Zuhause</h1>
+        <small>DARIA &amp; NILS</small>
+      </div>
+    </header>
+    <div id="tools"></div>
+    <div id="camera"></div>
+    <div id="dock">
+      <div id="actions"></div>
+      <nav aria-label="Räume"></nav>
+    </div>
+    <span id="tip" hidden></span><output id="message" hidden></output>
+    <dialog>
+      <div class="title">
+        <h2></h2>
+        <button aria-label="Schließen" id="close">×</button>
+      </div>
+      <main></main>
+      <audio controls preload="none" hidden></audio>
+    </dialog>
+    <div id="loading">
+      Wir machen es gemütlich …<br /><a href="index.html">Zur klassischen Website</a>
+    </div>
+    <script type="module">
+      import('./wohnung/main.js').catch((e) => {
+        console.error(e)
+        document.querySelector('#loading').firstChild.textContent =
+          'Die 3D-Ansicht konnte nicht starten. Bitte prüfe WebGL oder versuche es in einem aktuellen Browser.'
+      })
+    </script>
+  </body>
+</html>
