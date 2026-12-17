@@ -12,7 +12,7 @@ export const scene=new T.Scene(), ticks=[], walls=[], lights=[], rooms=[
  ['Bad',6.75,-4.5,4.5,5,'bath'],
  ['Garten',0,6.6,18,5.2,'cow hippo quiz']
 ].map(([name,x,z,w,d,actions],id)=>({name,x,z,w,d,actions:actions.split(' '),id}))
-export const state={fire:true,tv:false,music:false,bath:false,night:0,season:0,weather:0}
+export const state={shadows:false,fire:true,tv:false,music:false,bath:false,night:0,season:0,weather:0}
 export const oak=0xb47c50, honey=0xd7a36e, walnut=0x673f30, milk=0xfff4dc, ivory=0xecd9bc, sage=0x799880, pine=0x32534a, rust=0xce6750, gold=0xe7ad53, ink=0x292635, rose=0xe89c8c, leaf=0x50854c
 export const pi=Math.PI, sin=Math.sin, cos=Math.cos
 let seed=18
@@ -72,15 +72,16 @@ export function batch(root){
  id=o.userData.action??id
  if(o!==root&&o.userData.dynamic){if(o.isGroup)batch(o);if(o.userData.soft)o.traverse(c=>c.castShadow=false);return}
  if(o.isMesh){
- const mat=o.material, painted=!mat.map&&!mat.isMeshBasicMaterial&&!mat.userData.live
+ const mat=o.material, painted=!mat.transparent&&!mat.map&&!mat.isMeshBasicMaterial&&!mat.userData.live
  const key=painted?'solid':mat
  if(!bins.has(key))bins.set(key,{parts:[],ids:[],end:0})
  const b=bins.get(key)
- const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+ const g=o.geometry.clone()
+ if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld))
  const count=g.attributes.position.count
  if(painted){const colors=new Float32Array(count*3);for(let i=0;i<colors.length;i+=3)mat.color.toArray(colors,i);g.setAttribute('color',new T.BufferAttribute(colors,3))}
- b.parts.push(g);b.end+=count/3;b.ids.push([b.end,id]);o.removeFromParent()
+ b.parts.push(g);b.end+=g.index.count/3;b.ids.push([b.end,id]);o.removeFromParent()
  }else for(const ch of [...o.children])collect(ch,id)
  }
  collect(root)

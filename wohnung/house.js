@@ -3,6 +3,15 @@ import {scene,rooms,box,ball,rod,cyl,ring,group,moving,shadow,glow,walls,random,
 import {floor,plant,lamp,rug,table,chair,shelf,cup,heart,picture,pattern} from './decor.js'
 
 const wood=floor('#e1b380'), tile=floor('#c8d6ca',true)
+const wallpaper=pattern('#3a3b6b',(c,n)=>{
+ for(let i=0;i<97;i++){c.fillStyle='#ffe1ca';c.fillRect(random()*n,random()*n,3,5)}
+ c.beginPath();c.arc(317,231,96,0,2*pi);c.fillStyle='#efadc4';c.fill()
+ for(let j=0;j<3;j++){
+ c.beginPath();c.moveTo(0,n)
+ for(let i=0;i<=n;i++)c.lineTo(i,322+j*64+sin(i/78+j*2)*52)
+ c.lineTo(n,n);c.fillStyle=['#a783c4','#645ca2','#29253d'][j];c.fill()
+ }
+})
 const art=pattern('#ffdeb0',(c,n)=>{
  c.fillStyle='#ed8054';c.beginPath();c.arc(310,169,94,0,2*pi);c.fill()
  for(let j=0;j<3;j++){
@@ -44,7 +53,13 @@ function wall(x,z,length,a,color,kind,opening=false,window=false){
  for(const s of [-1,1]){panel(shift+s*(w-s*shift)/2+s*.59,w-s*shift);box(g,shift+s*.59,1.19,0,.105,2.38,.22,oak)}
  box(g,shift,2.62,0,1.2,.53,.16,color);box(g,shift,2.34,0,1.3,.12,.23,oak)
  const door={door:true,on:false},d=group(g,shift-.54,0,0,0,door)
- moving(d,(t,dt)=>d.rotation.y+=((door.on?(shift?1.5:-1.5):0)-d.rotation.y)*Math.min(1,dt*6))
+ moving(d,(t,dt)=>{
+ const diff=(door.on?(shift?1.5:-1.5):0)-d.rotation.y
+ if(Math.abs(diff)>.002){
+ d.rotation.y+=diff*Math.min(1,dt*6)
+ if(Math.abs(diff)<.03||dt>=1/6)state.shadows=true
+ }
+ })
  box(d,.53,1.14,0,1.056,2.27,.09,honey,.025)
  for(const s of [-1,1]){
  for(const y of [.56,1.66])box(d,.53,y,.049*s,.83,.88,.03,oak,.014)
@@ -122,7 +137,6 @@ function bedroom(p){
  const t=table(bed,s*2.08,-1.62,.93,.86,.75)
  box(t,0,.53,0,.89,.23,.78,oak,.055);ball(t,0,.55,.41,.057,.057,.05,gold)
  lamp(t,0,-.084,.75)
- picture(p,s*1.06,2.24,-2.85,.8,.97,art)
  }
  box(bed,0,.966,.56,3.09,.425,2.75,0x88a994,.21)
  box(bed,0,1.162,-.56,3.08,.208,.51,ivory,.102)
@@ -136,7 +150,7 @@ function bedroom(p){
  const note=group(bed,.62,1.23,.2,-.25,'letter')
  box(note,0,0,0,.59,.04,.41,milk);heart(note,0,.03,0,.087,'letter').rotation.x=-pi/2
 }
-function kitchen(p){
+function kitchen(p,back){
  for(let i=0;i<4;i++){
  const x=-1.29+i*.81
  box(p,x,.5,-2.39,.8,.94,1,sage,.034)
@@ -159,7 +173,7 @@ function kitchen(p){
  for(const a of [-1,1])ball(machine,a*.13,.55,.362,.05,.05,.04,gold)
  cup(machine,0,.024,.35)
  plant(p,1.15,-2.5,.75,1.1,rust)
- picture(p,1,2.09,-2.83,1.28,.84,art)
+ picture(back,.17,2.19,.17,1.28,.84,art)
  const island=group(p,-.58,0,-.38)
  box(island,0,.54,0,3.32,1,1.05,oak,.054)
  for(let i=-12;i<=12;i++)box(island,i*.13,.54,.53,.075,.93,.06,honey)
@@ -174,9 +188,9 @@ function kitchen(p){
  chair(dining,a*1.26,0,a*pi/2,ivory)
  cyl(dining,a*.68,.97,0,.24,.04,milk)
  }
- plant(dining,0,0,.48,.96,rust);plant(p,-2.36,2.19,1.14)
+ plant(dining,0,0,.48,.96,rust);lamp(p,-2.38,1.94,0,true)
 }
-function music(p){
+function music(p,back){
  rug(p,0,.41,3.29,3.05,'#c38b63')
  const deck=group(p,0,0,-1.71,0,'music')
  table(deck,0,0,2.09,.97,.94)
@@ -194,7 +208,7 @@ function music(p){
  for(let i=0;i<4;i++)ring(vinyl,0,.019,0,.19+i*.052,.006,0x484555)
  moving(vinyl,(t,dt)=>{if(state.music)vinyl.rotation.y-=dt*3.49})
  rod(deck,[.45,1.17,-.28],[.15,1.17,.155],.031,gold)
- const records=group(p,0,1.98,-2.3,0,'spotify')
+ const records=group(back,0,1.98,.2,0,'spotify')
  for(let i=-1;i<=1;i++){
  cyl(records,i*.88,0,0,.396,.061,ink).rotation.x=pi/2
  cyl(records,i*.88,0,.039,.127,.02,[rust,gold,sage][i+1]).rotation.x=pi/2
@@ -210,7 +224,7 @@ function gaming(p){
  for(const s of [-1,1]){
  const m=group(g,s*.68,0,-.306,-s*.13)
  cyl(m,0,1.14,0,.061,.55,ink);box(m,0,1.595,0,1.34,.83,.115,ink,.048)
- box(m,0,1.595,.066,1.25,.73,.018,art)
+ box(m,0,1.595,.066,1.25,.73,.018,wallpaper)
  box(g,s*.57,.927,.18,.81,.069,.29,ink,.027)
  for(let j=0;j<10;j++)box(g,s*.57-.34+j*.076,.965,.18,.056,.015,.19,0xb7accf)
  chair(p,s*.79,-.08,s*.16,0x3c3b55,true)
@@ -224,7 +238,7 @@ function gaming(p){
  for(const s of [-1,1]){
  const sw=group(bench,s*.911,.917,0,0,s===1?'switch2':'switch')
  sw.rotation.x=-.3;box(sw,0,0,0,.83,.47,.099,ink,.047)
- box(sw,0,0,.056,.736,.39,.018,art)
+ box(sw,0,0,.056,.736,.39,.018,s>0?wallpaper:art)
  for(const a of [-1,1]){
  box(sw,a*.479,0,0,.165,.47,.117,s>0?ink:a>0?rust:0x36b8c5,.054)
  ball(sw,a*.48,.08*a,.071,.044,.044,.032,s>0?a>0?rust:0x36b8c5:ink)
@@ -234,12 +248,12 @@ function gaming(p){
  }
  box(bench,0,.75,0,.26,.13,.15,milk,.048)
 }
-function office(p){
+function office(p,back){
  rug(p,0,.56,3.39,2.64,'#b89868')
  const desk=table(p,.52,-1.36,2.92,1.29,.89)
  shelf(p,-1.52,-2.22,1.136);lamp(desk,1,-.17,.9)
  chair(p,.48,-.17,.25,sage)
- const cal=group(p,.21,1.95,-2.29,0,'calendar')
+ const cal=group(back,.21,1.95,.21,0,'calendar')
  box(cal,0,0,0,1.37,1.48,.078,walnut,.037)
  const paper=pattern('#fff5dc',(c,n)=>{
  c.fillStyle='#cb6652';c.fillRect(0,0,n,108);c.fillStyle='white';c.font='bold 56px Georgia';c.textAlign='center'
@@ -252,7 +266,7 @@ function office(p){
  for(let i=0;i<3;i++)box(desk,0,.95+i*.09,.046,.83,.083,.62,[pine,rose,milk][i],.033).rotation.y=i*.14
  desk.userData.action='boards';cup(desk,-.83,.89,.24);plant(p,1.62,1.48,1.15);heart(desk,.11,1.213,.086,.104)
 }
-function bath(p){
+function bath(p,back){
  const tub=group(p,-.73,0,.83,0,'bath')
  shadow(tub,0,0,3.74,2.3)
  cyl(tub,0,.451,0,.609,.87,milk,.814,48).scale.x*=1.636
@@ -271,21 +285,45 @@ function bath(p){
  rod(p,[1.11,.41,-2.26],[1.11,2.35,-2.26],.036,gold);rod(p,[1.11,2.35,-2.26],[1.11,2.35,-1.62],.036,gold);cyl(p,1.11,2.31,-1.62,.29,.085,gold)
  table(p,-1,-1.87,1.84,.84,.83)
  cyl(p,-1,.946,-1.87,.28,.23,milk,.39)
- cyl(p,-1,1.88,-2.33,.588,.088,0xb6d5d4).rotation.x=pi/2;ring(p,-1,1.88,-2.27,.59,.039,gold).rotation.x=0
- plant(p,1.57,1.24,1.168,0,oak)
+ cyl(p,-1,1.066,-1.87,.312,.019,0xaccdca)
+ rod(p,[-1,.87,-2.21],[-1,1.28,-2.21],.029,gold)
+ rod(p,[-1,1.28,-2.21],[-1,1.28,-1.93],.029,gold)
+ for(let i=0;i<3;i++)box(p,-.45,.89+.105*i,-1.84,.39,.102,.5,i%2?ivory:sage,.05)
+ cyl(back,-1,1.88,.17,.588,.088,0xb6d5d4).rotation.x=pi/2;ring(back,-1,1.88,.23,.59,.039,gold).rotation.x=0
+ plant(p,1.57,1.24,1.168,0,oak);lamp(p,-1.71,-1.78,.84)
 }
 export function build(){
  box(scene,0,-.24,-1.5,18.3,.42,11.31,walnut,.116)
  const colors=[0xc3cfab,0xf5dfbe,0xeccab6,0xb7caae,0xbcb3cb,0xe2c69a,0xb0ccc6]
  for(const r of rooms.slice(0,7)){
- const p=moving(group(scene,r.x,0,r.z,0,r.id))
- box(p,0,-.04,0,r.w,.08,r.d,r.id===6?tile:wood)
+ const p=moving(group(scene,r.x,0,r.z,0,r.id));r.furniture=p
+ box(group(scene,r.x,0,r.z,0,r.id),0,-.04,0,r.w,.08,r.d,r.id===6?tile:wood)
  const back=wall(r.x,r.z-r.d/2,r.w,0,colors[r.id],r.id<3?'middle':'back',r.id===1?false:r.id===0?'right':false)
- if(r.id===2)picture(back,0,2.25,.16,1.03,1.05,art)
- ;[kitchen,living,bedroom,music,gaming,office,bath][r.id](p)
+ if(r.id===2){portrait(back,0,2.23,1,1.06,'4.jpg');portrait(back,-1,2.23,.81,.94,'2.jpg');portrait(back,1,2.23,.81,.94,'5.jpg')}
+ ;[kitchen,living,bedroom,music,gaming,office,bath][r.id](p,back)
  }
  for(const x of [-9,9])for(const [z,len] of [[-4.5,5],[1,6]])wall(x,z,len,-Math.sign(x)*pi/2,milk,'side',false,true)
  for(const x of [-4.5,0,4.5])wall(x,-4.5,5,pi/2,ivory,'partition',true)
  for(const x of [-3,3])wall(x,1,6,pi/2,ivory,'partition',true)
  for(const x of [-6,0,6])wall(x,4,6,pi,milk,'front',x===0,x!==0)
+}
+
+// Load personal pictures locally only on the first bedroom visit.
+// Texture transforms keep the original proportions inside the frames.
+const photoFrames=[]
+export function loadPhotos(){
+ for(const {mat,file,aspect} of photoFrames.splice(0)){
+ new T.TextureLoader().load(file,tex=>{
+ const ratio=tex.image.width/tex.image.height
+ tex.colorSpace=T.SRGBColorSpace
+ tex.repeat.set(Math.min(1,aspect/ratio),Math.min(1,ratio/aspect))
+ tex.offset.set((1-tex.repeat.x)/2,(1-tex.repeat.y)/2)
+ mat.map=tex;mat.needsUpdate=true
+ },undefined,()=>{/* Keep the illustrated landscape if offline. */})
+ }
+}
+function portrait(p,x,y,w,h,file){
+ const mat=art.clone()
+ photoFrames.push({mat,file,aspect:w/h})
+ picture(group(p,0,0,0,0,'album'),x,y,.16,w,h,mat)
 }

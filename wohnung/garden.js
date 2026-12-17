@@ -9,11 +9,13 @@ const grass=pattern('#90b768',(c,n)=>{
 const foliage=[0x86b245,0x598a44,0x387448].map(color=>{
  const m=new T.MeshStandardMaterial({color});m.userData.live=true;return m
 })
+let holiday
 const now=new Date(),date=(now.getMonth()+1)*100+now.getDate()
 state.season=Math.floor((now.getMonth()+10)%12/3)
 export function season(i){
  state.season=i
- grass.color.set([0xffffc5,0xdafb99,0xffcb77,0xffffff][i])
+ if(holiday)holiday.visible=date===818||date===214||i===Math.floor((now.getMonth()+10)%12/3)
+ grass.color.set([0xffffc5,0xf3ffde,0xffcb77,0xffffff][i])
  grass.map=i===3?null:grass.userData.map;grass.needsUpdate=true
  foliage.forEach((m,k)=>m.color.set([[0xaccc60,0x739c48,0x458456],[0x86b245,0x598a44,0x387448],[0xe29d36,0xc45c31,0x944336],[0xf0f6fa,0x77a596,0x366857]][i][k]))
 }
@@ -93,7 +95,7 @@ function flowers(p,x,z){
 }
 export function garden(){
  const p=moving(group(scene,0,0,0,0,7))
- grass.userData.map=grass.map;season(state.season)
+ grass.userData.live=true;grass.userData.map=grass.map;season(state.season)
  box(p,0,-.677,.9,20,.75,17.42,0x92674c,.35)
  box(p,0,-.265,.9,20.07,.5,17.47,grass,.233)
  for(const s of [-1,1]){
@@ -148,7 +150,7 @@ export function garden(){
  const gleam=glow(0xffed86)
  for(let i=0;i<61;i++)ball(fireflies,random()*17-8.5,random()*1.749,4.591+random()*4,.031,.031,.031,gleam)
  moving(fireflies,t=>{fireflies.visible=state.night>.28;fireflies.position.set(.387*cos(t),.27+.233*sin(t*1.6),.422*sin(t*.8))})
- const special=group(p,-1.422,0,4.797)
+ const special=moving(group(p,-1.422,0,4.797));holiday=special
  if(date===818||date===214)heart(special,0,1,0,.65,'letter')
  else if(date>=1201){
  cyl(special,0,.45,0,.11,.91,oak)

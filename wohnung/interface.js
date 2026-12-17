@@ -32,7 +32,7 @@ function show(title,html='',wide=false){
 }
 $('#close').onclick=()=>dialog.close()
 dialog.onclose=()=>main.replaceChildren()
-dialog.onclick=e=>{if(e.target===dialog&&e.target.getBoundingClientRect().top>e.clientY)dialog.close()}
+dialog.onpointerdown=e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))dialog.close()}
 function legacy(title,path,selector,filter){
  show(title,'',true)
  const frame=document.createElement('iframe');frame.title=title;frame.allowFullscreen=true

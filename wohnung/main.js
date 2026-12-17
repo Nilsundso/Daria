@@ -1,17 +1,17 @@
 import * as T from 'three'
 import {OrbitControls} from './vendor/OrbitControls.js'
 import {scene,batch,rooms,walls,state,ticks,pick,random,pi} from './model.js'
-import {build} from './house.js'
+import {build,loadPhotos} from './house.js'
 import {garden} from './garden.js'
 import {$,setup,dialog,selectRoom,action,title,toast} from './interface.js'
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
 const canvas=renderer.domElement
 document.body.prepend(canvas)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
-const camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
-const orbit=new OrbitControls(camera,canvas)
+export const camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
+export const orbit=new OrbitControls(camera,canvas)
 orbit.enableDamping=true;orbit.dampingFactor=.15;orbit.maxPolarAngle=1.38;orbit.minPolarAngle=.09
-orbit.minZoom=.42;orbit.maxZoom=12;orbit.screenSpacePanning=false
+orbit.minZoom=.48;orbit.maxZoom=12;orbit.screenSpacePanning=false
 const V=T.Vector3,hemisphere=new T.HemisphereLight(0xfffaf0,0xffd5bf,1.58)
 const sun=new T.DirectionalLight(0xffe6bc,2.13)
 sun.position.set(-11,18,8);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<700?1024:2048)
@@ -25,18 +25,18 @@ const wide=()=>innerWidth>850
 function destination(id){
  const r=rooms[id],target=r?new V(r.x,.89,r.z):new V(0,.42,1.19)
  const garden=id===7
- const elev=r?garden?.71:.68:.802,yaw=r?.205:.28
+ const elev=r?garden?.71:r.z<0?.85:.68:.802,yaw=r?.205:.28
  const height=r?Math.max(garden?8:7.8,(garden?(wide()?19:16):r.w+1.6)*innerHeight/innerWidth):span
  if(r&&!wide())target.z+=.39
  return {target,offset:new V().setFromSphericalCoords(40,pi/2-elev,yaw),zoom:span/height}
 }
 function focus(id,instant=false){
- selected=id;selectRoom(id);document.body.classList.toggle('focused',id!==-1)
+ if(id===2)loadPhotos();selected=id;selectRoom(id);document.body.classList.toggle('focused',id!==-1)
  goal=destination(id)
  if(instant){orbit.target.copy(goal.target);camera.position.copy(goal.target).add(goal.offset);camera.zoom=goal.zoom;camera.updateProjectionMatrix();goal=null;orbit.update()}
 }
 function resolution(){
- renderer.setPixelRatio(quality===1?.79:Math.min(devicePixelRatio,quality===2?2:1.55))
+ renderer.setPixelRatio(quality===1?.75:Math.min(devicePixelRatio,quality===2?2:1.55))
  renderer.setSize(innerWidth,innerHeight)
 }
 function resize(){
@@ -63,13 +63,19 @@ function aim(dt){
  }
  orbit.update()
  const back=camera.position.clone().sub(orbit.target).normalize()
+ // Cut away the row between the lens and a rear room, keeping the floor.
+ const cut=orbit.target.z<-2.4&&back.z>.2&&camera.zoom>1.3
+ for(const {furniture} of rooms.slice(0,3)){
+ if(furniture.visible===cut){furniture.visible=!cut;state.shadows=true}
+ }
+ if(state.shadows){renderer.shadowMap.needsUpdate=true;state.shadows=false}
  for(const {g,x,z,kind} of walls){
  const visible=kind==='side'?back.x*x<0:kind==='back'?back.z>0:kind==='front'?back.z<0:kind==='middle'?back.z>.05&&orbit.target.z>-1.9||back.z<-.05&&orbit.target.z<-2:Math.abs(back.x)>.04&&(x-orbit.target.x)*back.x<0
  if(g.visible!==visible){g.visible=visible;renderer.shadowMap.needsUpdate=true}
  }
 }
 const ray=new T.Raycaster(),tip=$('#tip')
-function at(e){
+export function at(e){
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
  for(const hit of ray.intersectObjects(scene.children)){
  if(!hit.object.isMesh)continue
@@ -83,8 +89,8 @@ function at(e){
  }
  }
 }
-let start,hover,active=new Set()
-canvas.addEventListener('pointerdown',e=>{active.add(e.pointerId);start=active.size===1&&e.button===0?e:null})
+let start,hover,tap=false,active=new Set()
+canvas.addEventListener('pointerdown',e=>{tap=false;active.add(e.pointerId);start=active.size===1&&e.button===0?e:null})
 canvas.addEventListener('pointermove',e=>{
  if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)>7)start=null
  if(!e.buttons&&e.pointerType==='mouse')hover=e
@@ -94,7 +100,11 @@ canvas.addEventListener('pointercancel',e=>{active.delete(e.pointerId);start=nul
 canvas.addEventListener('pointerup',e=>{
  active.delete(e.pointerId)
  if(start?.pointerId!==e.pointerId)return
- start=null;tip.hidden=true
+ start=null;tip.hidden=true;tap=true
+})
+canvas.addEventListener('click',e=>{
+ if(!tap)return
+ tap=false
  const id=at(e)
  if(id!=null)typeof id==='number'?focus(id):action(id)
 })
@@ -152,7 +162,7 @@ renderer.setAnimationLoop(ms=>{
  aim(dt);weather(t,dt)
  for(const tick of ticks)tick(t,dt)
  renderer.render(scene,camera)
- if(!frames)canvas.dataset.stats=JSON.stringify(renderer.info.render)
+ 
  if(hover){
  const id=at(hover);canvas.style.cursor=id!=null?'pointer':'grab'
  tip.hidden=id==null
