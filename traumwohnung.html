@@ -1,64 +1,26 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unser Zuhause · Alpha 0.3</title><style>
-*{box-sizing:border-box}body{margin:0;background:#e6ded0;color:#40382f;font:15px system-ui}canvas{display:block;touch-action:none}header{position:absolute;top:20px;left:20px;pointer-events:none}h1{font:normal 32px Georgia;margin:0}header p{margin:5px 0}nav{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;max-width:95vw;overflow:auto;background:#fff9ed;padding:8px;border-radius:12px;box-shadow:0 4px 20px #0002}button,a{font:inherit;color:inherit;background:#eee3d2;border:0;border-radius:6px;padding:10px;white-space:nowrap;cursor:pointer}aside{position:absolute;right:16px;top:16px;background:#fff9ed;padding:16px;border-radius:10px;max-width:220px}aside a{display:inline-block}#error{position:absolute;top:45%;left:10%;right:10%;text-align:center}@media(max-width:600px){header{top:12px;left:12px}h1{font-size:23px}header p{font-size:12px}aside{top:85px;right:10px;font-size:12px;max-width:170px}}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><header><h1>Unser Zuhause</h1><p>Drehen · Zoomen · Entdecken</p></header><aside id="info" hidden><strong id="room"></strong><p id="desc"></p><a id="visit">Öffnen</a></aside><nav id="nav"></nav><div id="error">Die Wohnung wird geladen …</div><script type="module">
-import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const scene=new T.Scene();scene.background=new T.Color(0xe6ded0);const camera=new T.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);camera.position.set(17,19,21);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);document.querySelector('#error').hidden=true;
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);controls.minDistance=5;controls.maxDistance=40;controls.maxPolarAngle=Math.PI*.46;
-scene.add(new T.HemisphereLight(0xfff5df,0x9b8b77,2));const sun=new T.DirectionalLight(0xffe1b5,3);sun.position.set(-8,16,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});scene.add(sun);
-const mats=new Map();function mat(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)}
-function mesh(g,c,x,y,z,parent=scene){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function box(x,y,z,w,h,d,c,p){return mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p)}
-function ball(x,y,z,r,c,p,s=[1,1,1]){const m=mesh(new T.SphereGeometry(r,20,12),c,x,y,z,p);m.scale.set(...s);return m}
-function cyl(x,y,z,r,h,c,p){return mesh(new T.CylinderGeometry(r,r,h,24),c,x,y,z,p)}
-const oak=0xb48b62,cream=0xe8d8c0,white=0xf5eee0,green=0x6d8961,dark=0x383c40;
-box(0,-.36,0,16,.55,13,0x9caf83);box(0,-.08,1,12,.24,9,oak);
-const rooms=[{n:'Wohnzimmer',x:-3,z:3,w:6,d:5,c:0xe5d3b7,url:'lagerfeuer.html',desc:'Kamin und gemütliche Abende'},{n:'Schlafzimmer',x:3,z:3,w:6,d:5,c:0xe5d8ce,url:'index.html',desc:'Unsere Erinnerungen und Bilder'},{n:'Musikzimmer',x:-4,z:-1.5,w:4,d:4,c:0xc9d1bb,url:'index.html',desc:'Unsere gemeinsame Musik'},{n:'Gaming',x:0,z:-1.5,w:4,d:4,c:0xc4c9d4,url:'spiele.html',desc:'Gemeinsam spielen'},{n:'Kalender',x:4,z:-1.5,w:4,d:4,c:0xd9c4a8,url:'index.html',desc:'Ein Bild für jeden Tag'},{n:'Garten',x:0,z:-5,w:12,d:3,c:0x9caf83,url:'tierwelt.html',desc:'Kühe und Nilpferde'}];
-const picks=[],walls=[];for(const r of rooms){const floor=box(r.x,.07,r.z,r.w-.08,.12,r.d-.08,r.c);floor.userData.room=r;picks.push(floor)}
-function wall(x,z,w,d,nx,nz){const m=box(x,1.25,z,w,2.4,d,white);walls.push({m,nx,nz});box(x,.2,z,w,.18,d,oak)}
-wall(-6,1, .14,9,-1,0);wall(6,1,.14,9,1,0);wall(0,5.5,12,.14,0,1);wall(0,-3.5,12,.14,0,-1);wall(0,3,.12,5,1,0);wall(-2,-1.5,.12,4,1,0);wall(2,-1.5,.12,4,1,0);wall(-4.3,.5,3.4,.12,0,1);wall(1.7,.5,3.4,.12,0,1);
-function rug(x,z,w,d,c){box(x,.17,z,w,.035,d,c)}
-function sofa(x,z){box(x,.48,z,2.8,.5,.95,cream);box(x,.9,z+.38,2.8,.8,.25,cream);for(let i=-1;i<=1;i++)box(x+i*.82,.78,z,.78,.2,.7,white);for(const s of [-1,1])box(x+s*1.35,.76,z,.25,.6,1,cream)}
-function table(x,z,w,d){box(x,.72,z,w,.12,d,oak);for(const a of [-1,1])for(const b of [-1,1])box(x+a*(w/2-.12),.4,z+b*(d/2-.12),.09,.65,.09,oak)}
-function plant(x,z){cyl(x,.35,z,.23,.45,0xc17e5b);for(let i=0;i<6;i++)ball(x+Math.cos(i)*.19,.8+(i%2)*.2,z+Math.sin(i)*.19,.26,green,scene,[.8,1.4,.8])}
-rug(-3,3,3.8,3.4,0xc6b69f);sofa(-3,4.4);table(-3,3,1.5,.7);box(-3,.5,1.1,2.7,.65,.5,oak);box(-3,1.15,1.1,2.3,1.25,.12,dark);plant(-5.3,4.7);plant(-.6,1.1);
-rug(3,3,3.5,3.5,0xc3aa9b);box(3,.45,3.6,2.5,.55,3,oak);box(3,.8,3.6,2.4,.28,2.9,white);box(3,.99,3.1,2.4,.15,1.8,0xa9b8a0);box(3,1.1,5,2.6,1.5,.18,cream);for(const s of [-1,1]){box(3+s*.62,1.03,4.55,1,.22,.55,white);table(3+s*1.8,4.7,.65,.65)}plant(5.4,1.1);
-table(-4,-2.5,2.5,.8);box(-4,.85,-2.5,1,.15,.65,dark);const record=cyl(-4, .96,-2.5,.28,.035,0x202020);cyl(-4,.99,-2.5,.08,.02,0xc68a65);rug(-4,-1.1,2.8,1.6,0xe2d6be);plant(-5.5,-2.8);
-table(0,-2.5,2.8,.8);box(0,1.3,-2.5,2,1.1,.12,dark);box(.95,.86,-2.3,.28,.25,.4,white);rug(0,-.8,2.6,1.7,0x8795a7);box(0,.5,-.7,.8,.6,.8,cream);box(0,.95,-.35,.8,.8,.15,cream);
-table(4,-2.5,2.6,.9);box(4,1,-2.5,.8,.45,.12,white);box(4,.5,-.8,.7,.6,.7,cream);plant(5.5,-2.7);
-const pond=ball(3,.05,-5.1,1.2,0x73aeb9,scene,[1.5,.07,.8]);function animal(x,z,c,hippo){const g=new T.Group();g.position.set(x,.12,z);scene.add(g);ball(0,.55,0,.52,c,g,[1.5,1, .85]);ball(.65,.7,0,.34,c,g,[1.1,1,1]);ball(.87,.55,0,.25,hippo?0xa9a0a8:0xe5b5ad,g,[1, .7,1]);for(const a of [-1,1])for(const b of [-1,1])box(a*.38,.24,b*.25,.19,.48,.19,c,g);for(const b of [-1,1]){ball(.7,.82,b*.25,.045,dark,g);ball(.55,1,b*.23,.11,c,g)}if(!hippo){ball(-.22,.72,.35,.27,dark,g,[1,.7,.3]);ball(.25,.55,-.37,.23,dark,g,[1,1,.3])}return g}const cow=animal(-3,-5,white,false),hippo=animal(2,-5.7,0x9290a3,true);for(let i=0;i<12;i++){const x=-5.7+i;ball(x,.28,-6.1,.27,green);ball(x,.53,-6.1,.08,i%2?0xffd18a:0xe9a5ae)}
-
-const brass=0xb69a60,linen=0xf1e8d8;
-function rounded(x,y,z,w,h,d,c){const m=box(x,y,z,w,h,d,c);return m}
-function lamp(x,z){cyl(x,.18,z,.23,.06,brass);cyl(x,.95,z,.035,1.55,brass);mesh(new T.CylinderGeometry(.19,.34,.43,32),linen,x,1.75,z);const l=new T.PointLight(0xffc48a,5,4,2);l.position.set(x,1.55,z);scene.add(l);return l}
-const lamps=[lamp(-5.4,3.8),lamp(5.5,4.7),lamp(-5.5,-.3),lamp(5.5,-.4)];
-function bookcase(x,z){box(x,1,z,1.5,1.8,.35,oak);for(let j=0;j<4;j++){box(x,.25+j*.45,z+.02,1.38,.05,.38,white);for(let i=0;i<8;i++){const h=.22+.05*Math.sin(i*3+j);box(x-.59+i*.16,.28+j*.45+h/2,z+.19,.12,h,.23,[0x8c9b82,0xc3a17f,0x8d7773,0xe3d5bd][(i+j)%4])}}}
-bookcase(-4.9,1.15);bookcase(5.05,-1.7);
-for(let i=0;i<4;i++){const p=ball(-4+i*.65,1.03,4.55,.29,[0xc0a78b,0x8b9b84,0xe8cdbb,0xb9a08c][i],scene,[1,.9,.42]);p.rotation.z=(i%2?.15:-.15)}
-for(let i=0;i<3;i++){box(-3+i*.23,.81,3,.19,.04,.3,[0x8c9b82,0xc3a17f,0x8d7773][i])}
-cyl(-3.5,.87,3.1,.1,.15,white);
-for(let i=0;i<6;i++)box(3,.99,2.4+i*.14,2.35,.025,.025,0x879a82);
-function frame(x,y,z,w,h,rot){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);box(0,0,0,w,h,.05,oak,g);box(0,0,.035,w-.08,h-.08,.02,linen,g);ball(0,0,.05,.16,0xa9b8a0,g,[1.3,1,.05]);return g}
-const frames=[frame(-4.4,1.75,5.38,.65,.8,Math.PI),frame(-3.5,1.75,5.38,.65,.8,Math.PI),frame(3,1.95,5.38,.9,.65,Math.PI)];
-const fireplace=new T.Group();fireplace.position.set(-.7,.15,2.2);scene.add(fireplace);box(0,.5,0,.85,1,.45,0x9c8b7b,fireplace);box(0,.4,.24,.62,.56,.05,dark,fireplace);box(0,1.03,0,1,.12,.55,oak,fireplace);
-const flames=[];for(let i=0;i<5;i++){const m=mesh(new T.ConeGeometry(.09,.35,12),i%2?0xffbd55:0xff7432,-.22+i*.11,.38,.29,fireplace);flames.push(m)}
-const fireLight=new T.PointLight(0xff8030,3,3);fireLight.position.set(0,.5,.5);fireplace.add(fireLight);
-const ambient=scene.children.find(o=>o.isHemisphereLight);
-let night=false;const mode=document.createElement('button');mode.textContent='Abend';mode.onclick=()=>{night=!night;mode.textContent=night?'Tag':'Abend';scene.background.set(night?0x343b50:0xe6ded0);sun.intensity=night?.25:3;ambient.intensity=night?.65:2;for(const l of lamps)l.intensity=night?8:1};document.querySelector('#nav').append(mode);
-const butterflies=[];for(let i=0;i<5;i++){const g=new T.Group();scene.add(g);const a=ball(-.07,0,0,.09,0xe6a66b,g,[1,.12,.65]),b=ball(.07,0,0,.09,0xe6a66b,g,[1,.12,.65]);butterflies.push({g,a,b})}
-function detailTick(t){flames.forEach((f,i)=>{f.scale.y=.7+.3*Math.sin(t*7+i*2);f.rotation.z=.1*Math.sin(t*4+i)});fireLight.intensity=2.5+.5*Math.sin(t*9);butterflies.forEach(({g,a,b},i)=>{g.position.set(-4+i*1.6+Math.sin(t*.6+i)*.7,.8+.3*Math.sin(t+i),-5+Math.cos(t*.5+i)*.6);a.rotation.z=Math.sin(t*14+i)*.8;b.rotation.z=-a.rotation.z});frames.forEach(f=>f.visible=camera.position.z<5.38)}
-
-
-const interactive=[];
-function hotspot(x,y,z,label,url){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#fff5e5';ctx.beginPath();ctx.roundRect(4,4,504,120,28);ctx.fill();ctx.fillStyle='#40382f';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,64);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(2.1,.525,1);sp.userData.url=url;scene.add(sp);interactive.push(sp)}
-hotspot(-3,1.95,1.1,'Film & Kamin','lagerfeuer.html');hotspot(0,2.1,-2.5,'Spiele','spiele.html');hotspot(-4,1.5,-2.5,'Musik','index.html');hotspot(4,1.6,-2.5,'Kalender','index.html');hotspot(3,1.65,3.5,'Erinnerungen','index.html');hotspot(0,1.5,-5.2,'Tierwelt','tierwelt.html');
-const labels=document.createElement('button');labels.textContent='Hinweise aus';labels.onclick=()=>{const show=!interactive[0].visible;interactive.forEach(o=>o.visible=show);labels.textContent=show?'Hinweise aus':'Hinweise an'};document.querySelector('#nav').append(labels);
-const back=document.createElement('a');back.href='index.html';back.textContent='Zur alten Website';document.querySelector('#nav').append(back);
-const rainGeo=new T.BufferGeometry();const rainPos=new Float32Array(450*3);for(let i=0;i<450;i++){rainPos[i*3]=(Math.random()-.5)*16;rainPos[i*3+1]=Math.random()*7;rainPos[i*3+2]=(Math.random()-.5)*13}rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));const rain=new T.Points(rainGeo,new T.PointsMaterial({color:0xbad4e4,size:.045,transparent:true,opacity:.65}));scene.add(rain);rain.visible=false;const weather=document.createElement('button');weather.textContent='Regen';weather.onclick=()=>{rain.visible=!rain.visible;weather.textContent=rain.visible?'Sonne':'Regen'};document.querySelector('#nav').append(weather);
-function extraTick(){if(rain.visible){for(let i=1;i<rainPos.length;i+=3){rainPos[i]-=.13;if(rainPos[i]<.1)rainPos[i]=7}rainGeo.attributes.position.needsUpdate=true}}
-
-let goal=null;const nav=document.querySelector('#nav');function focus(r){goal=new T.Vector3(r.x,.2,r.z);document.querySelector('#info').hidden=false;document.querySelector('#room').textContent=r.n;document.querySelector('#desc').textContent=r.desc;document.querySelector('#visit').href=r.url}
-for(const r of rooms){const b=document.createElement('button');b.textContent=r.n;b.onclick=()=>focus(r);nav.append(b)}const reset=document.createElement('button');reset.textContent='Übersicht';reset.onclick=()=>{goal=new T.Vector3();document.querySelector('#info').hidden=true};nav.prepend(reset);
-let start;renderer.domElement.addEventListener('pointerdown',e=>start=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>7)return;const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);const action=ray.intersectObjects(interactive.filter(o=>o.visible))[0];if(action){location.href=action.object.userData.url;return}const hit=ray.intersectObjects(picks)[0];if(hit)focus(hit.object.userData.room)});controls.addEventListener('start',()=>goal=null);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const clock=new T.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(goal){const delta=goal.clone().sub(controls.target).multiplyScalar(.075);controls.target.add(delta);camera.position.add(delta);if(delta.length()<.001)goal=null}controls.update();for(const w of walls)w.m.visible=(camera.position.x-w.m.position.x)*w.nx+(camera.position.z-w.m.position.z)*w.nz<0;record.rotation.y=t; cow.rotation.y=Math.sin(t*.4)*.12;hippo.rotation.y=Math.sin(t*.3)*.1;detailTick(t);extraTick();renderer.render(scene,camera)});
-</script></body></html>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unser Zuhause · Daria &amp; Nils</title>
+<link rel="stylesheet" href="wohnung/home.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='29' fill='%23c96446'%3E♥%3C/text%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"./wohnung/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><svg viewBox="0 0 64 64" width="56" aria-hidden="true"><path d="M7 30 32 8l25 22M14 26v28h36V26" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 46C9 32 27 23 32 32 37 23 55 32 32 46" fill="#cf7052"/></svg><div><h1>Unser Zuhause</h1><small>DARIA &amp; NILS</small></div></header>
+<div id="tools"></div>
+<div id="camera"></div>
+<div id="dock"><div id="actions"></div><nav aria-label="Räume"></nav></div>
+<span id="tip" hidden></span><output id="message" hidden></output>
+<dialog><div class="title"><h2></h2><button aria-label="Schließen" id="close">×</button></div><main></main></dialog>
+<audio controls preload="none" hidden></audio>
+<div id="loading">Wir machen es gemütlich …<br><a href="index.html">Zur klassischen Website</a></div>
+<script type="module">
+import('./wohnung/main.js').catch(e=>{
+console.error(e)
+document.querySelector('#loading').firstChild.textContent='Die 3D-Ansicht konnte nicht starten. Bitte prüfe WebGL oder versuche es in einem aktuellen Browser.'
+})
+</script>
+</body></html>

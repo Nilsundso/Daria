@@ -39,11 +39,11 @@ function mesh(p,geo,c,x,y,z){
  m.castShadow=m.receiveShadow=!m.material.transparent&&!m.material.isMeshBasicMaterial;return m
 }
 export function box(p,x,y,z,w,h,d,c,r=0){
- if(r)return mesh(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,r>.07?2:1,r)),c,x,y,z)
+ if(r)return mesh(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,r>.11?2:1,r)),c,x,y,z)
  const m=mesh(p,geometry('cube',()=>new T.BoxGeometry()),c,x,y,z);m.scale.set(w,h,d);return m
 }
 export function ball(p,x,y,z,w,h,d,c){
- const m=mesh(p,geometry('ball',()=>new T.SphereGeometry(1,14,9)),c,x,y,z);m.scale.set(w,h,d);return m
+ const m=mesh(p,Math.max(w,h,d)<.25?geometry('bud',()=>new T.SphereGeometry(1,8,5)):geometry('ball',()=>new T.SphereGeometry(1,16,10)),c,x,y,z);m.scale.set(w,h,d);return m
 }
 export function cyl(p,x,y,z,r,h,c,top=r,n=24){
  const m=mesh(p,geometry('c'+[top/r,n],()=>new T.CylinderGeometry(top/r,1,1,n)),c,x,y,z);m.scale.set(r,h,r);return m
@@ -70,7 +70,7 @@ export function batch(root){
  const bins=new Map(),inverse=root.matrixWorld.clone().invert()
  function collect(o,id){
  id=o.userData.action??id
- if(o!==root&&o.userData.dynamic){if(o.isGroup)batch(o);return}
+ if(o!==root&&o.userData.dynamic){if(o.isGroup)batch(o);if(o.userData.soft)o.traverse(c=>c.castShadow=false);return}
  if(o.isMesh){
  const mat=o.material, painted=!mat.map&&!mat.isMeshBasicMaterial&&!mat.userData.live
  const key=painted?'solid':mat

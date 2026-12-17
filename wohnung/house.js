@@ -278,7 +278,7 @@ export function build(){
  box(scene,0,-.24,-1.5,18.3,.42,11.31,walnut,.116)
  const colors=[0xc3cfab,0xf5dfbe,0xeccab6,0xb7caae,0xbcb3cb,0xe2c69a,0xb0ccc6]
  for(const r of rooms.slice(0,7)){
- const p=group(scene,r.x,0,r.z,0,r.id)
+ const p=moving(group(scene,r.x,0,r.z,0,r.id))
  box(p,0,-.04,0,r.w,.08,r.d,r.id===6?tile:wood)
  const back=wall(r.x,r.z-r.d/2,r.w,0,colors[r.id],r.id<3?'middle':'back',r.id===1?false:r.id===0?'right':false)
  if(r.id===2)picture(back,0,2.25,.16,1.03,1.05,art)

@@ -1,0 +1,166 @@
+import * as T from 'three'
+import {OrbitControls} from './vendor/OrbitControls.js'
+import {scene,batch,rooms,walls,state,ticks,pick,random,pi} from './model.js'
+import {build} from './house.js'
+import {garden} from './garden.js'
+import {$,setup,dialog,selectRoom,action,title,toast} from './interface.js'
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
+const canvas=renderer.domElement
+document.body.prepend(canvas)
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+const camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
+const orbit=new OrbitControls(camera,canvas)
+orbit.enableDamping=true;orbit.dampingFactor=.15;orbit.maxPolarAngle=1.38;orbit.minPolarAngle=.09
+orbit.minZoom=.42;orbit.maxZoom=12;orbit.screenSpacePanning=false
+const V=T.Vector3,hemisphere=new T.HemisphereLight(0xfffaf0,0xffd5bf,1.58)
+const sun=new T.DirectionalLight(0xffe6bc,2.13)
+sun.position.set(-11,18,8);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<700?1024:2048)
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:48})
+sun.shadow.normalBias=.021;sun.shadow.bias=-.00022
+build();garden()
+scene.updateMatrixWorld(true);batch(scene)
+scene.add(hemisphere,sun)
+let goal,selected=-1,span,quality=0
+const wide=()=>innerWidth>850
+function destination(id){
+ const r=rooms[id],target=r?new V(r.x,.89,r.z):new V(0,.42,1.19)
+ const garden=id===7
+ const elev=r?garden?.71:.68:.802,yaw=r?.205:.28
+ const height=r?Math.max(garden?8:7.8,(garden?(wide()?19:16):r.w+1.6)*innerHeight/innerWidth):span
+ if(r&&!wide())target.z+=.39
+ return {target,offset:new V().setFromSphericalCoords(40,pi/2-elev,yaw),zoom:span/height}
+}
+function focus(id,instant=false){
+ selected=id;selectRoom(id);document.body.classList.toggle('focused',id!==-1)
+ goal=destination(id)
+ if(instant){orbit.target.copy(goal.target);camera.position.copy(goal.target).add(goal.offset);camera.zoom=goal.zoom;camera.updateProjectionMatrix();goal=null;orbit.update()}
+}
+function resolution(){
+ renderer.setPixelRatio(quality===1?.79:Math.min(devicePixelRatio,quality===2?2:1.55))
+ renderer.setSize(innerWidth,innerHeight)
+}
+function resize(){
+ const a=innerWidth/innerHeight
+ span=Math.max(22.2,25.9/a)
+ Object.assign(camera,{top:span/2,bottom:-span/2,left:-span*a/2,right:span*a/2})
+ resolution();focus(selected,true)
+}
+const view={time:1,focus,zoom(f){
+ goal=null;camera.zoom=T.MathUtils.clamp(camera.zoom*f,orbit.minZoom,orbit.maxZoom);camera.updateProjectionMatrix()
+},get quality(){return ['Auto','Sparsam','Hoch'][quality]},toggleQuality(){quality=(quality+1)%3;resolution()}}
+setup(view);resize()
+addEventListener('resize',resize)
+orbit.addEventListener('start',()=>{goal=null;$('#tip').hidden=true})
+function aim(dt){
+ if(goal){
+ const k=1-Math.exp(-7*dt)
+ const delta=camera.position.clone().sub(orbit.target)
+ orbit.target.lerp(goal.target,k)
+ delta.lerp(goal.offset,k).setLength(40)
+ camera.position.copy(orbit.target).add(delta)
+ camera.zoom+=(goal.zoom-camera.zoom)*k;camera.updateProjectionMatrix()
+ if(delta.distanceTo(goal.offset)<.02&&orbit.target.distanceTo(goal.target)<.01&&Math.abs(goal.zoom-camera.zoom)<.003)goal=null
+ }
+ orbit.update()
+ const back=camera.position.clone().sub(orbit.target).normalize()
+ for(const {g,x,z,kind} of walls){
+ const visible=kind==='side'?back.x*x<0:kind==='back'?back.z>0:kind==='front'?back.z<0:kind==='middle'?back.z>.05&&orbit.target.z>-1.9||back.z<-.05&&orbit.target.z<-2:Math.abs(back.x)>.04&&(x-orbit.target.x)*back.x<0
+ if(g.visible!==visible){g.visible=visible;renderer.shadowMap.needsUpdate=true}
+ }
+}
+const ray=new T.Raycaster(),tip=$('#tip')
+function at(e){
+ ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera)
+ for(const hit of ray.intersectObjects(scene.children)){
+ if(!hit.object.isMesh)continue
+ let o=hit.object;while(o&&o.visible)o=o.parent
+ if(o)continue
+ const id=pick(hit)
+ if(id!=null)return id
+ if(hit.point.y>=0){
+ const r=rooms.find(r=>Math.abs(hit.point.x-r.x)<r.w/2&&Math.abs(hit.point.z-r.z)<r.d/2)
+ if(r)return r.id
+ }
+ }
+}
+let start,hover,active=new Set()
+canvas.addEventListener('pointerdown',e=>{active.add(e.pointerId);start=active.size===1&&e.button===0?e:null})
+canvas.addEventListener('pointermove',e=>{
+ if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)>7)start=null
+ if(!e.buttons&&e.pointerType==='mouse')hover=e
+})
+canvas.addEventListener('pointerleave',()=>{tip.hidden=true;hover=null})
+canvas.addEventListener('pointercancel',e=>{active.delete(e.pointerId);start=null})
+canvas.addEventListener('pointerup',e=>{
+ active.delete(e.pointerId)
+ if(start?.pointerId!==e.pointerId)return
+ start=null;tip.hidden=true
+ const id=at(e)
+ if(id!=null)typeof id==='number'?focus(id):action(id)
+})
+addEventListener('keydown',e=>{
+ if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+ const v=camera.position.clone().sub(orbit.target),step=.56/camera.zoom
+ const move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
+ if(move){e.preventDefault();goal=null;const d=new V(move[0],0,move[1]).applyAxisAngle(new V(0,1,0),orbit.getAzimuthalAngle());camera.position.add(d);orbit.target.add(d)}
+ if(['a','d'].includes(e.key)){goal=null;camera.position.copy(orbit.target).add(v.applyAxisAngle(new V(0,1,0),e.key==='a'?-.11:.11))}
+ if(e.key==='0'||e.key==='Escape')focus(-1)
+ if(['+','=','-'].includes(e.key))view.zoom(e.key==='-'?.87:1.15)
+})
+function points(n,size,color,stars){
+ const array=new Float32Array(3*n)
+ for(let i=0;i<array.length;i+=3){array[i]=(random()-.5)*(stars?91:24);array[i+1]=stars?-9:random()*9;array[i+2]=(random()-.5)*(stars?91:22)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(array,3))
+ const p=new T.Points(geo,new T.PointsMaterial({color,size,transparent:true,opacity:.76,depthWrite:false}))
+ scene.add(p);return p
+}
+const stars=points(1024,1.75,0xffffdf,true),rain=points(916,2,0xa0bdd9)
+const backgrounds=['#f4cba9','#c9e2d4','#db9878','#202947'].map(c=>new T.Color(c)),sky=backgrounds[1].clone()
+const sunColors=[0xffbd8a,0xffe9ca,0xffad6a,0xa3bcff].map(c=>new T.Color(c))
+function weather(t,dt){
+ const h=new Date().getHours()
+ const mode=view.time===4?(h<6||h>=21?3:h<9?0:h>=18?2:1):view.time
+ const k=Math.min(1,dt*3)
+ state.night+=([.22,0,.49,1][mode]-state.night)*k
+ document.body.classList.toggle('focused',selected!==-1||camera.zoom>1.18);document.body.classList.toggle('dark',state.night>.7)
+ sky.lerp(backgrounds[mode],k)
+ document.body.style.backgroundColor='#'+sky.getHexString()
+ document.body.style.setProperty('--day',1-state.night)
+ sun.color.lerp(sunColors[mode],k)
+ sun.intensity+=(Math.max(.16,2.07-state.night*2-(state.weather?.95:0))-sun.intensity)*k
+ hemisphere.intensity=1.59-state.night*1.14
+ stars.visible=state.night>.58
+ rain.visible=!!state.weather
+ if(rain.visible){
+ const snow=state.weather===2
+ rain.material.size=snow?4:2;rain.material.color.set(snow?0xffffff:0x82accb)
+ const a=rain.geometry.attributes.position
+ for(let i=0;i<a.count;i++){
+ let y=a.getY(i)-dt*(snow?1.08:7)
+ if(y<0)y+=9
+ a.setY(i,y)
+ }
+ rain.position.x=Math.sin(t*.6)*.58;a.needsUpdate=true
+ }
+}
+let prev=0,sum=0,frames=0
+renderer.shadowMap.needsUpdate=true
+renderer.setAnimationLoop(ms=>{
+ if(document.hidden||dialog.open)return
+ const dt=Math.min(.25,(ms-prev)/1000),t=ms*.001
+ prev=ms
+ aim(dt);weather(t,dt)
+ for(const tick of ticks)tick(t,dt)
+ renderer.render(scene,camera)
+ if(!frames)canvas.dataset.stats=JSON.stringify(renderer.info.render)
+ if(hover){
+ const id=at(hover);canvas.style.cursor=id!=null?'pointer':'grab'
+ tip.hidden=id==null
+ tip.textContent=id!=null?title(id):''
+ tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-5,hover.clientX+13))+'px';tip.style.top=Math.max(3,hover.clientY-39)+'px';hover=null
+ }
+ if(!frames)$('#loading').hidden=true
+ if(++frames===15&&quality===0&&sum>.74){quality=1;resolution()}
+ sum+=dt
+})
+canvas.addEventListener('webglcontextlost',()=>toast('Grafik unterbrochen. Bitte bei Bedarf neu laden.'))

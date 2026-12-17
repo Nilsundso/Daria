@@ -1,0 +1,163 @@
+import {rooms,lights,state} from './model.js'
+import {seasons,season} from './garden.js'
+const paths={
+ home:'M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7',
+ kitchen:'M4 3v6q0 4 6 0V3M7 3v18M19 3q-6 2-5 11h5m0-11v18',
+ living:'M5 11V7q0-3 3-3h8q3 0 3 3v4M6 14h12v-2a2 2 0 1 1 4 0v5q0 2-2 2H4q-2 0-2-2v-5a2 2 0 1 1 4 0ZM5 19v2m14-2v2',
+ bed:'M2 20V4m0 12h20v4M3 9h6v4H3m6 0V8h9q4 0 4 5v3',
+ music:'M9 17V5l11-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+ gaming:'M7 6h10q4 0 5 11-1 5-6-1H8q-5 6-6 1Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1',
+ work:'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14',
+ bath:'M2 12h20m-19 0q1 8 6 8h6q5 0 6-8M5 12V5q2-5 6 0M9 7l4-3M7 20l-1 2m11-2 1 2',
+ garden:'M12 22V10m0 9Q1 19 2 11q8 0 10 8m0-3q1-7 10-7-1 8-10 7m0-6Q5 6 12 2q7 4 0 8',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ menu:'M4 6h16M4 12h16M4 18h16',full:'M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7',
+ light:'M9 17h6M10 21h4M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4'
+}
+export const $=s=>document.querySelector(s),dialog=$('dialog'),main=$('main')
+const audio=$('audio')
+let notice
+export function toast(text){const el=$('output');el.textContent=text;el.hidden=false;clearTimeout(notice);notice=setTimeout(()=>el.hidden=true,3200)}
+export function button(parent,title,fn,icon,label=true){
+ const b=document.createElement('button');b.title=title;b.setAttribute('aria-label',title)
+ if(icon)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[icon]+'"/></svg>'
+ if(label){const s=document.createElement('span');s.textContent=title;b.append(s)}
+ b.onclick=fn;parent.append(b);return b
+}
+function show(title,html='',wide=false){
+ dialog.classList.toggle('wide',wide);$('h2').textContent=title;main.innerHTML=html
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+$('#close').onclick=()=>dialog.close()
+dialog.onclose=()=>main.replaceChildren()
+dialog.onclick=e=>{if(e.target===dialog&&e.target.getBoundingClientRect().top>e.clientY)dialog.close()}
+function legacy(title,path,selector,filter){
+ show(title,'',true)
+ const frame=document.createElement('iframe');frame.title=title;frame.allowFullscreen=true
+ frame.onload=()=>{
+ const doc=frame.contentDocument
+ if(!doc)return
+ if(filter)doc.querySelector('[data-filter='+filter+']')?.click()
+ const target=doc.querySelector(selector||'body')
+ if(target)setTimeout(()=>target.scrollIntoView({behavior:'instant'}),80)
+ }
+ frame.src=path;main.append(frame)
+}
+const names={tv:'Filmabend',fire:'Kamin',album:'Fotoalbum',letter:'Liebesbrief',anniversary:'18. August',music:'Plattenspieler',spotify:'Spotify',pc:'PC',switch:'Switch',switch2:'Switch 2',ps5:'PS5',games:'Minispiele',calendar:'Kalender',boards:'Brettspiele',date:'Date-Idee',coffee:'Kaffeepause',bath:'Schaumbad',cow:'Kühe',hippo:'Nilpferde',quiz:'Tierquiz',secret:'♥'}
+export function title(id){return typeof id==='object'?(id.door?'Tür ':'Licht ')+(id.on?id.door?'schließen':'aus':'an'):rooms[id]?.name||names[id]}
+const songs=['Dein Strahlen macht mich glücklich.','Ein kleiner Soundtrack für große Gefühle.','Für unsere goldenen Momente.','Ein Lied voller Liebe.','Für schöne Erinnerungen.','Ich hab dich unendlich lieb.']
+const ideas=['Wir ziehen beide einen Song und tanzen in der Küche, bis das Nudelwasser kocht.','Eine Decke, zwei Tassen Kakao und ein Spaziergang zum Sonnenuntergang.','Wir suchen uns gegenseitig eine Zutat aus und erfinden zusammen ein neues Dessert.','Heute machen wir eine Foto-Safari. Wer findet zuerst fünf versteckte Herzen?']
+const letters=['Daria, wenn ich mir ein Zuhause wünsche, denke ich zuerst an dich. Ich hab dich unendlich lieb. Dein Nils','Für dich würde ich sogar das letzte Stück Kuchen aufheben. Und den besten Platz auf dem Sofa sowieso.','Ein Kuss für dich, Daria. Und ein zweiter, falls der erste auf dem Weg durch den Garten verloren geht.']
+function draw(list){return list[Math.floor(Math.random()*list.length)]}
+audio.onplay=()=>state.music=true;audio.onpause=()=>state.music=false
+function player(){
+ show('Unser Soundtrack','<p>Ein Lied, eine Erinnerung, ganz viel Liebe.</p>')
+ songs.forEach((s,i)=>button(main,'♫ Lied '+(i+1),()=>{
+ audio.src='Musik'+(i+1)+'.mp3';audio.play().catch(()=>toast('Bitte starte das Lied im Player.'));$('main p').textContent=s
+ }))
+ audio.hidden=false;main.append(audio)
+ button(main,'Zur Playlist',()=>action('spotify'))
+}
+export function calendarPath(date){
+ const m=date.getMonth(),d=date.getDate()
+ if(m===1&&d===29)return null
+ const n=(Date.UTC(2025,m,d)-Date.UTC(2025,0,1))/86400000
+ return 'kalender/'+(1+Math.floor(n/100))+'_Kalender_'+(1+n%100)+'.jpg'
+}
+function calendar(){
+ const date=new Date(),path=calendarPath(date)
+ show(date.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}),path?'<img alt="Dein Kalenderbild für heute" src="'+path+'">':'💌 Einen 29. Februar gibt es nur ganz selten – aber meine Liebe zu dir ist jeden Tag etwas Besonderes. Heute gehört dieser zusätzliche Tag nur uns. Ich liebe dich! 💖')
+ if(path)$('main img').onerror=()=>main.textContent='Das Bild konnte nicht geladen werden.'
+}
+function count(){
+ const d=new Date()
+ if(d.getDate()===18&&d.getMonth()===7)return 'Heute ist unser Jahrestag! ♥'
+ const end=new Date(d.getFullYear()+(d.getMonth()>7||d.getMonth()===7&&d.getDate()>18?1:0),7,18)
+ const s=Math.floor((end-d)/1000)
+ return 'Noch '+Math.floor(s/86400)+' Tage · '+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')+' bis zum 18. August.'
+}
+setInterval(()=>{if($('#count'))$('#count').textContent=count()},1000)
+export function action(id){
+ if(typeof id==='object'){id.on=!id.on;return}
+ switch(id){
+ case 'music':return player()
+ case 'spotify':{
+ const url='https://open.spotify.com/playlist/6f511doDQYv9wDXM13ERYR'
+ show('Unsere Playlist','<p>Beim Laden verbindet sich dein Browser mit Spotify. Die Wiedergabe hängt von deinem Konto und Browser ab.</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">In Spotify öffnen ↗</a>')
+ button(main,'Spotify laden',()=>{audio.pause();main.insertAdjacentHTML('beforeend','<iframe title="Unsere Playlist" allow="encrypted-media; autoplay" src="'+url.replace('/playlist','/embed/playlist')+'"></iframe>');$('main button').remove()});break
+ }
+ case 'calendar':return calendar()
+ case 'album':return gallery()
+ case 'games':case 'boards':return legacy(names[id],'spiele.html',id==='boards'?'#boardgames':'.panel')
+ case 'switch':case 'switch2':case 'ps5':case 'pc':return legacy(names[id],'spiele.html','#videogames',id)
+ case 'cow':case 'hippo':case 'quiz':return legacy(names[id],'tierwelt.html',id==='quiz'?'#quiz-question':'#'+id+'-grid')
+ case 'tv':case 'fire':
+ state[id]=!state[id]
+ show(names[id],id==='tv'?state.tv?'Fernseher an. Heute Abend schauen wir einen Film zu zweit. Wer holt das Popcorn?':'Der Fernseher ist aus.':state.fire?'Das Feuer knistert.':'Das Feuer ist aus.')
+ button(main,'Lagerfeuer-Videos',()=>legacy('Lagerfeuer','lagerfeuer.html'));button(main,'Zurück',()=>dialog.close());break
+ case 'bath':state.bath=!state.bath;toast(state.bath?'Zeit für ein Schaumbad ♥':'Schaum aus');break
+ case 'date':show('Zeit zu zweit','<p>'+draw(ideas)+'</p>');button(main,'Andere Idee',()=>action('date'));break
+ case 'anniversary':show('Unser Jahrestag','<p id="count">'+count()+'</p>');button(main,'Brief öffnen',()=>action('letter'));break
+ case 'coffee':case 'letter':case 'secret':show(id==='secret'?'Ein Herz gefunden!':'Für Daria ♥','<p>'+draw(letters)+'</p>');break
+ }
+}
+export function selectRoom(id){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===String(id)))
+ const a=$('#actions');a.replaceChildren()
+ for(const key of rooms[id]?.actions||[])button(a,names[key],()=>action(key))
+ a.scrollLeft=0
+}
+export function setup(view){
+ const nav=$('nav')
+ const keys=['home','living','bed','music','gaming','work','kitchen','bath','garden']
+ ;[-1,1,2,3,4,5,0,6,7].forEach((id,i)=>button(nav,['Übersicht','Wohnen','Schlafen','Musik','Gaming','Büro','Küche','Bad','Garten'][i],()=>view.focus(id),keys[i]).dataset.id=id)
+ const tools=$('#tools')
+ const sky=button(tools,'Wetter',()=>{
+ show('Himmel & Jahreszeit')
+ function choice(label,opts,active,fn){
+ const row=document.createElement('label');row.className='row';row.textContent=label
+ const select=document.createElement('select')
+ opts.forEach(o=>select.add(new Option(o,o)));select.selectedIndex=active
+ select.onchange=()=>fn(select.selectedIndex);row.append(select);main.append(row)
+ }
+ choice('Tageszeit',['Morgen','Tag','Abend','Nacht','Automatisch'],view.time,i=>view.time=i)
+ choice('Wetter',['Sonne','Regen','Schnee'],state.weather,i=>{state.weather=i;sky.lastChild.textContent=['Sonne','Regen','Schnee'][i]})
+ choice('Jahreszeit',seasons,state.season,season)
+ button(main,'Alle Lampen an / aus',()=>{const on=!lights.some(l=>l.on);lights.forEach(l=>l.on=on);dialog.close()},'light')
+ },'sun')
+ sky.lastChild.textContent='Sonne'
+ if(document.fullscreenEnabled)button(tools,'Vollbild',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Vollbild ist nicht verfügbar.')),'full',false)
+ button(tools,'Menü',()=>{
+ show('Unser Zuhause','<p>Tippe auf einen Raum oder Gegenstand. Ziehen dreht die Ansicht. Zum Verschieben nutze die rechte Maustaste oder zwei Finger. Zoome mit Mausrad oder zwei Fingern.</p><p>Pfeile verschieben · A/D drehen · +/− zoomen · 0 setzt zurück</p>')
+ button(main,'Musik',player);button(main,'Kalender',calendar)
+ button(main,'Grafik: '+view.quality,e=>{view.toggleQuality();e.currentTarget.textContent='Grafik: '+view.quality})
+ main.insertAdjacentHTML('beforeend','<p><a href="index.html">Zur klassischen Website →</a></p>')
+ },'menu',false)
+ for(const [text,icon,fn] of [['Näher','plus',()=>view.zoom(1.25)],['Weiter','minus',()=>view.zoom(.8)],['Ansicht zurücksetzen','reset',()=>view.focus(-1)]])button($('#camera'),text,fn,icon,false)
+ selectRoom(-1)
+}
+
+// Keep the gallery node and its object URLs alive while switching rooms.
+// extras.js uses the original site's IndexedDB store for device-only photos.
+let album
+function gallery(){
+ show('Unsere Erinnerungen')
+ if(!album){
+ album=document.createElement('section')
+ album.id='album'
+ album.innerHTML='<div class="gallery"></div><label for="photo-upload">Erinnerungen hinzufügen</label><input id="photo-upload" type="file" accept="image/*" multiple><div id="upload-status" role="status">Neue Fotos bleiben in diesem Browser.</div>'
+ for(const i of [2,4,5]){
+ const img=new Image()
+ img.alt='Gemeinsame Erinnerung';img.src=i+'.jpg'
+ img.onclick=()=>img.classList.toggle('large')
+ album.firstChild.append(img)
+ }
+ main.append(album)
+ const script=document.createElement('script')
+ script.src='extras.js'
+ document.body.append(script)
+ }
+ main.append(album)
+}
