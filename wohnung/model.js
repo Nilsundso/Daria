@@ -1,0 +1,97 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js'
+import {mergeGeometries} from './vendor/BufferGeometryUtils.js'
+
+export const scene=new T.Scene(), ticks=[], walls=[], lights=[], rooms=[
+ ['Küche',-6,1,6,6,'date coffee'],
+ ['Wohnzimmer',0,1,6,6,'tv fire games'],
+ ['Schlafzimmer',6,1,6,6,'album letter anniversary'],
+ ['Musikzimmer',-6.75,-4.5,4.5,5,'music spotify'],
+ ['Gaming',-2.25,-4.5,4.5,5,'pc switch switch2 ps5 games'],
+ ['Arbeitszimmer',2.25,-4.5,4.5,5,'calendar boards'],
+ ['Bad',6.75,-4.5,4.5,5,'bath'],
+ ['Garten',0,6.6,18,5.2,'cow hippo quiz']
+].map(([name,x,z,w,d,actions],id)=>({name,x,z,w,d,actions:actions.split(' '),id}))
+export const state={fire:true,tv:false,music:false,bath:false,night:0,season:0,weather:0}
+export const oak=0xb47c50, honey=0xd7a36e, walnut=0x673f30, milk=0xfff4dc, ivory=0xecd9bc, sage=0x799880, pine=0x32534a, rust=0xce6750, gold=0xe7ad53, ink=0x292635, rose=0xe89c8c, leaf=0x50854c
+export const pi=Math.PI, sin=Math.sin, cos=Math.cos
+let seed=18
+export function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
+export function group(p=scene,x=0,y=0,z=0,angle=0,action){
+ const g=new T.Group();p.add(g);g.position.set(x,y,z);g.rotation.y=angle;g.userData.action=action;return g
+}
+export function moving(g,tick){g.userData.dynamic=true;if(tick)ticks.push(tick);return g}
+export function canvas(draw,size=256){
+ const el=document.createElement('canvas');el.width=el.height=size
+ draw(el.getContext('2d'),size)
+ const tex=new T.CanvasTexture(el);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
+}
+const geos=new Map(), mats=new Map()
+function geometry(key,make){if(!geos.has(key))geos.set(key,make());return geos.get(key)}
+export function material(c){
+ if(c.isMaterial)return c
+ if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}))
+ return mats.get(c)
+}
+export function glow(c){return new T.MeshBasicMaterial({color:c})}
+function mesh(p,geo,c,x,y,z){
+ const m=new T.Mesh(geo,material(c));p.add(m);m.position.set(x,y,z)
+ m.castShadow=m.receiveShadow=!m.material.transparent&&!m.material.isMeshBasicMaterial;return m
+}
+export function box(p,x,y,z,w,h,d,c,r=0){
+ if(r)return mesh(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,r>.07?2:1,r)),c,x,y,z)
+ const m=mesh(p,geometry('cube',()=>new T.BoxGeometry()),c,x,y,z);m.scale.set(w,h,d);return m
+}
+export function ball(p,x,y,z,w,h,d,c){
+ const m=mesh(p,geometry('ball',()=>new T.SphereGeometry(1,14,9)),c,x,y,z);m.scale.set(w,h,d);return m
+}
+export function cyl(p,x,y,z,r,h,c,top=r,n=24){
+ const m=mesh(p,geometry('c'+[top/r,n],()=>new T.CylinderGeometry(top/r,1,1,n)),c,x,y,z);m.scale.set(r,h,r);return m
+}
+export function ring(p,x,y,z,r,t,c){
+ const m=mesh(p,geometry('t'+[r,t],()=>new T.TorusGeometry(r,t,6,36)),c,x,y,z);m.rotation.x=pi/2;return m
+}
+export function rod(p,a,b,r,c){
+ const v=new T.Vector3(...a),d=new T.Vector3(...b).sub(v)
+ v.addScaledVector(d,.5)
+ const m=cyl(p,...v.toArray(),r,d.length(),c,r,10)
+ m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m
+}
+const shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvas((ctx,n)=>{
+ const g=ctx.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2)
+ g.addColorStop(0,'#321f16aa');g.addColorStop(.58,'#361c134a');g.addColorStop(1,'#371d1300');ctx.fillStyle=g;ctx.fillRect(0,0,n,n)
+},64)})
+export function shadow(p,x,z,w,d,y=.012){
+ const m=mesh(p,geometry('plane',()=>new T.PlaneGeometry()),shade,x,y,z)
+ m.rotation.x=-pi/2;m.scale.set(w,d,1);return m
+}
+// Bake stationary geometry into a few draws. Preserve ID ranges for picking.
+export function batch(root){
+ const bins=new Map(),inverse=root.matrixWorld.clone().invert()
+ function collect(o,id){
+ id=o.userData.action??id
+ if(o!==root&&o.userData.dynamic){if(o.isGroup)batch(o);return}
+ if(o.isMesh){
+ const mat=o.material, painted=!mat.map&&!mat.isMeshBasicMaterial&&!mat.userData.live
+ const key=painted?'solid':mat
+ if(!bins.has(key))bins.set(key,{parts:[],ids:[],end:0})
+ const b=bins.get(key)
+ const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+ g.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld))
+ const count=g.attributes.position.count
+ if(painted){const colors=new Float32Array(count*3);for(let i=0;i<colors.length;i+=3)mat.color.toArray(colors,i);g.setAttribute('color',new T.BufferAttribute(colors,3))}
+ b.parts.push(g);b.end+=count/3;b.ids.push([b.end,id]);o.removeFromParent()
+ }else for(const ch of [...o.children])collect(ch,id)
+ }
+ collect(root)
+ for(const [key,b] of bins){
+ const m=mesh(root,mergeGeometries(b.parts),key==='solid'?paint:key,0,0,0)
+ m.userData.ids=b.ids
+ }
+}
+const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
+export function pick(hit){
+ let o=hit.object,id=o.userData.ids?.find(([end])=>hit.faceIndex<end)?.[1]
+ while(o&&id==null){id=o.userData.action;o=o.parent}
+ return id
+}
