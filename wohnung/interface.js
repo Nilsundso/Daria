@@ -55,7 +55,10 @@ function show(title, html = '', wide = false) {
   dialog.scrollTop = 0
 }
 $('#close').onclick = () => dialog.close()
-dialog.onclose = () => main.replaceChildren()
+dialog.onclose = () => {
+  // Closing queues an event. A new room action may already have reopened the dialog.
+  if (!dialog.open) main.replaceChildren()
+}
 dialog.onpointerdown = (e) => {
   const r = dialog.getBoundingClientRect()
   if (
@@ -72,6 +75,11 @@ function legacy(title, path, selector, filter) {
   frame.onload = () => {
     const doc = frame.contentDocument
     if (!doc) return
+    if (doc.location.pathname.endsWith('/tierwelt.html') && path === 'spiele.html') {
+      frame.title = $('h2').textContent = 'Tierwelt'
+    } else {
+      frame.title = $('h2').textContent = title
+    }
     // A home link inside a game should return to the existing WebGL scene.
     doc.querySelectorAll('a[href="index.html"]').forEach((link) => {
       link.addEventListener('click', (event) => {
@@ -88,7 +96,7 @@ function legacy(title, path, selector, filter) {
 }
 const names = {
   tv: 'Filmabend',
-  fire: 'Kamin',
+  fire: 'Kerzenlicht',
   album: 'Fotoalbum',
   letter: 'Liebesbrief',
   anniversary: '18. August',
@@ -103,7 +111,7 @@ const names = {
   boards: 'Brettspiele',
   date: 'Date-Idee',
   coffee: 'Kaffeepause',
-  bath: 'Schaumbad',
+  bath: 'Dusche',
   cow: 'Kühe',
   hippo: 'Nilpferde',
   quiz: 'Tierquiz',
@@ -264,8 +272,8 @@ export function action(id) {
             ? 'Fernseher an. Heute Abend schauen wir einen Film zu zweit. Wer holt das Popcorn?'
             : 'Der Fernseher ist aus.'
           : state.fire
-            ? 'Das Feuer knistert.'
-            : 'Das Feuer ist aus.',
+            ? 'Die Kerze leuchtet.'
+            : 'Die Kerze ist aus.',
       )
       if (id === 'tv' && state.tv) {
         const suggestion = document.createElement('p')
@@ -273,11 +281,11 @@ export function action(id) {
         button(main, 'Filmidee ziehen', () => (suggestion.textContent = draw(movies)))
       }
       button(main, 'Lagerfeuer-Videos', () => legacy('Lagerfeuer', 'lagerfeuer.html'))
-      button(main, 'Zurück', () => dialog.close())
+      button(main, 'Zurück zur Wohnung', () => dialog.close())
       break
     case 'bath':
       state.bath = !state.bath
-      toast(state.bath ? 'Zeit für ein Schaumbad ♥' : 'Schaum aus')
+      toast(state.bath ? 'Eine kleine Regendusche ♥' : 'Dusche aus')
       break
     case 'date':
       show('Zeit zu zweit', '<p>' + draw(ideas) + '</p>')
@@ -294,13 +302,15 @@ export function action(id) {
       break
   }
 }
-export function selectRoom(id) {
+export function selectRoom(id, focus) {
   document
     .querySelectorAll('nav button')
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === String(id)))
   const a = $('#actions')
   a.replaceChildren()
   for (const key of rooms[id]?.actions || []) button(a, names[key], () => action(key))
+  if (id === 5) button(a, 'Hauswirtschaft', () => focus(8))
+  if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0
 }
 export function setup(view) {
@@ -310,7 +320,7 @@ export function setup(view) {
     (id, i) =>
       (button(
         nav,
-        ['Übersicht', 'Wohnen', 'Schlafen', 'Musik', 'Gaming', 'Büro', 'Küche', 'Bad', 'Garten'][i],
+        ['Übersicht', 'Wohnen', 'Schlafen', 'Musik', 'Gaming', 'Flur', 'Küche', 'Bad', 'Garten'][i],
         () => view.focus(id),
         keys[i],
       ).dataset.id = id),
@@ -397,7 +407,10 @@ export function setup(view) {
         view.toggleQuality()
         e.currentTarget.textContent = 'Grafik: ' + view.quality
       })
-      main.insertAdjacentHTML('beforeend', '<p><a href="klassisch.html">Zur klassischen Website →</a></p>')
+      main.insertAdjacentHTML(
+        'beforeend',
+        '<p><a href="klassisch.html">Zur klassischen Website →</a></p>',
+      )
     },
     'menu',
     false,

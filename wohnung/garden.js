@@ -162,11 +162,13 @@ function flowers(p, x, z) {
 }
 export function garden() {
   const p = moving(group(scene, 0, 0, 0, 0, 7))
+  p.position.z = 6.96
+  p.scale.set(0.69, 0.78, 0.915)
   grass.userData.live = true
   grass.userData.map = grass.map
   season(state.season)
-  box(p, 0, -0.677, 0.9, 20, 0.75, 17.42, 0x92674c, 0.35)
-  box(p, 0, -0.265, 0.9, 20.07, 0.5, 17.47, grass, 0.233)
+  box(p, 0, -0.677, 5.24, 20, 0.75, 8.76, 0x92674c, 0.35)
+  box(p, 0, -0.265, 5.24, 20.07, 0.5, 8.81, grass, 0.233)
   for (const s of [-1, 1]) {
     for (let i = 0; i < 14; i++) {
       const z = 4 + i * 0.377
@@ -175,9 +177,18 @@ export function garden() {
     for (const y of [0.21, 0.66]) box(p, s * 9.67, y, 6.51, 0.1, 0.098, 5.25, honey)
     for (let i = 0; i < 6; i++) flowers(p, s * (8.92 + 0.19 * sin(i)), 4.36 + i * 0.836)
     for (let i = 0; i < 6; i++) flowers(p, s * (1.68 + i * 1.229), 8.987 + 0.2 * sin(i))
+    // Low hedge with a gap for the stepping stones.
+    for (let i = 0; i < 16; i++) {
+      const x = s * (1.53 + i * 0.514)
+      ball(p, x, 0.178, 9.24, 0.426, 0.3 + 0.103 * cos(i), 0.317, foliage[i % 3])
+    }
+    for (let i = 0; i < 9; i++) {
+      const z = 4 + i * 0.58
+      ball(p, s * 9.39, 0.334, z, 0.437, 0.542 + 0.109 * sin(i), 0.492, foliage[2 - (i % 3)])
+    }
     tree(p, 8.52 * s, 5.27, 1.14)
-    tree(p, s * 9, -6.82, 0.81)
-    for (let i = 0; i < 7; i++) flowers(p, s * 9.49, -5.7 + i * 1.39)
+    tree(p, s * 8.84, 2.21, 0.76)
+    for (let i = 0; i < 4; i++) flowers(p, s * 9.49, 1.49 + i * 0.76)
   }
   for (let i = 0; i < 8; i++) {
     const m = cyl(
@@ -194,6 +205,22 @@ export function garden() {
     m.scale.x *= 1.46
     m.scale.z *= 0.614
     m.rotation.y = 0.18 * sin(i)
+  }
+  const lantern = glow(0xffdf8f)
+  for (const [x, z, size] of [
+    [-1.6, 6, 0.86],
+    [-1.92, 6.25, 0.62],
+    [1.24, 5.24, 0.97],
+    [-7.55, 7.44, 1.13],
+    [-7.06, 7.26, 0.77],
+    [7.74, 4.31, 0.86],
+  ]) {
+    const cap = group(p, x, 0, z, 0, 'secret')
+    cap.scale.setScalar(size)
+    cyl(cap, 0, 0.187, 0, 0.117, 0.42, lantern, 0.154)
+    ball(cap, 0, 0.416, 0, 0.352, 0.235, 0.352, rust)
+    for (let j = 0; j < 5; j++)
+      ball(cap, 0.196 * sin(j * 1.257), 0.598, 0.196 * cos(j * 1.257), 0.057, 0.032, 0.054, milk)
   }
   const pond = group(p, 4.76, 0.04, 6.7, 0, 'hippo')
   const water = new T.MeshStandardMaterial({ color: 0x50afbb, roughness: 0.27 })

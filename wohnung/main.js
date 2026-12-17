@@ -29,7 +29,7 @@ const sun = new T.DirectionalLight(0xffe6bc, 2.13)
 sun.position.set(-11, 18, 8)
 sun.castShadow = true
 sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048)
-Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 48 })
+Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 48 })
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
 build()
@@ -44,20 +44,28 @@ let goal,
 const wide = () => innerWidth > 850
 function destination(id) {
   const r = rooms[id],
-    target = r ? new V(r.x, 0.89, r.z) : new V(0, 0.42, 1.19)
-  const garden = id === 7
-  const elev = r ? (garden ? 0.71 : r.z < 0 ? 0.85 : 0.68) : 0.802,
-    yaw = r ? 0.205 : 0.28
+    portrait = innerWidth < innerHeight
+  const target = r ? new V(r.x, 0.95, r.z) : portrait ? new V(-1, 0.27, 3.25) : new V(1.53, 0.27, 4.15)
+  // Look into the library, the desk nook and the map wall from their open sides.
+  const yaw = [-1.13, 1.15, 2.38, 1.64, 0.19, -1.06, 0.53, 0.27, -2.61][id] ?? (portrait ? 0.21 : 1.04)
+  const elev = [0.84, 0.72, 0.95, 0.53, 0.68, 0.91, 0.94, 0.83, 0.88][id] ?? 1.07
+  const width = [6.7, 9.85, 9.1, 5.7, 5.15, 7.45, 6.65, 15, 5.65][id]
   const height = r
-    ? Math.max(garden ? 8 : 7.8, ((garden ? (wide() ? 19 : 16) : r.w + 1.6) * innerHeight) / innerWidth)
+    ? Math.max([8.1, 10.7, 9.7, 6.6, 6.2, 8.5, 8.1, 12.6, 6.5][id], (width * innerHeight) / innerWidth)
     : span
-  if (r && !wide()) target.z += 0.39
+  if (r)
+    target.add(
+      new V(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(height * (portrait ? 0.058 : 0.035)),
+    )
   return { target, offset: new V().setFromSphericalCoords(40, pi / 2 - elev, yaw), zoom: span / height }
 }
 function focus(id, instant = false) {
   if (id === 2) loadPhotos()
+  if (rooms[selected]?.obstruction) rooms[selected].obstruction.visible = true
+  if (rooms[id]?.obstruction) rooms[id].obstruction.visible = false
+  state.shadows = true
   selected = id
-  selectRoom(id)
+  selectRoom(id, focus)
   document.body.classList.toggle('focused', id !== -1)
   goal = destination(id)
   if (instant) {
@@ -75,7 +83,7 @@ function resolution() {
 }
 function resize() {
   const a = innerWidth / innerHeight
-  span = Math.max(22.2, 25.9 / a)
+  span = a < 1 ? Math.max(33, 18.6 / a) : Math.max(innerHeight < 670 ? 29 : 26.6, 32.7 / a)
   Object.assign(camera, {
     top: span / 2,
     bottom: -span / 2,
@@ -126,33 +134,36 @@ function aim(dt) {
   }
   orbit.update()
   const back = camera.position.clone().sub(orbit.target).normalize()
-  // Cut away the row between the lens and a rear room, keeping the floor.
-  const cut = orbit.target.z < -2.4 && back.z > 0.2 && camera.zoom > 1.3
-  for (const { furniture } of rooms.slice(0, 3)) {
-    if (furniture.visible === cut) {
-      furniture.visible = !cut
+  const detail = camera.zoom > 1.3
+  // At close range, remove the rooms on the camera side of the dividing wall.
+  for (const r of rooms) {
+    if (!r.furniture) continue
+    const dx = r.x - orbit.target.x,
+      dz = r.z - orbit.target.z
+    const nearer = dx * back.x + dz * back.z
+    const show =
+      !detail || nearer < 1.6 || (Math.abs(dx) < r.w / 2 + 0.18 && Math.abs(dz) < r.d / 2 + 0.18)
+    if (r.furniture.visible !== show) {
+      r.furniture.visible = show
+      state.shadows = true
+    }
+  }
+  for (const { g, low, x, z, axis, side, interior } of walls) {
+    const dir = axis === 'x' ? back.x : back.z
+    const diff = axis === 'x' ? orbit.target.x - x : orbit.target.z - z
+    const visible = interior ? (detail ? diff * dir > 0.015 : dir * side > 0.04) : dir * side > 0.015
+    if (low && low.visible === detail) {
+      low.visible = !detail
+      state.shadows = true
+    }
+    if (g.visible !== visible) {
+      g.visible = visible
       state.shadows = true
     }
   }
   if (state.shadows) {
     renderer.shadowMap.needsUpdate = true
     state.shadows = false
-  }
-  for (const { g, x, z, kind } of walls) {
-    const visible =
-      kind === 'side'
-        ? back.x * x < 0
-        : kind === 'back'
-          ? back.z > 0
-          : kind === 'front'
-            ? back.z < 0
-            : kind === 'middle'
-              ? (back.z > 0.05 && orbit.target.z > -1.9) || (back.z < -0.05 && orbit.target.z < -2)
-              : !(cut && z > 0) && Math.abs(back.x) > 0.04 && (x - orbit.target.x) * back.x < 0
-    if (g.visible !== visible) {
-      g.visible = visible
-      renderer.shadowMap.needsUpdate = true
-    }
   }
 }
 const ray = new T.Raycaster(),
@@ -242,10 +253,10 @@ function points(n, size, color, stars) {
   for (let i = 0; i < array.length; i += 3) {
     array[i] = (random() - 0.5) * (stars ? 91 : 24)
     array[i + 1] = stars ? -9 : random() * 9
-    array[i + 2] = (random() - 0.5) * (stars ? 91 : 22)
+    array[i + 2] = (random() - 0.5) * (stars ? 91 : 33)
     // Keep precipitation outside the roofless cutaway, allowing for wind.
-    if (!stars && Math.abs(array[i]) < 9.7 && array[i + 2] > -7.1 && array[i + 2] < 4.1) {
-      array[i + 2] = 4.12 + random() * 6.85
+    if (!stars && Math.abs(array[i]) < 7 && array[i + 2] > -11.1 && array[i + 2] < 7.9) {
+      array[i + 2] = 7.92 + random() * 8
     }
   }
   const geo = new T.BufferGeometry()
