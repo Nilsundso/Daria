@@ -7,18 +7,18 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-    page.goto('http://127.0.0.1:8111/traumwohnung.html')
+    page.goto('http://127.0.0.1:8111/')
     page.wait_for_selector('#loading[hidden]',state='attached',timeout=60000)
     ev=page.evaluate
     ev("async()=>{window.cam=await import('./wohnung/main.js');window.model=await import('./wohnung/model.js')}")
     tests={
-        4:{'pc':[-1.57,1.6,-6.27],'ps5':[-3.9,1.4,-5.93],'switch':[-2.64,.92,-2.83],'switch2':[-.82,.92,-2.83]},
-        3:{'music':[-6.9,1.15,-6.21],'spotify':[-6.75,1.98,-6.77]},
-        5:{'calendar':[2.46,1.95,-6.75],'lamp':[3.77,1.52,-6.03]},
-        7:{'bath':[6.02,.92,-3.67]},
-        6:{'coffee':[-7.18,1.65,-1.7],'date':[-5.54,.99,2.8]},
-        1:{'door':[-2.94,1.2,1],'fire':[1.87,.63,-1.05],'tv':[-.64,1.49,-1.38]},
-        2:{'album':[5.5,1.34,.92],'letter':[6.62,1.27,.93],'anniversary':[6,1.27,2]},
+        4:{'pc':[-4.616,1.485,-5.47],'switch':[-4.811,1.024,-5.105],'switch2':[-3.363,1.024,-5.105]},
+        3:{'music':[-4.912,.94,4.494],'boards':[-5.4,2.4,5.51],'letter':[-4.59,1.1,6.26]},
+        5:{'door':[3.94,1.5,-1.42],'date':[2.15,2.14,-3.63],'calendar':[3.83,1.87,-.419]},
+        7:{'bath':[3.038,.12,-7.051]},
+        6:{'coffee':[4.472,1.52,3.36],'date':[2.74,1.66,3.95]},
+        1:{'ps5':[-5.113,.59,1.922],'fire':[-4.172,.846,2.671],'tv':[-5.4,1.82,1.922],'spotify':[-5.33,1.056,.522], 'lamp':[-1.249,1.77,.577]},
+        2:{'album':[-3.753,1.391,-2.209],'letter':[-2.749,1.337,-2.129],'anniversary':[-3.18,1.22,-1.15]}
     }
     for i,targets in tests.items():
         ev("""async i=>{

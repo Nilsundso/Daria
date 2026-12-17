@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.goto('http://127.0.0.1:8111/traumwohnung.html')
+    page.goto('http://127.0.0.1:8111/')
     page.wait_for_selector('#loading[hidden]',state='attached',timeout=60000)
     ev=page.evaluate
     ev("async()=>{window.home=await import('./wohnung/interface.js');window.model=await import('./wohnung/model.js')}")
@@ -52,6 +52,12 @@ with sync_playwright() as pw:
         return page.frame_locator('dialog iframe')
     def count(query):
         return frame().locator(query).count()
+    def back_home():
+        links=frame().locator('a[href="index.html"]')
+        assert links.count() and all('Zurück zur Wohnung' in t for t in links.all_text_contents())
+        links.first.evaluate('el=>el.click()')
+        page.wait_for_selector('dialog',state='hidden')
+        assert ev('!!window.model && document.querySelectorAll("canvas").length===1')
     open_action('calendar')
     page.wait_for_function("document.querySelector('main img').naturalWidth>0")
     open_action('album')
@@ -82,13 +88,16 @@ with sync_playwright() as pw:
     frame().locator('#ttt-board button').first.click()
     assert frame().locator('#ttt-board button').first.inner_text()=='X'
     assert count('.memory-board button')==16
+    back_home()
     for key in ['cow','hippo']:
         open_action(key)
         frame().locator('#'+key+'-grid img').first.wait_for()
         assert count('#'+key+'-grid img')==10
+    back_home()
     open_action('quiz')
     frame().locator('#quiz-options button').first.click()
     assert 'Punkte' in frame().locator('#message').inner_text()
+    back_home()
     assert not external,external
     open_action('spotify')
     page.get_by_text('Spotify laden',exact=True).click()
@@ -100,6 +109,7 @@ with sync_playwright() as pw:
         frame().locator('#choices button').nth(i).click()
         assert 'youtube-nocookie.com/embed/' in frame().locator('#screen iframe').get_attribute('src')
         frame().locator('#stop').click()
+    back_home()
     print('Legacy games, animals, consent and embed URLs OK (offline)')
     print('errors',errors)
     assert not errors

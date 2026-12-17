@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-    page.goto('http://127.0.0.1:8111/traumwohnung.html')
+    page.goto('http://127.0.0.1:8111/')
     page.wait_for_selector('#loading[hidden]',state='attached',timeout=60000)
     ev=page.evaluate
     ev("async()=>{window.cam=await import('./wohnung/main.js');window.model=await import('./wohnung/model.js')}")
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         return [clientX,clientY,cam.at({clientX,clientY})]}""",[x,y,z])
     assert ev("document.querySelector('nav').scrollWidth<=innerWidth")
     nav('Wohnen')
-    x,y,item=position(-.64,1.49,-1.92)
+    x,y,item=position(-5.4,1.82,1.922)
     print('TV',x,y,item)
     assert item=='tv'
     page.touchscreen.tap(x,y)
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     assert ev("model.state.tv && document.querySelector('dialog').open")
     page.locator('#close').tap()
     frames()
-    x,y,item=position(1.87,.63,-2.05)
+    x,y,item=position(-4.172,.846,2.671)
     assert item=='fire'
     page.touchscreen.tap(x,y)
     page.wait_for_function("document.querySelector('dialog').open",timeout=12000)
