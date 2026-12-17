@@ -4,9 +4,15 @@
 
 ![Sommeransicht der Wohnung mit Garten](docs/wohnung/day.jpg)
 
-[Nachtansicht](docs/wohnung/night.jpg) · [Wohnzimmer](docs/wohnung/living.jpg) · [Gaming-Zimmer](docs/wohnung/consoles.jpg) · [Garten](docs/wohnung/garden.jpg) · [Hochformat](docs/wohnung/phone.jpg)
+[Nachtansicht](docs/wohnung/night.jpg) · [Wohnzimmer](docs/wohnung/living.jpg) · [Leseecke](docs/wohnung/reading.jpg) · [Küche](docs/wohnung/kitchen.jpg) · [Flur](docs/wohnung/hall.jpg) · [Gaming-Ecke](docs/wohnung/consoles.jpg) · [Garten](docs/wohnung/garden.jpg) · [Hochformat](docs/wohnung/phone.jpg)
 
 Die Aufnahmen stammen aus dem Browser. Für die grüne Wiese wurde Sommer gewählt. Die Bilderrahmen zeigen zunächst Landschaften. Beim Besuch des Schlafzimmers laden die persönlichen Fotos direkt aus dem Projekt.
+
+## Wohnung mit Terrasse
+
+Die Aufteilung folgt dem Grundriss mit einem Rücksprung neben dem Bad. Zimmergrößen, Möbel und Blickwinkel sind für die spielbare Miniatur angenähert. Vom Flur geht es ins Schlafzimmer, ins Bad und in den Wohnbereich. In der kleinen Kammer stehen Regale. Der Hauswirtschaftsraum ist über „Flur“ erreichbar. Die Terrasse vor den drei Fenstertüren führt zum Fantasiegarten. Bei Nahansichten werden Wände auf der Kameraseite ausgeblendet.
+
+Die neuen Wohnungsfotos und der Originalgrundriss wurden nur als Vorlage verwendet. Die Räume entstehen aus 3D-Geometrien. Die Rücklinks in Spielewelt, Tierwelt und beim Lagerfeuer schließen innerhalb der Wohnung das Fenster und behalten den aktuellen Blickwinkel bei. Als eigenständige Seiten führen sie zum Eingang der 3D-Wohnung.
 
 ## Lokal ausprobieren
 
@@ -22,19 +28,19 @@ python3 -m http.server 8111 --bind 127.0.0.1
 
 - Zum Drehen ziehen, zum Verschieben rechts ziehen und zum Zoomen das Mausrad benutzen. Auf dem Handy mit einem Finger seitlich drehen und nach oben oder unten neigen. Zwei Finger verschieben und zoomen.
 - Die Pfeile verschieben die Ansicht. A und D drehen, Plus und Minus zoomen, 0 setzt die Ansicht zurück.
-- Die Leiste unten führt in die Räume. Die zweite Reihe zeigt die dortigen Aktionen. Auch Gegenstände, Türen, Lampen und Wandschalter reagieren direkt.
+- Die Leiste unten führt in die Räume. Die zweite Reihe zeigt die dortigen Aktionen. Auch Gegenstände, Türen und Lampen reagieren direkt.
 - Oben rechts öffnet das Wettersymbol Tageszeit, Wetter, Jahreszeit und die gemeinsame Lichtsteuerung. Der Start erfolgt bei Tageslicht. „Automatisch“ folgt der lokalen Uhr in vier Phasen. Über das Menü lassen sich Auflösung, Musik, Kalender und die klassische Website erreichen.
 
 ## Funktionen und Herkunft
 
 | Ort | Was sich ausprobieren lässt |
 | --- | --- |
-| Wohnzimmer | Fernseher mit Filmideen, Kaminfeuer, vier vorhandene Lagerfeuer-Videos, Minispiele am Couchtisch |
-| Schlafzimmer | Album, lokale Fotoverwaltung, drei persönliche Wandbilder, Brief und Countdown zum 18. August mit eigener Anzeige am Jahrestag |
-| Musik | Sechs lokale MP3s mit den bisherigen Begleittexten, rotierende Platte bei lokaler Wiedergabe, separate Spotify-Playlist |
-| Gaming | PC, PS5, Switch, Switch 2 mit Plattformfilter, Spiele für zwei, Favoriten und Cover aus der bestehenden Spielewelt |
-| Büro | Tagesbild aus `kalender`, Sondertext am 29. Februar, Brettspielvorschläge |
-| Küche und Bad | Date-Ideen, Kaffeepause mit Botschaft, Schaumbad, versteckte Herzen |
+| Wohnzimmer | Fernseher mit Filmideen, Kerze auf dem Couchtisch, vier vorhandene Lagerfeuer-Videos, Minispiele am Couchtisch |
+| Schlafzimmer | Album, lokale Fotoverwaltung, drei persönliche Bilderrahmen, Brief und Countdown zum 18. August mit eigener Anzeige am Jahrestag |
+| Musik in der Leseecke | Sechs lokale MP3s mit den bisherigen Begleittexten, rotierende Platte bei lokaler Wiedergabe, separate Spotify-Playlist |
+| Gaming am Schreibtisch | PC, PS5, Switch, Switch 2 mit Plattformfilter, Spiele für zwei, Favoriten und Cover aus der bestehenden Spielewelt |
+| Flur | Tagesbild aus `kalender`, Sondertext am 29. Februar, Weltkarte mit Date-Ideen und Zugang zum Hauswirtschaftsraum |
+| Küche und Bad | Date-Ideen, Kaffeepause mit Botschaft, Regendusche, versteckte Herzen |
 | Garten | Zwei Kühe, zwei Nilpferde, Schmetterlinge, Glühwürmchen, Teich, Tierfotos und Quiz. Beide Tierarten nacheinander besuchen. |
 
 Die Jahreszeit folgt beim Start dem Gerätemonat. Farben und Schneedecke können manuell geändert werden. Im Dezember steht ein geschmückter Baum im Garten, im Oktober ein Kürbis. Am 14. Februar und am 18. August erscheint ein Herz.
@@ -48,8 +54,8 @@ Spotify verbindet sich nach Wahl des Players oder des externen Links. YouTube wi
 - JavaScript-Syntax mit Node, lokale Verweise in den HTML-Dateien, JPEG-Dateien mit Pillow, alle sechs MP3-Laufzeiten mit ffprobe.
 - Die 365 Dateipfade einschließlich Großschreibung wurden geprüft. Der Browser verglich die Datumszuordnung für jeden Tag in 2000, 2023, 2024 und 2100 mit der erwarteten Reihenfolge. Nur der 29. Februar erhält keinen Bildpfad.
 - Chromium mit Playwright und SwiftShader lud das Tagesbild, die drei Galeriebilder und spielte alle sechs Lieder an. Die Musik lief nach Schließen des Dialogs weiter.
-- Die vier Gerätefilter ergaben 10 PC-, 10 Switch-, 10 Switch-2- und 7 PS5-Einträge. Dazu kamen 25 Brettspiele. Für alle 62 Einträge wurde die Coverdatei geprüft. Beide Tiergruppen enthalten jeweils zehn Bilder. Geprüft wurden auch eine Quizantwort, ein Zug im Zweispielermodus und das Vorhandensein der 16 Memory-Felder.
-- Kamerafahrten, Touch-Treffer auf Fernseher und Kamin, Wischen, Pinch-Zoom, Mausrad, Tastaturverschiebung und Nacht mit Schnee wurden in Chromium getestet. Zusätzlich prüft der Test für 17 Objekte, was der Auswahlstrahl durch einen projizierten Bildschirmpunkt trifft.
+- Die vier Gerätefilter ergaben 10 PC-, 10 Switch-, 10 Switch-2- und 7 PS5-Einträge. Dazu kamen 25 Brettspiele. Für alle 62 Einträge wurde die Coverdatei geprüft. Beide Tiergruppen enthalten jeweils zehn Bilder. Geprüft wurden auch eine Quizantwort, ein Zug im Zweispielermodus und das Vorhandensein der 16 Memory-Felder. Die Rücklinks aus Spielewelt, Tierwelt und Lagerfeuer werden mit der laufenden 3D-Szene getestet.
+- Kamerafahrten, Touch-Treffer auf Fernseher und Kerze, Wischen, Pinch-Zoom, Mausrad, Tastaturverschiebung und Nacht mit Schnee wurden in Chromium getestet. Zusätzlich prüft der Test für 20 Punkte, was der Auswahlstrahl durch einen projizierten Bildschirmpunkt trifft.
 - Screenshots für Desktop und simuliertes Hochformat wurden ausgewertet. Korrigiert wurden unter anderem zurückbleibende Tierschatten, ein sich sofort schließender Touch-Dialog, verdeckte Konsolen und die weiße Wiese nach einem Jahreszeitenwechsel.
 - Im automatisierten Test wurden externe Requests abgefangen und die Spotify-URL sowie alle vier YouTube-Einbettungen geprüft. Ein separater HTTP-Abruf des Spotify-Embeds ergab 200. Der Netzwerkzugang zu YouTube oEmbed wurde mit HTTP 403 blockiert. Die Wiedergabe bei beiden Anbietern ist offen.
 
