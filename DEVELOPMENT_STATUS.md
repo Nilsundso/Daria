@@ -6,9 +6,21 @@
 
 [Nachtansicht](docs/wohnung/night.jpg) · [Wohnzimmer](docs/wohnung/living.jpg) · [Leseecke](docs/wohnung/reading.jpg) · [Küche](docs/wohnung/kitchen.jpg) · [Flur](docs/wohnung/hall.jpg) · [Gaming-Ecke](docs/wohnung/consoles.jpg) · [Garten](docs/wohnung/garden.jpg) · [Hochformat](docs/wohnung/phone.jpg)
 
-Die Aufnahmen stammen aus dem Browser. Für die grüne Wiese wurde Sommer gewählt. Die Bilderrahmen zeigen zunächst Landschaften. Beim Besuch des Schlafzimmers laden die persönlichen Fotos direkt aus dem Projekt.
+Die Aufnahmen stammen aus dem Browser. Für die grüne Wiese wurde Sommer gewählt. Die Bilderrahmen zeigen zunächst Landschaften. Beim Besuch des Schlafzimmers oder beim Start der Tour laden die persönlichen Fotos direkt aus dem Projekt.
 
-[Spieleregal mit 58 Nintendo-Spielen](docs/spieleregal.md) · Über **Musik → Spieleregal** die Sammlung öffnen. Die Anleitung enthält alle Cover, die Bedienung und die Schritte zum Ergänzen neuer Titel.
+[Spieleregal mit 58 Nintendo-Spielen](docs/spieleregal.md) · Über **Gaming → Spieleregal** die Sammlung öffnen. Die Anleitung enthält alle Cover, die Bedienung und die Schritte zum Ergänzen neuer Titel.
+
+## Menü und Wohnungstour
+
+[Alle Funktionen](docs/wohnung/menue.jpg) · [Kochideen](docs/wohnung/kochideen.jpg) · [Wohnzimmer aus der Ich-Perspektive](docs/wohnung/tour.jpg)
+
+Das Menü oben rechts zeigt acht Räume. Ein Klick auf eine Überschrift führt in den Raum, die Einträge darunter öffnen die einzelnen Funktionen. Unter „Wohnen“ bleiben die drei Spiele-Schnellzugriffe erhalten. Im Menü stehen sie zusammen unter „Gaming“.
+
+Über **Flur → Wohnungstour** oder das Menü startet ein 92 Sekunden langer Rundgang. Während der Tour sind die Innentüren offen. Die Leertaste pausiert, die Pfeile wechseln die Station und der Zeitregler springt an eine beliebige Stelle. Bei reduzierter Bewegung startet die Tour im Stand. „Beenden“ oder Esc stellt die vorherige Ansicht mit den ursprünglichen Türstellungen wieder her.
+
+Unter **Küche** gibt es je zwölf Date-Ideen und Rezepte für zwei. Nach einer Kategorie filtern, einen Vorschlag auswählen oder „Überrasch uns“ anklicken. Die Zufallsauswahl bleibt in der gewählten Kategorie.
+
+Die Vorschläge stehen in [ideas.js](wohnung/ideas.js), der Kamerapfad und die Stationen in [tour.js](wohnung/tour.js). Mit laufendem lokalem Server auf Port 8111 prüft `python3 tests/navigation.py` die Navigation, die Aktionsleisten, alle Vorschläge und die Tour.
 
 ## Wohnung mit Terrasse
 
@@ -38,11 +50,11 @@ python3 -m http.server 8111 --bind 127.0.0.1
 | Ort | Was sich ausprobieren lässt |
 | --- | --- |
 | Wohnzimmer | Fernseher mit Filmideen, Kerze auf dem Couchtisch, vier vorhandene Lagerfeuer-Videos, Minispiele am Couchtisch |
-| Schlafzimmer | Album, lokale Fotoverwaltung, drei persönliche Bilderrahmen, Brief und Countdown zum 18. August mit eigener Anzeige am Jahrestag |
+| Schlafzimmer | Album, lokale Fotoverwaltung, drei persönliche Bilderrahmen und Countdown zum 18. August mit eigener Anzeige am Jahrestag |
 | Musik in der Leseecke | Sechs lokale MP3s mit den bisherigen Begleittexten, rotierende Platte bei lokaler Wiedergabe, separate Spotify-Playlist |
-| Gaming am Schreibtisch | PC, PS5, Switch, Switch 2 mit Plattformfilter, Spiele für zwei, Favoriten und Cover aus der bestehenden Spielewelt |
-| Flur | Tagesbild aus `kalender`, Sondertext am 29. Februar, Weltkarte mit Date-Ideen und Zugang zum Hauswirtschaftsraum |
-| Küche und Bad | Date-Ideen, Kaffeepause mit Botschaft, Regendusche, versteckte Herzen |
+| Gaming am Schreibtisch | Spieleregal, Minispiele und Brettspiele. Die Geräte in der Wohnung öffnen weiter die jeweiligen Plattformfilter. |
+| Flur | Tagesbild aus `kalender`, Sondertext am 29. Februar, Wohnungstour, Weltkarte mit Date-Ideen und Zugang zum Hauswirtschaftsraum |
+| Küche und Bad | Date-Ideen, Kochideen, Regendusche, versteckte Herzen |
 | Garten | Zwei Kühe, zwei Nilpferde, Schmetterlinge, Glühwürmchen, Teich, Tierfotos und Quiz. Beide Tierarten nacheinander besuchen. |
 
 Die Jahreszeit folgt beim Start dem Gerätemonat. Farben und Schneedecke können manuell geändert werden. Im Dezember steht ein geschmückter Baum im Garten, im Oktober ein Kürbis. Am 14. Februar und am 18. August erscheint ein Herz.

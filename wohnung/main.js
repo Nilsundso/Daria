@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createTour } from './tour.js'
 import { createShelf } from './regal/shelf.js'
 import { OrbitControls } from './vendor/OrbitControls.js'
 import { scene, batch, rooms, walls, state, ticks, pick, random, pi } from './model.js'
@@ -39,6 +40,7 @@ scene.updateMatrixWorld(true)
 batch(scene)
 scene.add(hemisphere, sun)
 export const shelf = createShelf(camera, orbit, canvas)
+export const tour = createTour(orbit)
 let goal,
   selected = -1,
   span,
@@ -93,11 +95,22 @@ function resize() {
     right: (span * a) / 2,
   })
   resolution()
-  if (shelf.active) shelf.resize(destination(selected))
+  if (tour.active) {
+    tour.resize()
+    goal = destination(selected)
+    camera.updateProjectionMatrix()
+  } else if (shelf.active) shelf.resize(destination(selected))
   else focus(selected, true)
 }
 const view = {
   time: 1,
+  startTour() {
+    hover = start = null
+    active.clear()
+    tap = false
+    tip.hidden = true
+    tour.start()
+  },
   openShelf() {
     goal = hover = start = null
     tap = false
@@ -228,13 +241,22 @@ canvas.addEventListener('pointerup', (e) => {
   tap = true
 })
 canvas.addEventListener('click', (e) => {
-  if (shelf.active || !tap) return
+  if (tour.active || shelf.active || !tap) return
   tap = false
   const id = at(e)
   if (id != null) typeof id === 'number' ? focus(id) : action(id)
 })
 addEventListener('keydown', (e) => {
-  if (shelf.active || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return
+  if (
+    e.defaultPrevented ||
+    tour.active ||
+    shelf.active ||
+    dialog.open ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return
   const v = camera.position.clone().sub(orbit.target),
     step = 0.56 / camera.zoom
   const move = {
@@ -274,7 +296,14 @@ function points(n, size, color, stars) {
   geo.setAttribute('position', new T.BufferAttribute(array, 3))
   const p = new T.Points(
     geo,
-    new T.PointsMaterial({ color, size, transparent: true, opacity: 0.76, depthWrite: false }),
+    new T.PointsMaterial({
+      color,
+      size,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+    }),
   )
   scene.add(p)
   return p
@@ -327,10 +356,14 @@ renderer.setAnimationLoop((ms) => {
   const dt = Math.min(0.25, (ms - prev) / 1000),
     t = ms * 0.001
   prev = ms
-  aim(dt)
+  if (tour.active) {
+    tour.update(dt)
+    if (state.shadows) renderer.shadowMap.needsUpdate = true
+    state.shadows = false
+  } else aim(dt)
   weather(t, dt)
   for (const tick of ticks) tick(t, dt)
-  renderer.render(scene, camera)
+  renderer.render(scene, tour.active ? tour.camera : camera)
 
   if (hover) {
     const id = at(hover)

@@ -334,7 +334,7 @@ function library(p) {
     led.intensity = shelfLight.on ? 2.05 : 0
     strip.color.set(shelfLight.on ? 0xffcb70 : 0x71533d)
   })
-  const seat = group(p, -4.59, 0, 6.26, -1.28, 'letter')
+  const seat = group(p, -4.59, 0, 6.26, -1.28, 'music')
   shadow(seat, 0, 0, 2.14, 1.7)
   for (const s of [-1, 1])
     for (const a of [-1, 1]) cyl(seat, s * 0.43, 0.173, a * 0.387, 0.043, 0.346, walnut, 0.069)
@@ -466,9 +466,9 @@ function bedroom(p) {
   box(album, 0, 0.049, 0, 0.664, 0.103, 0.75, walnut, 0.035)
   box(album, 0, 0.108, 0, 0.57, 0.02, 0.624, ivory)
   heart(album, 0, 0.133, 0, 0.123, 'album').rotation.x = -pi / 2
-  const note = group(bed, -0.431, 1.306, 0.33, -0.15, 'letter')
+  const note = group(bed, -0.431, 1.306, 0.33, -0.15, 'anniversary')
   box(note, 0, 0, 0, 0.51, 0.041, 0.354, milk, 0.019)
-  heart(note, 0, 0.031, 0, 0.08, 'letter').rotation.x = -pi / 2
+  heart(note, 0, 0.031, 0, 0.08, 'anniversary').rotation.x = -pi / 2
   const fluffy = cyl(p, -1.08, 0.04, -1.4, 0.648, 0.069, ivory)
   fluffy.scale.z *= 1.33
   for (let j = 0; j < 2; j++) {
@@ -540,7 +540,7 @@ function kitchen(p) {
   for (let i = 0; i < 4; i++) unit(5.713, 3.374 + 0.985 * i, 0.984, -pi / 2)
   for (let i = 0; i < 4; i++) unit(2.624 + i * 0.894, 7.218, 0.893, pi)
   for (let i = 0; i < 3; i++) unit(2.529, 4.862 + 0.638 * i, 0.637, pi / 2)
-  const oven = group(p, 5.697, 0, 5.349, -pi / 2, 'coffee')
+  const oven = group(p, 5.697, 0, 5.349, -pi / 2, 'cooking')
   box(oven, 0, 0.56, 0.497, 0.951, 0.866, 0.067, ink, 0.027)
   box(oven, 0, 0.487, 0.537, 0.819, 0.536, 0.017, 0x403841)
   box(oven, 0, 0.783, 0.566, 0.8, 0.046, 0.054, ash)
@@ -554,7 +554,7 @@ function kitchen(p) {
   }
   for (let i = 0; i < 2; i++) box(p, 5.984, 1.777 + i * 0.644, 3.238, 0.483, 0.064, 0.779, oak)
   plant(p, 5.963, 3.143, 0.371, 1.809, rust)
-  const coffee = group(p, 4.472, 1.095, 3.177, 0, 'coffee')
+  const coffee = group(p, 4.472, 1.095, 3.177, 0, 'cooking')
   box(coffee, 0, 0.287, 0, 0.493, 0.58, 0.406, 0x30313e, 0.078)
   box(coffee, 0, 0.427, 0.214, 0.411, 0.215, 0.257, ash, 0.047)
   cup(coffee, 0, 0, 0.289)
@@ -687,7 +687,7 @@ function hall(p) {
   walls.push({ g: mapFrame, axis: 'x', x: 2.35, z: -3.63, side: -1 })
   picture(mapFrame, 0, 2.142, -0.139, 1.778, 1.346, chart)
   bouquet(consoleTable, 0.096, 1.141, 0.053, 0.945)
-  const lantern = group(consoleTable, -0.507, 1.149, 0.033, 0, 'letter')
+  const lantern = group(consoleTable, -0.507, 1.149, 0.033, 0, 'calendar')
   cyl(lantern, 0, 0.083, 0, 0.166, 0.166, ash)
   ball(lantern, 0, 0.285, 0, 0.137, 0.199, 0.137, lit)
   light(lantern, 0, 0.365, 0.122, 0xffac52, 1.364, 2.6)
@@ -796,14 +796,14 @@ function terrace() {
         i % 3 ? sage : rose,
       )
   }
-  const planter = group(p, -5.348, 0, 9.295, 0, 'date')
+  const planter = group(p, -5.348, 0, 9.295, 0, 7)
   for (const s of [-1, 1])
     for (const a of [-1, 1]) box(planter, s * 0.412, 0.602, a * 0.972, 0.091, 1.192, 0.091, oak)
   for (let i = 0; i < 3; i++) box(planter, 0, 0.842 + i * 0.196, 0, 0.972, 0.19, 2.136, honey, 0.026)
   box(planter, 0, 1.338, 0, 0.863, 0.025, 2.017, walnut)
   for (let i = 0; i < 6; i++)
     plant(planter, i % 2 ? 0.185 : -0.174, -0.838 + i * 0.322, 0.432, 1.249, oak)
-  const seat = group(p, 1.117, 0, 9.43, pi / 2, 'date')
+  const seat = group(p, 1.117, 0, 9.43, pi / 2, 7)
   chair(seat, 0, 0, 0, ivory)
   table(p, 1.05, 10.24, 0.717, 0.584, 0.638)
   cup(p, 1.05, 0.64, 10.223)
