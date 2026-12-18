@@ -1,0 +1,217 @@
+.at-shelf :is(header, #tools, #camera, #dock, #tip),
+#shelf [hidden] {
+  display: none;
+}
+#shelf:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(#1b100d75, transparent 22%, transparent 76%, #1b100d85);
+}
+#shelf button,
+#shelf input,
+.shelf-search,
+.shelf-bar {
+  pointer-events: auto;
+}
+#shelf :focus-visible {
+  outline: 3px solid #efae4d;
+  outline-offset: -3px;
+}
+.shelf-top,
+.shelf-footer {
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shelf-top {
+  top: max(12px, env(safe-area-inset-top));
+  align-items: start;
+  justify-content: space-between;
+}
+.shelf-footer {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  flex-direction: column;
+}
+.shelf-top > *,
+.shelf-list,
+.shelf-bar,
+#shelf > button {
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border-radius: 25px;
+}
+#shelf > button {
+  position: absolute;
+  top: calc(50% - 23px);
+  padding: 11px;
+}
+#shelf [data-go='left'] {
+  left: max(10px, env(safe-area-inset-left));
+}
+#shelf [data-go='right'] {
+  right: max(10px, env(safe-area-inset-right));
+}
+.shelf-search {
+  width: min(350px, 60%);
+  position: relative;
+}
+.shelf-search label {
+  display: flex;
+  padding: 0 16px;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+.shelf-search svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.shelf-search input {
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 6px;
+}
+.shelf-list {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(410px, 92vw);
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 10px;
+}
+.shelf-list button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.shelf-list span {
+  color: #647568;
+  font-size: 11px;
+  text-align: right;
+  min-width: 68px;
+}
+.shelf-title {
+  padding: 9px 22px;
+  max-width: min(650px, 60vw);
+  text-align: center;
+  font:
+    bold 18px/1.12 Georgia,
+    serif;
+}
+.shelf-title span {
+  margin-top: 5px;
+  font: 600 12px system-ui;
+  display: block;
+}
+.shelf-status:not(:empty) {
+  text-align: center;
+  color: var(--paper);
+  background: #291a13df;
+  border-radius: 20px;
+  padding: 6px 15px;
+  font-size: 13px;
+}
+.shelf-bar,
+.shelf-bar div {
+  display: flex;
+  align-items: center;
+}
+.shelf-bar {
+  padding: 4px;
+  max-width: 100%;
+}
+#shelf .zoom {
+  border-left: 1px solid #294f4633;
+  padding-left: 5px;
+  margin-left: 5px;
+}
+#shelf .zoom button {
+  padding: 9px;
+}
+@media (max-width: 780px), (max-height: 510px) {
+  #shelf .shelf-top button {
+    padding: 10px;
+  }
+  .shelf-top button span {
+    display: none;
+  }
+  .shelf-title {
+    padding: 7px 10px;
+    font-size: 15px;
+    max-width: 100%;
+  }
+  .shelf-title span {
+    font-size: 11px;
+  }
+  .shelf-bar button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .shelf-status:not(:empty) {
+    font-size: 12px;
+  }
+}
+@media (max-width: 530px) and (min-height: 511px) {
+  .shelf-bar {
+    flex-direction: column;
+  }
+  #shelf .zoom {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  #shelf .zoom button {
+    min-width: 62px;
+  }
+}
+@media (max-height: 510px) {
+  .shelf-top {
+    top: max(4px, env(safe-area-inset-top));
+  }
+  .shelf-footer {
+    bottom: max(4px, env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+  .shelf-title {
+    max-width: 76%;
+    font-size: 13px;
+  }
+  .shelf-status:not(:empty) {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .shelf-bar {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+.shelf-title {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+#shelf .shelf-top > button {
+  min-width: 46px;
+  min-height: 44px;
+}
+#shelf .shelf-list button span {
+  display: block;
+}
+
+#shelf.compact-row > button {
+  top: max(65px, calc(17% - 23px));
+}

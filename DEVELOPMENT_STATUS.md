@@ -8,6 +8,8 @@
 
 Die Aufnahmen stammen aus dem Browser. Für die grüne Wiese wurde Sommer gewählt. Die Bilderrahmen zeigen zunächst Landschaften. Beim Besuch des Schlafzimmers laden die persönlichen Fotos direkt aus dem Projekt.
 
+[Spieleregal mit 58 Nintendo-Spielen](docs/spieleregal.md) · Über **Musik → Spieleregal** die Sammlung öffnen. Die Anleitung enthält alle Cover, die Bedienung und die Schritte zum Ergänzen neuer Titel.
+
 ## Wohnung mit Terrasse
 
 Die Aufteilung folgt dem Grundriss mit einem Rücksprung neben dem Bad. Zimmergrößen, Möbel und Blickwinkel sind für die spielbare Miniatur angenähert. Vom Flur geht es ins Schlafzimmer, ins Bad und in den Wohnbereich. In der kleinen Kammer stehen Regale. Der Hauswirtschaftsraum ist über „Flur“ erreichbar. Die Terrasse vor den drei Fenstertüren führt zum Fantasiegarten. Bei Nahansichten werden Wände auf der Kameraseite ausgeblendet.
@@ -65,6 +67,7 @@ Den lokalen Server laufen lassen. In einem zweiten Terminal im Projektordner mit
 
 ```sh
 python3 tests/check.py
+python3 tests/shelf.py
 python3 tests/camera.py
 python3 tests/objects.py
 ```

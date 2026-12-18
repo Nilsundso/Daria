@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createShelf } from './regal/shelf.js'
 import { OrbitControls } from './vendor/OrbitControls.js'
 import { scene, batch, rooms, walls, state, ticks, pick, random, pi } from './model.js'
 import { build, loadPhotos } from './house.js'
@@ -37,6 +38,7 @@ garden()
 scene.updateMatrixWorld(true)
 batch(scene)
 scene.add(hemisphere, sun)
+export const shelf = createShelf(camera, orbit, canvas)
 let goal,
   selected = -1,
   span,
@@ -91,10 +93,18 @@ function resize() {
     right: (span * a) / 2,
   })
   resolution()
-  focus(selected, true)
+  if (shelf.active) shelf.resize(destination(selected))
+  else focus(selected, true)
 }
 const view = {
   time: 1,
+  openShelf() {
+    goal = hover = start = null
+    tap = false
+    active.clear()
+    tip.hidden = true
+    shelf.open()
+  },
   focus,
   zoom(f) {
     goal = null
@@ -132,7 +142,8 @@ function aim(dt) {
     )
       goal = null
   }
-  orbit.update()
+  if (!shelf.active) orbit.update()
+  shelf.update(dt)
   const back = camera.position.clone().sub(orbit.target).normalize()
   const detail = camera.zoom > 1.3
   // At close range, remove the rooms on the camera side of the dividing wall.
@@ -217,13 +228,13 @@ canvas.addEventListener('pointerup', (e) => {
   tap = true
 })
 canvas.addEventListener('click', (e) => {
-  if (!tap) return
+  if (shelf.active || !tap) return
   tap = false
   const id = at(e)
   if (id != null) typeof id === 'number' ? focus(id) : action(id)
 })
 addEventListener('keydown', (e) => {
-  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return
+  if (shelf.active || dialog.open || e.altKey || e.ctrlKey || e.metaKey) return
   const v = camera.position.clone().sub(orbit.target),
     step = 0.56 / camera.zoom
   const move = {
