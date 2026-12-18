@@ -1,3 +1,4 @@
+import { renderIdeas } from './ideas.js'
 import { rooms, lights, state } from './model.js'
 import { seasons, season } from './garden.js'
 const paths = {
@@ -6,7 +7,8 @@ const paths = {
   living:
     'M5 11V7q0-3 3-3h8q3 0 3 3v4M6 14h12v-2a2 2 0 1 1 4 0v5q0 2-2 2H4q-2 0-2-2v-5a2 2 0 1 1 4 0ZM5 19v2m14-2v2',
   bed: 'M2 20V4m0 12h20v4M3 9h6v4H3m6 0V8h9q4 0 4 5v3',
-  music: 'M9 17V5l11-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+  music:
+    'M9 17V5l11-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
   gaming: 'M7 6h10q4 0 5 11-1 5-6-1H8q-5 6-6 1Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1',
   work: 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14',
   bath: 'M2 12h20m-19 0q1 8 6 8h6q5 0 6-8M5 12V5q2-5 6 0M9 7l4-3M7 20l-1 2m11-2 1 2',
@@ -36,7 +38,8 @@ export function button(parent, title, fn, icon, label = true) {
   b.title = title
   b.setAttribute('aria-label', title)
   if (icon)
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[icon] + '"/></svg>'
+    b.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[icon] + '"/></svg>'
   if (label) {
     const s = document.createElement('span')
     s.textContent = title
@@ -48,6 +51,9 @@ export function button(parent, title, fn, icon, label = true) {
 }
 export function show(title, html = '', wide = false) {
   audio.hidden = true
+  if (!dialog.open) backToMenu.hidden = true
+  else if (dialog.classList.contains('directory')) backToMenu.hidden = false
+  dialog.classList.remove('directory', 'ideas')
   dialog.classList.toggle('wide', wide)
   $('h2').textContent = title
   main.innerHTML = html
@@ -98,7 +104,6 @@ const names = {
   tv: 'Filmabend',
   fire: 'Kerzenlicht',
   album: 'Fotoalbum',
-  letter: 'Liebesbrief',
   anniversary: '18. August',
   music: 'Plattenspieler',
   spotify: 'Spotify',
@@ -110,8 +115,9 @@ const names = {
   calendar: 'Kalender',
   boards: 'Brettspiele',
   shelf: 'Spieleregal',
-  date: 'Date-Idee',
-  coffee: 'Kaffeepause',
+  date: 'Date-Ideen',
+  cooking: 'Kochideen',
+  tour: 'Wohnungstour',
   bath: 'Dusche',
   cow: 'Kühe',
   hippo: 'Nilpferde',
@@ -130,12 +136,6 @@ const songs = [
   'Ein Lied voller Liebe.',
   'Für schöne Erinnerungen.',
   'Ich hab dich unendlich lieb.',
-]
-const ideas = [
-  'Wir ziehen beide einen Song und tanzen in der Küche, bis das Nudelwasser kocht.',
-  'Eine Decke, zwei Tassen Kakao und ein Spaziergang zum Sonnenuntergang.',
-  'Wir suchen uns gegenseitig eine Zutat aus und erfinden zusammen ein neues Dessert.',
-  'Heute machen wir eine Foto-Safari. Wer findet zuerst fünf versteckte Herzen?',
 ]
 const letters = [
   'Daria, wenn ich mir ein Zuhause wünsche, denke ich zuerst an dich. Ich hab dich unendlich lieb. Dein Nils',
@@ -186,7 +186,8 @@ function calendar() {
       ? '<img alt="Dein Kalenderbild für heute" src="' + path + '">'
       : '💌 Einen 29. Februar gibt es nur ganz selten – aber meine Liebe zu dir ist jeden Tag etwas Besonderes. Heute gehört dieser zusätzliche Tag nur uns. Ich liebe dich! 💖',
   )
-  if (path) $('main img').onerror = () => (main.textContent = 'Das Bild konnte nicht geladen werden.')
+  if (path)
+    $('main img').onerror = () => (main.textContent = 'Das Bild konnte nicht geladen werden.')
 }
 function count() {
   const d = new Date()
@@ -290,18 +291,18 @@ export function action(id) {
       state.bath = !state.bath
       toast(state.bath ? 'Eine kleine Regendusche ♥' : 'Dusche aus')
       break
+    case 'tour':
+      return startTour()
     case 'date':
-      show('Zeit zu zweit', '<p>' + draw(ideas) + '</p>')
-      button(main, 'Andere Idee', () => action('date'))
-      break
+    case 'cooking':
+      show(names[id])
+      dialog.classList.add('ideas')
+      return renderIdeas(main, id)
     case 'anniversary':
       show('Unser Jahrestag', '<p id="count">' + count() + '</p>')
-      button(main, 'Brief öffnen', () => action('letter'))
       break
-    case 'coffee':
-    case 'letter':
     case 'secret':
-      show(id === 'secret' ? 'Ein Herz gefunden!' : 'Für Daria ♥', '<p>' + draw(letters) + '</p>')
+      show('Ein Herz gefunden!', '<p>' + draw(letters) + '</p>')
       break
   }
 }
@@ -316,20 +317,25 @@ export function selectRoom(id, focus) {
   if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0
 }
-let openShelf
+let openShelf, startTour, backToMenu
 export function setup(view) {
   openShelf = view.openShelf
+  startTour = view.startTour
   const nav = $('nav')
   const keys = ['home', 'living', 'bed', 'music', 'gaming', 'work', 'kitchen', 'bath', 'garden']
-  ;[-1, 1, 2, 3, 4, 5, 0, 6, 7].forEach(
-    (id, i) =>
-      (button(
-        nav,
-        ['Übersicht', 'Wohnen', 'Schlafen', 'Musik', 'Gaming', 'Flur', 'Küche', 'Bad', 'Garten'][i],
-        () => view.focus(id),
-        keys[i],
-      ).dataset.id = id),
-  )
+  const order = [-1, 1, 2, 3, 4, 5, 0, 6, 7]
+  const labels = [
+    'Übersicht',
+    'Wohnen',
+    'Schlafen',
+    'Musik',
+    'Gaming',
+    'Flur',
+    'Küche',
+    'Bad',
+    'Garten',
+  ]
+  order.forEach((id, i) => (button(nav, labels[i], () => view.focus(id), keys[i]).dataset.id = id))
   const tools = $('#tools')
   const sky = button(
     tools,
@@ -398,28 +404,64 @@ export function setup(view) {
       'full',
       false,
     )
-  button(
-    tools,
-    'Menü',
-    () => {
-      show(
-        'Unser Zuhause',
-        '<p>Tippe auf einen Raum oder Gegenstand. Ziehen dreht die Ansicht. Zum Verschieben nutze die rechte Maustaste oder zwei Finger. Zoome mit Mausrad oder zwei Fingern.</p><p>Pfeile verschieben · A/D drehen · +/− zoomen · 0 setzt zurück</p>',
-      )
-      button(main, 'Musik', player)
-      button(main, 'Kalender', calendar)
-      button(main, 'Grafik: ' + view.quality, (e) => {
-        view.toggleQuality()
-        e.currentTarget.textContent = 'Grafik: ' + view.quality
-      })
-      main.insertAdjacentHTML(
-        'beforeend',
-        '<p><a href="klassisch.html">Zur klassischen Website →</a></p>',
-      )
-    },
-    'menu',
-    false,
-  )
+  backToMenu = button($('.title'), 'Zurück zum Menü', directory, 'menu', false)
+  $('.title').prepend(backToMenu)
+  backToMenu.hidden = true
+  function directory() {
+    show(
+      'Alle Funktionen',
+      `
+      <button class="walk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg>
+        <span><strong>Wohnungstour</strong>Vom Flur bis in den Garten · 1:32 Min.</span>
+        <svg viewBox="0 0 220 70" class="skyline" aria-hidden="true">
+          <circle cx="158" cy="27" r="21" fill="#edb77c" stroke="none"/>
+          <path d="M2 62h215M49 61V29l33-22 33 22v32M40 35 82 7l42 28m-50 26V43h16v18M57 33h9v10h-9zm41 0h9v10h-9zM114 34h30l14 12h-43M153 46v15M24 61V38m0 12c-27 0 1-59 8-24q10 24-8 24Zm160 11V33m0 16c-30 0-3-54 7-30q16 30-7 30Z"/>
+        </svg>
+      </button>
+      <div class="rooms"></div>
+      <div class="settings"></div>
+      <details><summary>Steuerung &amp; Hilfe</summary>
+      <p>Tippe auf einen Raumnamen, um dorthin zu springen. In der Wohnung kannst du Türen, Lampen und Gegenstände direkt antippen.</p>
+      <p>Ziehe zum Drehen. Verschiebe die Ansicht mit zwei Fingern oder der rechten Maustaste. Zoome mit zwei Fingern oder dem Mausrad.</p>
+      <p>Pfeiltasten zum Verschieben, A und D zum Drehen, + und − zum Zoomen, 0 für die Übersicht. In der Tour pausiert die Leertaste. Mit Esc kehrst du zurück.</p></details>`,
+    )
+    backToMenu.hidden = true
+    dialog.classList.add('directory')
+    const go = (id) => {
+      dialog.close()
+      view.focus(id)
+    }
+    const launch = (key) => {
+      if (['shelf', 'tour', 'bath'].includes(key)) dialog.close()
+      action(key)
+    }
+    $('.walk').onclick = () => launch('tour')
+    for (const [i, id] of order.entries()) {
+      if (id === -1) continue
+      const card = document.createElement('section')
+      $('.rooms').append(card)
+      button(card, labels[i], () => go(id), keys[i]).className = 'room-link'
+      for (const key of rooms[id].actions) {
+        if (id === 1 && rooms[4].actions.includes(key)) continue
+        button(card, names[key], () => launch(key))
+      }
+      if (id === 1) button(card, 'Lagerfeuer', () => legacy('Lagerfeuer', 'lagerfeuer.html'))
+      if (id === 5) button(card, 'Hauswirtschaft', () => go(8))
+    }
+    const settings = $('.settings')
+    button(settings, 'Übersicht', () => go(-1), 'home')
+    button(settings, 'Wetter & Licht', () => sky.click(), 'sun')
+    button(settings, 'Grafik: ' + view.quality, (e) => {
+      view.toggleQuality()
+      const label = 'Grafik: ' + view.quality
+      e.currentTarget.textContent = label
+      e.currentTarget.title = label
+      e.currentTarget.setAttribute('aria-label', label)
+    })
+    settings.insertAdjacentHTML('beforeend', '<a href="klassisch.html">Klassische Website →</a>')
+  }
+  button(tools, 'Menü', directory, 'menu')
   for (const [text, icon, fn] of [
     ['Näher', 'plus', () => view.zoom(1.25)],
     ['Weiter', 'minus', () => view.zoom(0.8)],

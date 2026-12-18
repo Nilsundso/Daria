@@ -251,7 +251,7 @@ export function garden() {
   animal(p, -5.72, 7.71, false, 0.674, 1)
   animal(p, 4.86, 6.77, true, 1, 0.41)
   animal(p, 4.86, 6.77, true, 0.69, 3.55)
-  const bench = group(p, -5.32, 0, 4.759, 0.06, 'date')
+  const bench = group(p, -5.32, 0, 4.759, 0.06, 7)
   for (const s of [-1, 1])
     for (const j of [-1, 1]) cyl(bench, s * 0.97, 0.268, j * 0.28, 0.062, 0.56, pine)
   for (let i = 0; i < 4; i++) {
@@ -298,7 +298,7 @@ export function garden() {
   })
   const special = moving(group(p, -1.422, 0, 4.797))
   holiday = special
-  if (date === 818 || date === 214) heart(special, 0, 1, 0, 0.65, 'letter')
+  if (date === 818 || date === 214) heart(special, 0, 1, 0, 0.65, 'anniversary')
   else if (date >= 1201) {
     cyl(special, 0, 0.45, 0, 0.11, 0.91, oak)
     for (let i = 0; i < 3; i++) cyl(special, 0, 1 + i * 0.492, 0, 0.79 - i * 0.129, 1.25, pine, 0.018)

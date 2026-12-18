@@ -1,6 +1,6 @@
 # Die Nintendo-Sammlung in der Leseecke
 
-Unter **Musik → Spieleregal** fährt die Kamera zur Spielereihe über dem Lesesessel. Auch ein Klick auf die Hüllen in der Wohnung oder die Aktion „Spieleregal“ unter „Wohnen“ und „Gaming“ führt dorthin. Die übrigen Regalfächer verschwinden aus der Nahansicht.
+Unter **Gaming → Spieleregal** fährt die Kamera zur Spielereihe über dem Lesesessel. Auch ein Klick auf die Hüllen in der Wohnung oder die Aktion „Spieleregal“ unter „Wohnen“ führt dorthin. Die übrigen Regalfächer verschwinden aus der Nahansicht.
 
 ![Das Spielefach](wohnung/regal.jpg)
 
@@ -8,15 +8,15 @@ Unter **Musik → Spieleregal** fährt die Kamera zur Spielereihe über dem Lese
 
 ## Vor der Veröffentlichung ausprobieren
 
-In einem freien Ordner mit Git und Python 3 den Branch lokal starten.
+In einem freien Ordner mit Git und Python 3 die Website lokal starten.
 
 ```sh
-git clone --branch feature/nintendo-spieleregal --depth 1 --single-branch https://github.com/Nilsundso/Daria.git Daria-Regal
+git clone --depth 1 --single-branch https://github.com/Nilsundso/Daria.git Daria-Regal
 cd Daria-Regal
 python3 -m http.server 8111 --bind 127.0.0.1
 ```
 
-[Wohnung lokal ansehen](http://127.0.0.1:8111/) und **Musik → Spieleregal** wählen. Unter Windows funktioniert auch `py -m http.server 8111 --bind 127.0.0.1`. Nach Übernahme in `main` und dem GitHub-Pages-Deployment ist die Sammlung auf der [bestehenden Startseite](https://nilsundso.github.io/Daria/) erreichbar.
+[Wohnung lokal ansehen](http://127.0.0.1:8111/) und **Gaming → Spieleregal** wählen. Unter Windows funktioniert auch `py -m http.server 8111 --bind 127.0.0.1`. Nach Übernahme in `main` und dem GitHub-Pages-Deployment ist die Sammlung auf der [bestehenden Startseite](https://nilsundso.github.io/Daria/) erreichbar.
 
 ## Eine Hülle ansehen
 
