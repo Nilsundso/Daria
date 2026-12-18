@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gameBay, led as shelfLight, walnutGrain } from './regal/furniture.js'
 import {
   scene,
   rooms,
@@ -294,7 +295,7 @@ function foliage(p, x, z) {
 }
 function library(p) {
   const g = group(p, -5.85, 0, 5.51, pi / 2, 'boards')
-  const walnutStain = 0x63402f
+  const walnutStain = walnutGrain()
   box(g, 0, 1.485, 0, 3.48, 2.97, 0.083, walnutStain)
   for (const x of [-1.72, -0.37, 0.91, 1.72]) box(g, x, 1.484, 0.224, 0.069, 2.96, 0.5, walnutStain)
   const strip = glow(0xffcb70)
@@ -302,12 +303,18 @@ function library(p) {
     const y = 0.113 + j * 0.403
     box(g, 0, y, 0.217, 3.48, 0.065, 0.51, walnutStain, 0.014)
     if (!j) continue
-    box(g, 0, y - 0.048, 0.453, 3.37, 0.034, 0.039, strip)
+    if (j !== 6) box(g, 0, y - 0.041, 0.424, 3.37, 0.015, 0.026, strip)
     for (let k = 0; k < 3; k++) {
       const start = [-1.64, -0.293, 0.976][k],
         n = [13, 12, 7][k]
       if ((j + 2 * k) % 6 === 0) {
         plant(g, start + 0.32, 0.227, 0.232, y - 0.37, rust)
+        continue
+      }
+      if (j === 6 && k === 1) {
+        gameBay(g, y)
+        // Keep the procedural seed of all subsequent rooms unchanged.
+        for (let i = 0; i < n; i++) random()
         continue
       }
       const colors = [0x324053, 0x863e4a, 0xbf7654, 0xe8cda7, 0xc8d7cb, 0x547272]
@@ -322,7 +329,11 @@ function library(p) {
       }
     }
   }
-  light(g, 0.11, 1.88, 0.62, 0xffaa44, 2.05, 3)
+  const led = light(g, 0.11, 1.88, 0.62, 0xffaa44, 2.05, 3)
+  moving(led, () => {
+    led.intensity = shelfLight.on ? 2.05 : 0
+    strip.color.set(shelfLight.on ? 0xffcb70 : 0x71533d)
+  })
   const seat = group(p, -4.59, 0, 6.26, -1.28, 'letter')
   shadow(seat, 0, 0, 2.14, 1.7)
   for (const s of [-1, 1])

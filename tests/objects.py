@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     ev("async()=>{window.cam=await import('./wohnung/main.js');window.model=await import('./wohnung/model.js')}")
     tests={
         4:{'pc':[-4.616,1.485,-5.47],'switch':[-4.811,1.024,-5.105],'switch2':[-3.363,1.024,-5.105]},
-        3:{'music':[-4.912,.94,4.494],'boards':[-5.4,2.4,5.51],'letter':[-4.59,1.1,6.26]},
+        3:{'music':[-4.912,.94,4.494],'shelf':[-5.4,2.4,5.51],'boards':[-5.4,2.79,5.51],'letter':[-4.59,1.1,6.26]},
         5:{'door':[3.94,1.5,-1.42],'date':[2.15,2.14,-3.63],'calendar':[3.83,1.87,-.419]},
         7:{'bath':[3.038,.12,-7.051]},
         6:{'coffee':[4.472,1.52,3.36],'date':[2.74,1.66,3.95]},

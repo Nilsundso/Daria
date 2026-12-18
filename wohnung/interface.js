@@ -46,7 +46,7 @@ export function button(parent, title, fn, icon, label = true) {
   parent.append(b)
   return b
 }
-function show(title, html = '', wide = false) {
+export function show(title, html = '', wide = false) {
   audio.hidden = true
   dialog.classList.toggle('wide', wide)
   $('h2').textContent = title
@@ -109,6 +109,7 @@ const names = {
   games: 'Minispiele',
   calendar: 'Kalender',
   boards: 'Brettspiele',
+  shelf: 'Spieleregal',
   date: 'Date-Idee',
   coffee: 'Kaffeepause',
   bath: 'Dusche',
@@ -216,6 +217,8 @@ export function action(id) {
     return
   }
   switch (id) {
+    case 'shelf':
+      return openShelf()
     case 'music':
       return player()
     case 'spotify': {
@@ -313,7 +316,9 @@ export function selectRoom(id, focus) {
   if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0
 }
+let openShelf
 export function setup(view) {
+  openShelf = view.openShelf
   const nav = $('nav')
   const keys = ['home', 'living', 'bed', 'music', 'gaming', 'work', 'kitchen', 'bath', 'garden']
   ;[-1, 1, 2, 3, 4, 5, 0, 6, 7].forEach(
