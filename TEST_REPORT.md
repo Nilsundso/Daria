@@ -32,6 +32,9 @@ Im vollständigen Checkout des Entwicklungsbranches aus dem Projektordner starte
 ```sh
 node --test tests/*.mjs
 node tests/simulation/room.mjs
+node tests/simulation/coop.mjs
+node tests/simulation/atlas.mjs
+node tests/simulation/objects.mjs
 for id in zuhause traum block
 do
   node tests/simulation/scene.mjs "$id" || exit 1
@@ -73,4 +76,24 @@ Die drei separaten Szenenläufe ergaben in ihrem jeweiligen Testzustand die folg
 | Traumleben | 241 | 322 784 | 3 174 |
 | Blockabenteuer | 105 | 23 362 | 2 736 |
 
-Die letzte Wiederholung umfasste außerdem 17 bestandene Logiktests, beide WebSocket-Clients und die 174 Regalprüfungen in drei simulierten Szenen.
+Vor dem Ausbau der Insel bestanden außerdem 17 Logiktests, beide WebSocket-Clients und die 174 Regalprüfungen in drei simulierten Szenen.
+
+## Aktueller Stand · Inselgegenstände und Bauraum
+
+Geprüfter Code auf dem Entwicklungsbranch ist `1bf76ec7eb45dde20d85720228c5ece7e0678dd1`. Alle folgenden Prüfungen bestanden.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| JavaScript, Python und Änderungen | Syntax der Weltmodule und Node-Tests geprüft. Alle sechs Python-Browsertests und der lokale Raumserver ließen sich parsen. Keine Leerraumfehler in der Git-Differenz. |
+| 22 Logiktests | Einschließlich neuer Importgrenzen, alter Spielstände ohne Truhen und Schilder, beider Lukenstellungen, gemeinsamer Türänderungen, Materialverbrauch und Schnellzugriff. |
+| Drei Szenen | Je 58 Hüllen mit den originalen Dateipfaden, Filter, Suche, Entnahme, Ansichten, Vergrößerung und Rückgabe. Die Summen für Geometrien entsprechen der vorherigen Tabelle. |
+| Acht Programmstarts | Zusätzlich Belegung von Platz 5 und Rückkehr in die Verfolgerkamera geprüft. |
+| Motive und Objekte | Zwölf eigene Motive als Canvas-Bilddaten geprüft. Im szenenbasierten Test über das Fadenkreuz gebaut. Ofen, Truhe einschließlich Ab- und Wiederaufbau, Beschriftung mit Sonderzeichen, Lichtschalter und sieben persönliche Inhalte einschließlich Regal geöffnet. Die Luke per Strahltest an beiden Modellstellungen betätigt. |
+| Verbindung | Zwei echte WebSocket-Clients haben die zwölf neuen Blocktypen und eine aufgeklappte Luke übertragen. Unzulässige Änderungen an Einstieg und Regal blieben aus. |
+| Zusammenspiel | Zwei getrennte Instanzen der Blockwelt mit simuliertem DOM verwenden getrennten Speicher und denselben echten lokalen Server. Einer der privaten Spielstände hat einen eigenen Wegweiser. Nach dem Beitritt platziert die erste Person eine Spielekiste. Beide ändern das Insellicht über das Wettermenü. Die zweite übernimmt den Bau, die vorherige Kopie bleibt gespeichert. |
+
+### Befunde und Korrekturen
+
+Der erste Importtest nutzte eine Musterkoordinate im geschützten Einstieg. Die reguläre Speicherung wird jetzt auf einem freien Platz geprüft. Gesonderte Tests lehnen die Koordinaten von Einstieg und Regal sowie ungültige IDs ab. Die Prüfungen zum gemeinsamen Spielen deckten einen echten Fehler auf. Beim Schalten über das Wettermenü blieb die zweite Insel hell. Beide Schalter nutzen jetzt denselben Pfad. Eine zweite, widersprüchliche Kopie der Laternen im allgemeinen Lichtzustand wird für die Insel nicht mehr verwendet.
+
+Der erneute Start von `tests/worlds.py` endete vor dem Laden der Seite. Das Programm hinter dem Starter /usr/bin/chromium fehlt. Somit gibt es für die Entwicklungsfassung noch keine echten WebGL-Aufnahmen, Messungen auf Endgeräten oder Ergebnisse mit zwei Browsern im Heimnetz. Die PNG-Übersicht zeigt die Pixelmotive aus dem Spiel. Die vier JPEGs sind Modellrenderings.

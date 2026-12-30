@@ -17,3 +17,8 @@
 - In Traumleben lassen sich das vorhandene Wohnsofa, der Couchtisch und das Doppelbett einschließlich beider Nachttische umstellen und drehen. Zugänge, Laufwege und Aktionsorte berücksichtigen die geänderte Einrichtung. Beim Zurücksetzen werden Figuren aus belegten Flächen versetzt.
 - Der Plattenspieler merkt sich Nummer und Wiedergabeposition des lokalen Titels. Nach einem Wechsel kann die Wiedergabe mit einem Klick fortgesetzt werden.
 - Speichern und Wiederherstellen über acht getrennte Programmstarts geprüft. Reproduzierbare Testanleitung und Stand der 27 Phasen ergänzt.
+- Zwölf zusätzliche, frei platzierbare Inselobjekte mit eigenen Pixelmotiven eingebaut. Fotokalender, Album, Musik, Heimkino, Originalregal, Jahrestag und Date-Ideen sind über die jeweiligen Blöcke erreichbar.
+- Ofen mit drei Rezepten, persönliche Truhe, Wegweiser mit lokalen Beschriftungen, Lichtschalter und aufklappbare Luke ergänzt. Türänderungen werden als zusammengehörige Gruppe validiert. Auch Nachbarbereiche an den Rändern werden aktualisiert.
+- Der Kreativvorrat durchsucht 35 Blöcke. Acht Plätze, Blickneigung und Perspektive werden gespeichert. Der Import prüft jetzt auch die geschützten Zellen an Einstieg und Regal.
+- Einen Fehler beim gemeinsamen Bauen behoben. Wettermenü und Lichtschalter steuern dasselbe Raumlicht. Automatisches Speichern hält die Einzelinsel getrennt, „Bauwerk übernehmen“ ersetzt sie nach Bestätigung.
+- Die getrennten Zustände mit zwei vollständigen Spiellogiken und echten WebSocket-Verbindungen lokal geprüft. Vorschau der Motive und Anleitung unter docs/welten ergänzt.
