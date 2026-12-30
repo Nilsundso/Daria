@@ -14,7 +14,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die vier 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die fünf 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
@@ -23,6 +23,16 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 **Traumleben** startet im Wohnzimmer. Über die Namensschalter wählst du eine Figur. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
 
 ![Fiktive Startfiguren in Traumleben, Software-Rendering](figuren.jpg)
+
+### Etwas zu zweit machen
+
+Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kuscheln**. Beide beenden zuerst frühere Aufgaben. In der Figurenleiste siehst du, wer noch unterwegs ist, Platz macht oder wartet. Die gemeinsame Zeit beginnt, wenn beide angekommen sind. Erst nach dem Abschluss zählt die Aktion als gemeinsamer Moment.
+
+Über die Uhr siehst du die Reihenfolge der Aktionen für die ausgewählte Figur. **Abbrechen** entfernt den gewählten Auftrag. Bei einer gemeinsamen Aktivität endet er für beide. Spätere Einträge bleiben erhalten. **Aktionen beenden** leert beide Listen. Über **Pause** hältst du die Zeit für beide an. Das gilt auch in der klassischen Wohnung, sobald du die Figuren einblendest.
+
+![Händchenhalten mit den fiktiven Startfiguren, Software-Rendering](haende.jpg)
+
+### Kamera und Einrichtung
 
 Über den Kompass stellst du die Isometrie, Vogelperspektive oder einen flacheren Blickwinkel ein. Mit eingeblendeten Figuren kannst du aus ihren Augen schauen und dich durch Ziehen umsehen. Mit Esc oder dem Kompass verlässt du die Ich-Perspektive. Bei den Steh-, Tisch- und Pendelleuchten in Traumleben kannst du Lichtfarbe und Helligkeit einstellen.
 

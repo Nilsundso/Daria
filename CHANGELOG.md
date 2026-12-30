@@ -23,3 +23,10 @@
 - Einen Fehler beim gemeinsamen Bauen behoben. Wettermenü und Lichtschalter steuern dasselbe Raumlicht. Automatisches Speichern hält die Einzelinsel getrennt, „Bauwerk übernehmen“ ersetzt sie nach Bestätigung.
 - Die getrennten Zustände mit zwei vollständigen Spiellogiken und echten WebSocket-Verbindungen lokal geprüft. Vorschau der Motive und Anleitung unter docs/welten ergänzt.
 - Traumleben erkennt schon in der Möbelvorschau blockierte Türen, unzugängliche Sitzplätze, unbenutzbare Alltagsgegenstände und eingeschlossene Figuren. Das Bedienfeld nennt den betroffenen Weg. Das Grundraster wird beim Verschieben eines Möbelstücks wiederverwendet.
+
+## 30. Dezember 2026 · Gemeinsame Wege und Händchenhalten
+
+- In beiden Wohnwelten stimmen die Figuren ihre Wege zeitlich ab. Sie können warten, Platz machen und denselben Gegenstand nacheinander benutzen. Der Grundriss schließt nun zwei zuvor durchlässige Wandachsen außerhalb der Türen.
+- Gemeinsame Aktionen starten und enden zusammen. Die Uhr zeigt die einzelnen Aufträge an. Abbrechen beendet einen gemeinsamen Auftrag für beide und erhält spätere Aufgaben. Ein abgebrochener Auftrag bringt keinen gemeinsamen Moment.
+- Neue gemeinsame Aktion „Händchen halten“ an der Uhr und am Plattenspieler. Am Sofa bewegen sich die inneren Hände beim Kuscheln aufeinander zu. Die Gelenke passen die Haltung an Körpermaße und Sofadrehung an. Sitzhöhe, Gehschritte, Augen und Kleidung wurden überarbeitet.
+- Neue Tests für die Wege, das Menü und die 3D-Gelenke. Die Anleitung enthält aktualisierte Modellansichten.

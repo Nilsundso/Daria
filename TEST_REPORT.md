@@ -35,6 +35,11 @@ node tests/simulation/room.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/objects.mjs
+node tests/simulation/pose.mjs
+for id in zuhause traum
+do
+  node tests/simulation/life.mjs "$id" || exit 1
+done
 for id in zuhause traum block
 do
   node tests/simulation/scene.mjs "$id" || exit 1
@@ -98,7 +103,7 @@ Der erste Importtest nutzte eine Musterkoordinate im geschützten Einstieg. Die 
 
 Der erneute Start von `tests/worlds.py` endete vor dem Laden der Seite. Das Programm hinter dem Starter /usr/bin/chromium fehlt. Somit gibt es für die Entwicklungsfassung noch keine echten WebGL-Aufnahmen, Messungen auf Endgeräten oder Ergebnisse mit zwei Browsern im Heimnetz. Die PNG-Übersicht zeigt die Pixelmotive aus dem Spiel. Die vier JPEGs sind Modellrenderings.
 
-## Aktueller Stand · Freie Wege beim Einrichten
+## Vorherige Prüfung · Freie Wege beim Einrichten
 
 Am Code-Stand `7a6a0d712e58243d8d8465fcee266a1f97e12173` bestanden 25 Logiktests sowie die vollständige oben beschriebene Node-Prüffolge. Das umfasst auch die beiden Verbindungstests, den Motivtest, die Objektaktionen, die drei Szenen und die acht aufeinanderfolgenden Programmstarts. Der reale Browserlauf ist weiterhin offen.
 
@@ -112,3 +117,16 @@ Die Prüfung nutzt das Bewegungsraster mit 20 cm Abstand und die Zugänge zu den
 ### Abgleich der Git-Dateien
 
 Kein Pfad aus den 640 Dateien von `ea027d1f` fehlt. 634 Dateien sind anhand ihrer Git-Objektkennungen unverändert, darunter alle 365 Kalenderbilder, 20 Tierfotos, 65 Bilder der Spieleliste, 117 Dateien des 3D-Regals, die privaten Bilder und sechs Musikdateien. Die übrigen sechs Pfade sind die Startseite, vier JS-Module der Wohnung und die Übergabedatei. Der frühere Inhalt der Übergabedatei ist unverändert in WOHNUNG_V2.md erhalten. Der Abgleich prüft den Dateistand, die Darstellung im Browser bleibt gesondert abzunehmen.
+
+## 30. Dezember 2026 · Wege und gemeinsame Gesten
+
+Der Stand `a5bb393f` koordiniert Wege und Aktionen. Der Folgestand `2e59275854c16f533141d6eede0c98327957adbd` ergänzt die Arm- und Beinbewegungen.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| tests/routine.mjs | Sieben Tests zu Türwechseln, belegten Zielen, gemeinsamer Warteschlange, Abbruch, unerreichbarem Ziel und reproduzierbaren Wegpaaren. Insgesamt 32 Logiktests bestanden. |
+| Grundriss ohne zusätzliche Möbel | Alle 5.164 Kanten an je 19 Zwischenpunkten auf Begehbarkeit geprüft. 500 Wegpaare mit festem Startwert 17127 innerhalb des vom Flur aus erreichbaren Bereichs. Der kleinste Abstand der Figurenmittelpunkte entlang der gemeinsam geplanten Segmente betrug rund 0,566 m. Einzelne versperrte Bereiche außerhalb dieses Bereichs sind keine gültigen Ziele. |
+| tests/simulation/life.mjs | Beide Wohnwelten, in Klassik erst Figuren einblenden. Gegenläufige Wege durch die Schlafzimmertür, Warten, Abbrechen einer späteren Paaraktion, Pause, gemeinsames Kochen, Händchenhalten und Abbruch auf dem Sofa. Handkontakt über die Weltmatrizen der tatsächlichen Szenenmodelle geprüft. Abbruch lässt die Figuren zum Boden zurückkehren und erhöht den Zähler nicht. |
+| tests/simulation/pose.mjs | 720 geprüfte Handhaltungen aus zwei Stilen, drei Kombinationen von Körpermaßen, der stehenden Geste und vier Sofaausrichtungen mit je 24 Zeitpunkten. Sollabstand der Handmitten 7,2 cm mal kleinerem Figurenmaßstab, Toleranz 3 mm. Dazu 588 Stichproben an Standfüßen auf gerader Strecke und Prüfung der Sitzhöhe auf einem Hocker. |
+
+Der erste Lauf zeigte einen unzulässigen Schritt bei x = 1,6 und z = −5,98 neben dem Baddurchgang. Die Rasterknoten auf den Wandachsen bei z = −6 und z = 0 sind jetzt außerhalb der Öffnungen geschlossen. Die Gehprüfung beschreibt die reservierten Wege am Boden. Sie schließt Überschneidungen von Kleidung oder Gliedmaßen beim Drehen und Hinsetzen nicht aus. Die IK hält die Knochenlängen ein. Bei extremen Größenunterschieden kann der Griff außerhalb der Reichweite bleiben. Beide neuen Figurenbilder sind Software-Renderings der aktuellen Geometrie. Ein Browserbild und eine Messung der Bildrate stehen aus.
