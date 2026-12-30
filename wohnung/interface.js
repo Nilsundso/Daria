@@ -166,13 +166,30 @@ audio.onplay = () => (state.music = true)
 audio.onpause = () => (state.music = false)
 function player() {
   show('Unser Soundtrack', '<p>Ein Lied, eine Erinnerung, ganz viel Liebe.</p>')
-  songs.forEach((s, i) =>
-    button(main, '♫ Lied ' + (i + 1), () => {
-      audio.src = 'Musik' + (i + 1) + '.mp3'
-      audio.play().catch(() => toast('Bitte starte das Lied im Player.'))
-      $('main p').textContent = s
-    }),
-  )
+  function start(i, seconds = 0) {
+    audio.src = 'Musik' + (i + 1) + '.mp3'
+    audio.dataset.track = String(i)
+    audio.onloadedmetadata = () => {
+      if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds
+    }
+    audio.play().catch(() => toast('Bitte starte das Lied im Player.'))
+    $('main p').textContent = songs[i]
+  }
+  const bookmark = state.bookmark
+  if (bookmark && bookmark[1] >= 1 && !audio.getAttribute('src')) {
+    const [i, t] = bookmark
+    button(
+      main,
+      'Lied ' +
+        (i + 1) +
+        ' fortsetzen · ' +
+        Math.floor(t / 60) +
+        ':' +
+        String(Math.floor(t % 60)).padStart(2, '0'),
+      () => start(i, t),
+    )
+  }
+  songs.forEach((s, i) => button(main, '♫ Lied ' + (i + 1), () => start(i)))
   audio.hidden = false
   button(main, 'Zur Playlist', () => action('spotify'))
 }

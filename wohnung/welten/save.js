@@ -75,6 +75,7 @@ function room() {
       [-1, 0, 3.25, 0.4],
     ],
     furniture: [],
+    layout: [],
     floor: 0,
     wallpaper: 0,
     changes: {},
@@ -102,6 +103,7 @@ export function fresh() {
     speed: 1,
     minutes: 570,
     bond: 0,
+    bookmark: null,
     sound: [0.65, 0.12, 0.28, 0.16],
     worlds: {
       zuhause: room(),
@@ -176,6 +178,13 @@ function validRoom(r) {
       (numbers(r.view, 8, 4096) && int(r.view[0], -1, 8) && r.view[7] > 0.01 && r.view[7] <= 20)) &&
     list(r.positions, 2) &&
     r.positions.every((p) => numbers(p, 4, 4096)) &&
+    (r.layout === undefined ||
+      (Array.isArray(r.layout) &&
+        r.layout.length <= 3 &&
+        new Set(r.layout.map((f) => f.kind)).size === r.layout.length &&
+        r.layout.every(
+          (f) => int(f.kind, 12, 14) && numbers([f.x, f.z], 2, 20) && int(f.rot, 0, 3),
+        ))) &&
     Array.isArray(r.furniture) &&
     r.furniture.length <= 100 &&
     r.furniture.every(
@@ -212,6 +221,8 @@ export function parse(raw) {
     s.minutes < 0 ||
     s.minutes >= 1440 ||
     !int(s.bond, 0, 99999) ||
+    (s.bookmark != null &&
+      (!numbers(s.bookmark, 2, 86400) || !int(s.bookmark[0], 0, 5) || s.bookmark[1] < 0)) ||
     !numbers(s.sound, 4, 1) ||
     s.sound.some((n) => n < 0) ||
     !int(s.updated, 0, 9e15) ||

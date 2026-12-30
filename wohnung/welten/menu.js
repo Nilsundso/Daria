@@ -69,6 +69,7 @@ export function initMenu(ctx) {
         ...orbit.target.toArray(),
         camera.zoom,
       ]
+    ctx.sound.capture()
     mode.capture?.()
   }
   function report(e) {

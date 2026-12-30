@@ -137,7 +137,22 @@ export function createDream() {
     state.shadows = true
   }
   finishes()
+  const fixtures = new Map()
+  function movable(kind, g) {
+    moving(g)
+    fixtures.set(kind, {
+      g,
+      parent: g.parent,
+      home: {
+        kind,
+        x: g.position.x,
+        z: g.position.z,
+        rot: Math.round(g.rotation.y / (Math.PI / 2)),
+      },
+    })
+  }
   const design = {
+    movable,
     floor: (id) => ([0, 6].includes(id) ? tile : boards),
     wall(g, axis, line, from, to, openings, inside) {
       if (openings.length || to - from < 1.6) return
@@ -170,6 +185,7 @@ export function createDream() {
       }
     },
     sofa(g) {
+      movable(12, g)
       shadow(g, 0, 0, 4.84, 2.49, 0.044)
       box(g, 0, 0.248, 0, 3.8, 0.18, 1.235, walnut, 0.06)
       box(g, 0, 0.33, 0, 3.82, 0.028, 1.24, brass, 0.012)
@@ -212,6 +228,7 @@ export function createDream() {
       }
     },
     bedding(g) {
+      movable(14, g)
       for (let j = -6; j <= 6; j++) {
         box(g, j * 0.222, 1.25, 1.078, 0.237, 0.103, 0.89, j % 5 ? blanket : ivory, 0.048)
         box(g, j * 0.222, 0.94, 1.532, 0.231, 0.659, 0.073, j % 5 ? blanket : ivory, 0.039)
@@ -319,7 +336,7 @@ export function createDream() {
     design,
     build,
     mount(ctx) {
-      furnish(ctx, finishes)
+      furnish(ctx, finishes, fixtures)
     },
   }
   return mode

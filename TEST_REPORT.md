@@ -20,3 +20,7 @@ Acht Node-Tests bestanden. Der erste Probelauf erkannte einen vom Schreibtischst
 Alle 174 Entnahmen und Rückgaben mit simuliertem DOM bestanden. Jedes Mal wurden der zugeordnete Dateipfad, die Seitenwinkel, die Zoomänderung und die wiederhergestellten Instanzmatrizen geprüft. Das ist keine Prüfung der sichtbaren WebGL-Textur. Der neue Playwright-Test tests/worlds.py konnte wegen der fehlenden Chromium-Datei nicht starten.
 
 tests/simulation/room.mjs hat gegen den echten Python-Server auf der Loopback-Adresse zwei JS-Clients verbunden. Eintritt, Begrenzung auf zwei Plätze, Übernahme der ersten Insel, Bewegung, Setzen, Abbau, Mehrblocktür, Lichtschalter, Wiedereintritt und leerer Neustart bestanden. Browser, zwei physische Geräte und HTTPS im Heimnetz sind offen.
+
+## Einrichtung, Kamera, Wiedergabe und Controller
+
+17 Node-Tests, drei Szenenläufe und der lokale Raumtest nach dem Wiederanlauf bestanden. Geprüft wurden auch die Rotation neuer Sitzmöbel, die Wegziele beweglicher Bestandsmöbel, das Zurücksetzen und Wiederherstellen der Einrichtung, die Ich- und Vogelperspektive, Lichtfarbe und Gamepad-Eingaben. In der simulierten Audiooberfläche wurde Lied 5 bei Sekunde 92 gesichert und wiederhergestellt. Die tatsächliche MP3-Wiedergabe und der Test mit einem physischen Controller sind ausstehend.

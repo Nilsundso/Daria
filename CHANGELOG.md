@@ -14,3 +14,5 @@
 - Figuren in Traumleben mit eigens profilierten Oberkörpern und Gliedmaßen, feineren Haaren, Händen, Schuhen und Kleidung überarbeitet. Buch, Controller, Becher und Zahnbürste folgen der Figur.
 - Ich-Kamera, Vogelperspektive, Isometrie, erste Gamepad-Steuerung und animiertes Wasser ergänzt. Neu gesetzte Sitzmöbel lassen sich benutzen. Helligkeit und Lichtfarbe ausgewählter Lampen sind speicherbar.
 - Unveränderte automatische Speicherungen lassen die letzte abweichende Sicherung stehen. Module und Tests einheitlich formatiert.
+- In Traumleben lassen sich das vorhandene Wohnsofa, der Couchtisch und das Doppelbett einschließlich beider Nachttische umstellen und drehen. Zugänge, Laufwege und Aktionsorte berücksichtigen die geänderte Einrichtung. Beim Zurücksetzen werden Figuren aus belegten Flächen versetzt.
+- Der Plattenspieler merkt sich Nummer und Wiedergabeposition des lokalen Titels. Nach einem Wechsel kann die Wiedergabe mit einem Klick fortgesetzt werden.

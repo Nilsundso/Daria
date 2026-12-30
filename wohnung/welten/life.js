@@ -5,7 +5,7 @@ import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
-import { activity, route, walkable, seatAction, catalog } from './plan.js'
+import { activity, route, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const verbs = {
@@ -42,10 +42,11 @@ const targets = {
 }
 export function initLife(ctx) {
   const { mode, view, orbit, camera } = ctx
+  const obstacles = () => local.furniture.concat(local.layout || [])
   const actors = local.positions.map((p, i) => ({
     i,
     queue: [],
-    p: walkable(p[0], p[2], local.furniture) ? [p[0], 0, p[2], p[3]] : [-i, 0, 3.55, 0],
+    p: walkable(p[0], p[2], obstacles()) ? [p[0], 0, p[2], p[3]] : [-i, 0, 3.55, 0],
     rig: null,
   }))
   const doors = []
@@ -141,7 +142,7 @@ export function initLife(ctx) {
     const sync = both ? ++groupId : null
     const chosen = both ? actors : [actors[game.active]]
     if (chosen.some((a) => a.queue.length >= 8)) return toast('Acht Aktionen warten bereits.')
-    for (const a of chosen) a.queue.push({ ...activity(key, a.i, where), sync })
+    for (const a of chosen) a.queue.push({ ...activity(key, a.i, where, local.layout), sync })
     dialog.close()
     report()
   }
@@ -237,7 +238,7 @@ export function initLife(ctx) {
     for (const k of ['sit', 'read', 'play'])
       button(main, verbs[k][0], () => {
         if (a.queue.length >= 8) return toast('Acht Aktionen warten bereits.')
-        const action = seatAction(f, a.i, k, local.furniture, [a.p[0], a.p[2]])
+        const action = seatAction(f, a.i, k, obstacles(), [a.p[0], a.p[2]])
         if (!action) {
           dialog.close()
           return toast('Der Zugang ist blockiert. Stelle das Möbel etwas freier.')
@@ -338,7 +339,7 @@ export function initLife(ctx) {
     if (typeof id === 'number' && hit?.point.y < 0.2) {
       const { x, z } = hit.point,
         a = actors[game.active]
-      if (!walkable(x, z, local.furniture)) toast('Wähle eine freie Stelle.')
+      if (!walkable(x, z, obstacles())) toast('Wähle eine freie Stelle.')
       else if (a.queue.length < 8) a.queue.push({ key: 'go', at: [x, z, 0] })
       return true
     }
@@ -359,7 +360,7 @@ export function initLife(ctx) {
       loc = p
     if (q) {
       if (!q.path) {
-        q.path = route([p[0], p[2]], q.at, local.furniture)
+        q.path = route([p[0], p[2]], q.at, obstacles())
         if (!q.path) {
           if (q.sync) actors.forEach((b) => (b.queue = b.queue.filter((j) => j.sync !== q.sync)))
           else a.queue.shift()
@@ -424,6 +425,16 @@ export function initLife(ctx) {
     a.rig.pose(t, dt, speed, pose, progress)
   }
   let elapsed = 0
+  ctx.relocate = () => {
+    for (const a of actors) {
+      const pos = clearSpot(a.p[0], a.p[2], obstacles(), actors[1 - a.i].p)
+      if (!pos) continue
+      a.p[0] = pos[0]
+      a.p[2] = pos[1]
+      a.rig?.root.position.fromArray(a.p)
+    }
+  }
+  ctx.relocate()
   ctx.cancelActions = clear
   ctx.step = (dt) => {
     if (!local.people || mode.editing) return
@@ -453,7 +464,7 @@ export function initLife(ctx) {
           game.energy && Math.min(...values) < 36
             ? ['eat', 'sleep', 'wash', 'play', 'wave', 'wc'][values.indexOf(Math.min(...values))]
             : hobby
-        a.queue.push(activity(key, a.i))
+        a.queue.push(activity(key, a.i, null, local.layout))
       }
       tick(a, step, elapsed)
     }

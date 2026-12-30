@@ -10,6 +10,14 @@ export function audioKit(ctx) {
     windLevel,
     next = 0
   const music = document.querySelector('audio')
+  state.bookmark = game.bookmark
+  const capture = () => {
+    if (music.dataset.track === undefined) return
+    if (music.ended) game.bookmark = state.bookmark = null
+    else if (Number.isFinite(music.currentTime) && music.currentTime >= 0) {
+      game.bookmark = state.bookmark = [Number(music.dataset.track), music.currentTime]
+    }
+  }
   music.volume = game.sound[0]
   function unlock() {
     const AC = window.AudioContext || window.webkitAudioContext
@@ -99,5 +107,5 @@ export function audioKit(ctx) {
     })
     button(main, 'Zur Weltenauswahl', ctx.chooser)
   }
-  return { play, update, settings }
+  return { play, update, settings, capture }
 }

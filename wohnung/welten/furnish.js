@@ -16,7 +16,7 @@ import {
   pine,
 } from '../model.js'
 import { button, $, toast } from '../interface.js'
-import { catalog, fits, history } from './plan.js'
+import { catalog, fits, history, dimensions } from './plan.js'
 import { local } from './save.js'
 import { field } from './menu.js'
 
@@ -109,7 +109,8 @@ export function piece(f) {
   g.rotation.y = (f.rot * Math.PI) / 2
   return g
 }
-export function furnish(ctx, finishes) {
+export function furnish(ctx, finishes, fixtures) {
+  local.layout ??= []
   const mode = ctx.mode,
     plane = new T.Plane(new T.Vector3(0, 1, 0), 0),
     ray = new T.Raycaster()
@@ -127,11 +128,19 @@ export function furnish(ctx, finishes) {
     furniture: local.furniture,
     wallpaper: local.wallpaper,
     floor: local.floor,
+    layout: local.layout,
   })
   const log = history(home())
   function drop(g) {
     if (!g) return
-    if (g === ghost) stamp?.material.dispose()
+    if (g === ghost) {
+      stamp?.material.dispose()
+      stamp?.removeFromParent()
+      if (draft?.kind >= 12) {
+        g.removeFromParent()
+        return
+      }
+    }
     g.removeFromParent()
     g.traverse((o) => {
       if (o.isMesh) o.geometry.dispose()
@@ -143,12 +152,21 @@ export function furnish(ctx, finishes) {
     draft = null
     index = -1
     objects.forEach((g) => (g.visible = true))
+    for (const { g } of fixtures.values()) g.visible = true
     state.shadows = true
   }
   function rebuild(data) {
     reset()
     if (data) Object.assign(local, data)
     finishes()
+    for (const [kind, { g, home, parent }] of fixtures) {
+      const moved = local.layout.find((f) => f.kind === kind)
+      const { x, z, rot } = moved || home
+      const nextParent = moved ? scene : parent
+      if (g.parent !== nextParent) nextParent.add(g)
+      g.position.set(x, 0, z)
+      g.rotation.y = (rot * Math.PI) / 2
+    }
     objects.forEach(drop)
     objects = local.furniture.map((f, i) => {
       const g = piece(f)
@@ -156,6 +174,7 @@ export function furnish(ctx, finishes) {
       scene.add(g)
       return g
     })
+    ctx.relocate?.()
     ctx.save()
   }
   function center(e) {
@@ -173,7 +192,9 @@ export function furnish(ctx, finishes) {
   const valid = () =>
     fits(
       draft,
-      local.furniture.filter((_, i) => i !== index),
+      local.furniture
+        .filter((_, i) => i !== index)
+        .concat(local.layout.filter((f) => f.kind !== draft.kind)),
       ctx.people?.(),
     )
   function move() {
@@ -183,8 +204,13 @@ export function furnish(ctx, finishes) {
   }
   function preview() {
     drop(ghost)
-    ghost = piece(draft)
-    const [, w, d] = catalog[draft.kind]
+    if (draft.kind >= 12) {
+      const g = fixtures.get(draft.kind).g
+      ghost = g.clone(true)
+      ghost.visible = true
+      g.visible = false
+    } else ghost = piece(draft)
+    const [, w, d] = dimensions(draft)
     stamp = box(ghost, 0, 0.05, 0, w + 0.09, 0.052, d + 0.09, 0xffffff)
     stamp.material = stamp.material.clone()
     ghost.traverse((m) => {
@@ -215,10 +241,16 @@ export function furnish(ctx, finishes) {
     if (on) controls()
   }
   const material = ['Waldgrün', 'Terrakotta', 'Indigo', 'Salbei']
+  function selectFixture(kind) {
+    if (draft) reset()
+    draft = { ...(local.layout.find((f) => f.kind === kind) || fixtures.get(kind).home) }
+    preview()
+    controls()
+  }
   function controls() {
     kit.replaceChildren()
     const heading = document.createElement('strong')
-    heading.textContent = draft ? catalog[draft.kind][0] : 'Einrichten'
+    heading.textContent = draft ? dimensions(draft)[0] : 'Einrichten'
     kit.append(heading)
     button(kit, 'Fertig', () => toggle(false))
     if (draft) {
@@ -230,7 +262,7 @@ export function furnish(ctx, finishes) {
         draft.tint = color.value
         preview()
       }
-      kit.append(color)
+      if (draft.kind < 12) kit.append(color)
       button(kit, 'Drehen', () => {
         draft.rot = (draft.rot + 1) % 4
         move()
@@ -255,7 +287,7 @@ export function furnish(ctx, finishes) {
       input.placeholder = 'Möbel suchen'
       input.setAttribute('aria-label', 'Möbel suchen')
       kit.append(input)
-      const cats = ['Alle', ...new Set(catalog.map((row) => row[3]))]
+      const cats = ['Alle', 'Bestand', ...new Set(catalog.map((row) => row[3]))]
       let cat = 0
       field(kit, 'Typ', cats, cat, (i) => {
         cat = i
@@ -265,6 +297,12 @@ export function furnish(ctx, finishes) {
       kit.append(rack)
       function list() {
         rack.replaceChildren()
+        if (!cat || cats[cat] === 'Bestand')
+          for (const [kind, fixture] of fixtures) {
+            const label = dimensions(fixture.home)[0]
+            if (label.toLowerCase().includes(input.value.toLowerCase()))
+              button(rack, label, () => selectFixture(kind))
+          }
         catalog.forEach(([label, , , type], kind) => {
           if (
             (cat && cats[cat] !== type) ||
@@ -297,7 +335,7 @@ export function furnish(ctx, finishes) {
           controls()
         })
       button(kit, 'Ausgangszustand', () => {
-        rebuild(log.change({ furniture: [], floor: 0, wallpaper: 0 }))
+        rebuild(log.change({ furniture: [], layout: [], floor: 0, wallpaper: 0 }))
         controls()
       })
     }
@@ -320,6 +358,12 @@ export function furnish(ctx, finishes) {
         toast('Hier ist kein Platz.')
         return true
       }
+      if (draft.kind >= 12) {
+        const layout = local.layout.filter((f) => f.kind !== draft.kind).concat(draft)
+        rebuild(log.change({ ...home(), layout }))
+        controls()
+        return true
+      }
       const next = [...local.furniture]
       next[index < 0 ? next.length : index] = draft
       rebuild(log.change({ ...home(), furniture: next }))
@@ -330,7 +374,9 @@ export function furnish(ctx, finishes) {
       objects[index].visible = false
       preview()
       controls()
-    } else toast('Wähle ein Möbel im Katalog oder tippe auf ein hinzugefügtes Stück.')
+    } else if (['sofa', 'bed', 'games'].includes(id)) {
+      selectFixture({ sofa: 12, bed: 14, games: 13 }[id])
+    } else toast('Wähle ein Stück im Katalog oder tippe auf ein bewegliches Möbel.')
     return true
   }
   mode.release = () => toggle(false)

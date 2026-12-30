@@ -67,41 +67,96 @@ export const catalog = [
   ['Sprossenfenster', 1.85, 0.19, 'Wände'],
   ['Türbogen', 1.85, 0.22, 'Wände'],
 ]
+// Only these three pieces belong to the initial house. While a moved layout is
+// active, replace the corresponding obstacle instead of leaving an invisible one.
+export const fixtures = [
+  ['Wohnsofa', 3.92, 1.44, 'Bestand', 2],
+  ['Couchtisch', 0.94, 1.8, 'Bestand', 3],
+  ['Doppelbett', 3.18, 3.43, 'Bestand', 9],
+]
+export const dimensions = (f) => (f.kind >= 12 ? fixtures[f.kind - 12] : catalog[f.kind])
+function staticObstacles(items, draft) {
+  if (!items.some((o) => o.kind >= 12) && !(draft?.kind >= 12)) return fixed
+  const ignored = new Set()
+  for (const f of items) if (f.kind >= 12) ignored.add(dimensions(f)[4])
+  if (draft?.kind >= 12) ignored.add(dimensions(draft)[4])
+  if (ignored.has(9)) ignored.add(10) // Both bedside tables move with the bed.
+  return fixed.filter((_, i) => !ignored.has(i))
+}
 export function bounds(f) {
-  const [, w, d] = catalog[f.kind],
+  const [, w, d] = dimensions(f),
     x = (f.rot % 2 ? d : w) * 0.5,
     z = (f.rot % 2 ? w : d) * 0.5
   return [f.x - x, f.z - z, f.x + x, f.z + z]
 }
+function footprint(f) {
+  const boxes = [bounds(f)]
+  if (f.kind === 14) {
+    const c = Math.cos((f.rot * Math.PI) / 2),
+      s = Math.sin((f.rot * Math.PI) / 2)
+    for (const dir of [-1, 1]) {
+      const x = f.x + dir * 2.013 * c - 1.09 * s,
+        z = f.z - dir * 2.013 * s - 1.09 * c
+      boxes.push([x - 0.396, z - 0.396, x + 0.396, z + 0.396])
+    }
+  }
+  return boxes
+}
 export function fits(f, items, people = []) {
-  const r = bounds(f)
-  return (
-    zones.slice(0, 9).some((z) => inside(z, r[0], r[1]) && inside(z, r[2], r[3])) &&
-    !fixed
-      .concat(items.filter((o) => o !== f).map(bounds))
-      .some((a) => r[0] < a[2] && r[2] > a[0] && r[1] < a[3] && r[3] > a[1]) &&
-    !people.some((p) => inside(r, p[0], p[2], 0.25))
+  return footprint(f).every(
+    (r) =>
+      zones.slice(0, 9).some((z) => inside(z, r[0], r[1]) && inside(z, r[2], r[3])) &&
+      !staticObstacles(items, f)
+        .concat(items.filter((o) => o !== f).flatMap(footprint))
+        .some((a) => r[0] < a[2] && r[2] > a[0] && r[1] < a[3] && r[3] > a[1]) &&
+      !people.some((p) => inside(r, p[0], p[2], 0.25)),
   )
 }
-export function walkable(x, z, items = []) {
-  return (
-    zones.some((r) => inside(r, x, z)) &&
-    !fixed.some((r) => inside(r, x, z, 0.178)) &&
-    !items.some(
-      (f) =>
-        inside(bounds(f), x, z, 0.18) &&
-        !(f.kind === 11 && Math.abs(f.rot % 2 ? f.z - z : f.x - x) < 0.59),
-    )
+function floorCheck(items) {
+  // Allocate obstacle rectangles once for each route, outside the BFS loop.
+  const barriers = staticObstacles(items).concat(
+    items.filter((f) => f.kind !== 11).flatMap(footprint),
   )
+  const doors = items.filter((f) => f.kind === 11).map((f) => ({ f, r: bounds(f) }))
+  return (x, z) =>
+    zones.some((r) => inside(r, x, z)) &&
+    !barriers.some((r) => inside(r, x, z, 0.178)) &&
+    !doors.some(
+      ({ f, r }) => inside(r, x, z, 0.18) && Math.abs(f.rot % 2 ? f.z - z : f.x - x) >= 0.59,
+    )
+}
+export function walkable(x, z, items = []) {
+  return floorCheck(items)(x, z)
+}
+export function clearSpot(x, z, items, other) {
+  const valid = floorCheck(items)
+  const free = (x, z) => valid(x, z) && (!other || Math.hypot(x - other[0], z - other[2]) > 0.52)
+  if (free(x, z)) return [x, z]
+  const startX = Math.round(x * 5),
+    startZ = Math.round(z * 5)
+  for (let dist = 1; dist < 130; dist++)
+    for (let d = -dist; d <= dist; d++) {
+      for (const [a, b] of [
+        [dist, d],
+        [-dist, d],
+        [d, dist],
+        [d, -dist],
+      ]) {
+        const u = (startX + a) / 5,
+          v = (startZ + b) / 5
+        if (free(u, v)) return [u, v]
+      }
+    }
+  return null
 }
 // Four neighbours prevent cutting through diagonal corners. Collapse straight runs.
 export function route(from, to, items = []) {
+  const valid = floorCheck(items)
   const scale = 5,
     snap = (v) => Math.round(v * scale)
   const [x, z] = from.map(snap),
     [tx, tz] = to.map(snap)
-  if (![x, z, tx, tz].every(Number.isFinite) || !walkable(tx / scale, tz / scale, items))
-    return null
+  if (![x, z, tx, tz].every(Number.isFinite) || !valid(tx / scale, tz / scale)) return null
   const queue = [[x, z, -1]],
     seen = new Set([x + z * 256])
   for (let i = 0; i < queue.length; i++) {
@@ -131,7 +186,7 @@ export function route(from, to, items = []) {
       const key = u + v * 256
       if (seen.has(key)) continue
       seen.add(key)
-      if (walkable(u / scale, v / scale, items)) queue.push([u, v, i])
+      if (valid(u / scale, v / scale)) queue.push([u, v, i])
     }
   }
   return null
@@ -160,7 +215,7 @@ export function history(initial) {
   }
 }
 
-export function activity(key, i, where) {
+export function activity(key, i, where, layout = []) {
   const pair = (x, z, dx, dz, angle) => [x + i * dx, z + i * dz, angle]
   let at, finish
   switch (key) {
@@ -203,6 +258,23 @@ export function activity(key, i, where) {
       at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
       break
   }
+  if (finish && key !== 'wash') {
+    const sleeping = key === 'sleep'
+    const f = layout.find((o) => o.kind === (sleeping ? 14 : 12))
+    if (f) {
+      const yaw = (f.rot * Math.PI) / 2,
+        c = Math.cos(yaw),
+        s = Math.sin(yaw)
+      const place = (dx, dz) => [f.x + dx * c + dz * s, f.z - dx * s + dz * c]
+      const offset = sleeping ? 0.67 : key === 'hug' ? 0.295 : 0.68
+      const [x, z] = place((i ? -1 : 1) * offset, sleeping ? -0.105 : -0.36)
+      at = [
+        ...place((i ? -1 : 1) * (sleeping ? 0.51 : 1.26), sleeping ? 2.06 : -1.08),
+        yaw - Math.PI,
+      ]
+      finish = [x, sleeping ? 0.62 : 0.35, z, sleeping ? yaw : yaw - Math.PI]
+    }
+  }
   return { key, at, finish }
 }
 
@@ -213,7 +285,7 @@ export function seatAction(f, i, key, items, from) {
     c = Math.cos(yaw),
     s = Math.sin(yaw)
   const dest = (x, z) => [f.x + x * c + z * s, f.z - x * s + z * c]
-  const [, w, d] = catalog[f.kind],
+  const [, w, d] = dimensions(f),
     offset = f.kind === 2 ? (i ? 0.39 : -0.39) : 0
   for (const [dx, dz] of [
     [offset, d * 0.5 + 0.4],

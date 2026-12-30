@@ -173,6 +173,19 @@ for (const year of [2000, 2023, 2024, 2100]) {
 }
 action('music')
 assert.equal(all('main button').length, 7)
+const audio = $('audio')
+audio.play = () => Promise.resolve()
+command('main', '♫ Lied 5')
+audio.currentTime = 92
+ctx.save()
+assert.deepEqual(parse(seen.get(prefix + 'auto')).bookmark, [4, 92])
+audio.removeAttribute('src')
+action('music')
+command('main', 'Lied 5 fortsetzen · 1:32')
+audio.duration = 190
+audio.currentTime = 0
+audio.onloadedmetadata()
+assert.equal(audio.currentTime, 92)
 dialog.close()
 action('album')
 assert.equal(all('.gallery img').length, 3)
@@ -285,6 +298,27 @@ if (id === 'zuhause') {
   render(180)
   assert.equal(game.bond, 1)
   command('#camera', 'Einrichten')
+  for (const [name, x, z, kind] of [
+    ['Wohnsofa', -2.75, 9.25, 12],
+    ['Doppelbett', -2.75, -2, 14],
+    ['Couchtisch', -4, 2.25, 13],
+  ]) {
+    command('#builder', name)
+    if (kind === 12) for (let i = 0; i < 3; i++) command('#builder', 'Drehen')
+    const coord = new T.Vector3(x, 0, z).project(ctx.camera)
+    ctx.interact(1, null, {
+      clientX: ((1 + coord.x) * innerWidth) / 2,
+      clientY: ((1 - coord.y) * innerHeight) / 2,
+    })
+    assert.equal(local.layout.at(-1)?.kind, kind)
+    assert.equal(parse(seen.get(prefix + 'auto')).worlds.traum.layout.at(-1).x, x)
+  }
+  command('#builder', 'Ausgangszustand')
+  assert.equal(local.layout.length, 0)
+  command('#builder', 'Rückgängig')
+  assert.equal(local.layout.length, 3)
+  command('#builder', 'Wiederholen')
+  assert.equal(local.layout.length, 0)
   command('#builder', 'Hocker')
   const v = new T.Vector3(0, 0, 2).project(ctx.camera)
   ctx.interact(1, null, {

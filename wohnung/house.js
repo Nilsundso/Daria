@@ -401,6 +401,7 @@ function salon(p) {
   }
   const coffee = table(p, -3.996, 2.243, 0.926, 1.789, 0.621, 0x473431)
   coffee.userData.action = 'games'
+  design?.movable(13, coffee)
   box(coffee, 0, 0.27, 0, 0.789, 0.07, 1.612, walnut, 0.032)
   flame(coffee, -0.176, 0.621, 0.428)
   cup(coffee, 0.133, 0.627, -0.539)

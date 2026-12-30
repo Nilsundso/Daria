@@ -70,3 +70,19 @@ test('Neue Sitzmöbel bleiben in jeder Drehung benutzbar', () => {
     assert.ok(walkable(a.at[0], a.at[1], [chair]))
   }
 })
+test('Sofa und Doppelbett verschieben ihre Laufziele und geben den alten Platz frei', () => {
+  const couch = { kind: 12, x: -2.75, z: 9.25, rot: 0 }
+  const bed = { kind: 14, x: -2.75, z: -2, rot: 2 }
+  const items = [couch, bed]
+  for (const f of items) assert.ok(fits(f, items))
+  assert.ok(walkable(-2.39, 2.29, items))
+  assert.ok(!walkable(couch.x, couch.z, items))
+  assert.ok(!walkable(-0.74, -0.91, items))
+  for (let i = 0; i < 2; i++)
+    for (const type of ['sleep', 'sit']) {
+      const q = activity(type, i, null, items)
+      const f = type === 'sit' ? couch : bed
+      assert.ok(route([-i, 3.55], q.at, items))
+      assert.ok(Math.hypot(q.finish[0] - f.x, q.finish[2] - f.z) < 0.95)
+    }
+})

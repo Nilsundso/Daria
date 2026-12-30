@@ -14,7 +14,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Ein laufender Titel stoppt dabei. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die drei Bilder auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die drei Bilder auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
@@ -26,7 +26,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 Über den Kompass stellst du die Isometrie, Vogelperspektive oder einen flacheren Blickwinkel ein. Mit eingeblendeten Figuren kannst du aus ihren Augen schauen und dich durch Ziehen umsehen. Mit Esc oder dem Kompass verlässt du die Ich-Perspektive. Bei den Steh-, Tisch- und Pendelleuchten in Traumleben kannst du Lichtfarbe und Helligkeit einstellen.
 
-Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz, Rot eine Überschneidung. Zum Umstellen ein hinzugefügtes Stück anklicken. Bei Hocker, Sessel und Sofa gibt es auch die Wahl zwischen Sitzen, Lesen und Spielen. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Die Grundausstattung ist fest eingebaut.
+Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz, Rot eine Überschneidung. Zum Umstellen ein hinzugefügtes Stück anklicken. Bei Hocker, Sessel und Sofa gibt es auch die Wahl zwischen Sitzen, Lesen und Spielen. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Unter **Typ → Bestand** kannst du auch das Wohnsofa, den Couchtisch und das Doppelbett mit den Nachttischen umstellen und drehen. Die übrige Grundausstattung ist fest eingebaut. **Ausgangszustand** setzt die Einrichtung zurück.
 
 ![Blockabenteuer, Software-Rendering](block.jpg)
 
