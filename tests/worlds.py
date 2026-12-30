@@ -38,29 +38,39 @@ def smoke(page, width, height):
             Path(path).mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(Path(path) / f'{width}-{name}.jpg'),quality=92)
 
-    def activity(label, status, room, shot):
-        button('Tagesablauf', '#life')
-        button(label, 'main')
+    def pose_at(status, room, shot, seconds):
         # Advance only the application clock. Rendering still uses the
         # browser's WebGL framebuffer at the selected viewport size.
-        ev("""([status,room])=>{
+        ev("""([status,room,seconds])=>{
+          if(!data.game.speed)document.querySelector('#life [aria-label="Weiter"]').click()
           const now=document.querySelector('#now')
           for(let n=0;n<300 && now.textContent!==status;n++) home.ctx.step(.1)
           if(now.textContent!==status)throw Error(now.textContent)
-          for(let n=0;n<22;n++)home.ctx.step(.1)
+          if(!home.ctx.save())throw Error('Spielstand')
+          const elapsed=data.local.agenda[0][0].elapsed
+          if(elapsed>seconds)throw Error('Zeitpunkt verpasst')
+          home.ctx.step((seconds-elapsed)/data.game.speed)
           document.querySelector('#life [aria-label="Pause"]').click()
           home.ctx.view.focus(room,true)
-        }""", [status, room])
+        }""", [status, room, seconds])
         assert ev('data.game.speed===0 && home.ctx.save()')
         expect(page.locator('#now')).to_have_attribute('data-phase','active')
         ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
         screenshot(shot)
+
+    def finish_activity():
         button('Weiter', '#life')
         ev("""()=>{
           const now=document.querySelector('#now')
           for(let n=0;n<90 && now.dataset.phase!=='idle';n++)home.ctx.step(.1)
           if(now.dataset.phase!=='idle')throw Error(now.textContent)
         }""")
+
+    def activity(label, status, room, shot):
+        button('Tagesablauf', '#life')
+        button(label, 'main')
+        pose_at(status, room, shot, 2.2)
+        finish_activity()
 
     def shelf(world):
         ev("ui.action('shelf')")
@@ -98,6 +108,26 @@ def smoke(page, width, height):
     assert ev('data.local.dinners===1')
     activity('Zusammen essen', 'Essen', 1, 'essen')
     assert ev('data.local.dinners===0 && data.game.bond===3')
+    assert ev("home.ctx.interact('cooking')")
+    button('Rezept auswählen', 'main')
+    button('Süßes', '.filters')
+    expect(page.locator('.idea-grid button')).to_have_count(3)
+    page.locator('.idea-grid button').filter(has_text='Bananen-Pancakes').click()
+    screenshot('rezept')
+    button('Dieses Rezept zusammen kochen', 'main')
+    pose_at('Kochen · Bananen-Pancakes', 0, 'wenden', 3.57)
+    assert ev("Math.abs(model.scene.getObjectByName('Bananen-Pancakes · Zubereitung').rotation.z + Math.PI/2)<.00001")
+    finish_activity()
+    assert ev("data.local.dishes[0]==='pancakes'")
+    assert ev("home.ctx.interact('supper')")
+    button('Zusammen essen', 'main')
+    pose_at('Essen · Bananen-Pancakes', 1, 'hinsetzen', 1.32)
+    assert ev("model.rooms[1].chairs.every(c=>Math.abs(c.position.z)===1.29)")
+    pose_at('Essen · Bananen-Pancakes', 1, 'pancakes', 2.62)
+    assert ev("model.rooms[1].chairs.every(c=>Math.abs(c.position.z)===.89)")
+    assert ev("model.scene.getObjectByName('Essgabel-1').visible")
+    finish_activity()
+    assert ev('!data.local.dishes && data.local.dinners===0 && data.game.bond===5')
     button('Einrichten', '#camera')
     button('Hocker', '#builder')
     coords=ev("""()=>{const v=home.camera.position.clone().set(0,0,2).project(home.camera)

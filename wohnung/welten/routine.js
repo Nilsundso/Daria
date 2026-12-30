@@ -1,12 +1,13 @@
 import { walkingGrid, activity, seatAction } from './plan.js'
 import { duration, seated } from './orders.js'
 import { planWalks } from './walking.js'
+import { route } from './gait.js'
+export { turn } from './gait.js'
 
 const point = (path, i) => path[Math.min(path.length - 1, i)]
 const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
-export const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 
 // Travel and the two action queues advance on the same simulation clock.
 // Only a new head or a changed floor plan triggers a new path search.
@@ -43,6 +44,7 @@ export function routine(actors, items, events = {}) {
       a.status = 'idle'
       a.distance = 0
       a.stride = 0
+      a.track = null
     }
   }
   function schedule(heads) {
@@ -68,12 +70,20 @@ export function routine(actors, items, events = {}) {
       events.blocked?.(q)
       return null
     }
+    // Both paths start on the same clock, including an initial pivot.
+    // Offsetting one route independently would invalidate reservations.
+    let pivot = 0
+    for (const a of actors) {
+      a.track = route(paths[a.i], a.p[3])
+      pivot = Math.max(pivot, a.track?.duration || 0)
+    }
     const spans = []
     for (let n = 1; n < Math.max(...paths.map((p) => p.length)); n++) {
       spans.push(Math.max(0.001, ...paths.map((p) => length(point(p, n - 1), point(p, n)))))
     }
     return {
       heads,
+      pivot,
       paths,
       hold,
       targets,
@@ -87,6 +97,18 @@ export function routine(actors, items, events = {}) {
   function move(dt) {
     const { paths, spans } = trip
     if (trip.n >= spans.length) return
+    if (trip.pivot > 0) {
+      const time = Math.min(dt, trip.pivot)
+      for (const a of actors) {
+        const w = a.track
+        if (!w?.duration) continue
+        w.elapsed = time === trip.pivot ? w.duration : Math.min(w.duration, w.elapsed + time)
+        a.p[3] = w.from + w.rotate * (w.elapsed / w.duration)
+      }
+      trip.pivot -= time
+      dt -= time
+      if (dt <= 0) return
+    }
     const accel = 8
     trip.v = Math.min(1.75, trip.v + accel * dt, Math.sqrt(2 * accel * trip.remaining))
     let step = trip.v * dt
@@ -109,6 +131,7 @@ export function routine(actors, items, events = {}) {
         a.p[0] = start[0] + dx * part
         a.p[2] = start[1] + dz * part
         a.p[3] = Math.atan2(dx, dz)
+        a.track.distance += advance
         a.distance += advance
         a.stride = (a.stride || 0) + advance
         events.walk?.(a)

@@ -584,10 +584,15 @@ export function avatar(person, style, marker = false) {
   const hands = arms.map((arm) => armContact(torso, arm, life))
   const stride = Math.min(0.55 / root.scale.y, leg * 0.78)
   let phase = 0,
-    motion = 0
+    motion = 0,
+    walkingRoute = false
   function pose(t, dt, speed, act = 'idle', progress = 0, frame = null) {
     const moving = speed > 0.00001
-    phase = (phase + (dt * speed) / (stride * root.scale.y)) % 2
+    if (walkingRoute && !frame?.walking) motion = 0
+    walkingRoute = !!frame?.walking
+    phase = walkingRoute
+      ? (frame.phase + 0.5) % 2
+      : (phase + (dt * speed) / (stride * root.scale.y)) % 2
     const weight = dt > 0 ? Math.min(1, dt * 11) : 1
     motion = T.MathUtils.lerp(motion, moving ? 1 : 0, weight)
     const dance = act === 'dance',
@@ -667,7 +672,8 @@ export function avatar(person, style, marker = false) {
     if (frame) {
       torso.rotation.x += frame.lean
       head.rotation.x -= frame.lean * 0.4
-      halo.visible = false
+      halo.visible = !!frame.walking
+      if (frame.walking) body.position.y = frame.height / root.scale.y
       solveSteps(legs, root.scale.y, upper, lower, frame)
       return
     }

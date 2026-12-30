@@ -1,7 +1,7 @@
 // The last steps live inside the reserved interaction area. The movement
 // is a function of saved progress so standing up, cancelling or reopening a
 // paused apartment follows the same path without a second animation clock.
-import { turn } from './routine.js'
+import { turn, supportHeight } from './gait.js'
 
 const { sin, cos, hypot, ceil, abs, min, max } = Math
 const mix = (a, b, t) => a + (b - a) * t
@@ -62,14 +62,7 @@ export function approach(p, goal, progress, dining, dimensions) {
   const feet = [makeFoot(-1), makeFoot(1)]
   const midX = (feet[0].x + feet[1].x) * 0.5
   const midZ = (feet[0].z + feet[1].z) * 0.5
-  const leg = upper + lower
-  let height = leg + ankle
-  for (const [i, foot] of feet.entries()) {
-    const s = i ? 1 : -1
-    const u = foot.x - midX - s * width * cos(yaw)
-    const v = foot.z - midZ + s * width * sin(yaw)
-    height = min(height, ankle + Math.sqrt(max(0, leg * leg - u * u - v * v)))
-  }
+  const height = supportHeight(midX, midZ, yaw, feet, dimensions)
   return {
     x: midX - bend * reach * f,
     z: midZ - bend * reach * g,

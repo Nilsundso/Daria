@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { registerHooks, createRequire } from 'node:module'
 import { activity, seatAction } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
+import { route, walkingPose } from '../../wohnung/welten/gait.js'
 const { createCanvas } = createRequire(import.meta.url)('@napi-rs/canvas')
 globalThis.document = {
   createElement: (tag) => {
@@ -29,7 +30,8 @@ const vec = () => new T.Vector3()
 const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
 let holds = 0,
   steps = 0,
-  seats = 0
+  seats = 0,
+  curves = 0
 for (const style of ['traum', 'zuhause']) {
   for (const shapes of [
     [{}, {}],
@@ -106,6 +108,32 @@ for (const style of ['traum', 'zuhause']) {
       const hip = foot.parent.parent.getWorldPosition(vec())
       near(hip.y - 0.096 * root.scale.y, 0.736)
       const m = rig.dimensions
+      const walk = route(
+        [
+          [0, 1],
+          [0, 2.5],
+          [1, 2.5],
+          [1, 2.5],
+          [1, 1],
+          [0.5, 1],
+        ],
+        -Math.PI,
+      )
+      for (let j = 0; j <= 320; j++) {
+        walk.elapsed = walk.duration * Math.min(1, j / 40)
+        walk.distance = walk.length * Math.max(0, (j - 40) / 280)
+        const frame = walkingPose(walk, m)
+        root.position.set(frame.x, 0, frame.z)
+        root.rotation.y = frame.yaw
+        rig.pose(j / 120, 1 / 120, j > 40 ? 1.5 : 0, 'idle', 0, frame)
+        for (const [i, joint] of [free, foot].entries()) {
+          const target = frame.feet[i]
+          near(joint.getWorldPosition(vec()).distanceTo(vec().copy(target)), 0)
+          near(joint.getWorldDirection(vec()).y, 0)
+          near(joint.getWorldDirection(vec()).x, Math.sin(target.yaw))
+        }
+        curves++
+      }
       for (const key of ['dine', 'hug']) {
         const { at, finish } = activity(key, rigs.indexOf(rig))
         for (let j = 0; j <= 250; j++) {
@@ -131,6 +159,6 @@ for (const style of ['traum', 'zuhause']) {
   }
 }
 console.log(
-  { holds, steps, seats },
+  { holds, steps, seats, curves },
   'Hand positions, release, level planted soles and seat contacts OK',
 )

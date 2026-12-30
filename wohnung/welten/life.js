@@ -11,6 +11,7 @@ import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
 import { verbs, captureAgenda, seated } from './orders.js'
 import { approach } from './seating.js'
+import { walkingPose } from './gait.js'
 import { storeDinner, eatDinner, atTable, recipeTitle } from './meals.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
@@ -479,6 +480,13 @@ export function initLife(ctx) {
       return
     }
     moveChair(a.i)
+    if (a.track && (a.status === 'walk' || a.status === 'yield')) {
+      const frame = walkingPose(a.track, a.rig.dimensions)
+      root.position.fromArray(p)
+      root.rotation.y = frame.yaw
+      a.rig.pose(t, dt, dt ? a.distance / dt : 0, 'idle', 0, frame)
+      return
+    }
     const blend =
       q?.started && q.finish ? T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19) : 0
     const yaw = blend ? p[3] + turn(p[3], q.finish[3]) * blend : p[3]
@@ -490,7 +498,7 @@ export function initLife(ctx) {
     }
     if (dt) root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
     else root.rotation.y = yaw
-    a.rig.pose(t, dt, dt ? a.distance / dt : 0, action, progress)
+    a.rig.pose(t, dt, 0, action, progress)
   }
   let elapsed = 0
   function drawActors(step) {
