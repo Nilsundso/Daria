@@ -43,6 +43,10 @@ name.value = 'Testfigur'
 name.oninput()
 command('.confirm', 'Übernehmen')
 assert.equal(game.avatars[game.active].name, 'Testfigur')
+if (id !== 'block') {
+  assert.equal($('#life [aria-label="Testfigur"] span').textContent, 'Testfigur')
+  assert.equal(all('#life canvas').length, 2)
+}
 assert.equal(parse(seen.get(prefix + 'auto')).avatars[0].name, 'Testfigur')
 command('#tools', 'Menü')
 assert.equal(all('.rooms section').length, 8)

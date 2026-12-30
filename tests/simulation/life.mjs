@@ -19,6 +19,8 @@ if (id === 'zuhause') {
   command('main', 'Figuren einblenden')
 }
 assert.ok(local.people)
+assert.equal(all('#life canvas').length, 2)
+assert.ok(all('#life canvas').every((c) => c.width === 112 && c.height === 112))
 const points = ctx.people()
 const roots = [0, 1].map((i) => scene.children.find((o) => o.userData.action === 'person' + i))
 const palm = (root, side) =>
@@ -43,6 +45,8 @@ const go = (x) => ctx.interact(1, { point: { x, y: 0, z: -4.2 } })
 select('Daria')
 go(1)
 select('Nils')
+assert.equal($('#life [aria-label="Nils"]').getAttribute('aria-pressed'), 'true')
+assert.equal($('#life [aria-label="Daria"]').getAttribute('aria-pressed'), 'false')
 go(-1)
 let min = Infinity
 for (let n = 0; n < 45; n++) {
@@ -88,6 +92,7 @@ const progress = () => {
 }
 const atPause = progress()
 assert.ok(atPause > 0 && atPause < 1)
+assert.equal($('#now').style.getPropertyValue('--completion'), Math.floor(atPause * 100) + '%')
 render(80)
 select('Nils')
 assert.equal(progress(), atPause)

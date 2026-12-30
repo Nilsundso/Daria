@@ -5,6 +5,7 @@ import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
+import { portrait } from './portrait.js'
 import { joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
@@ -87,12 +88,21 @@ export function initLife(ctx) {
   document.body.append(bar)
   const status = document.createElement('div')
   status.id = 'now'
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-atomic', 'true')
+  let lastPercent = -1
   function command(label, fn) {
     const b = button(bar, label, fn)
     b.className = 'character'
     return b
   }
   const names = actors.map(({ i }) => command(game.avatars[i].name, () => choose(i)))
+  const portraits = names.map((name) => {
+    const canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-hidden', 'true')
+    name.prepend(canvas)
+    return canvas
+  })
   const clock = command('Tagesablauf', settings)
   const pause = command('Pause', () => {
     game.speed = game.speed ? 0 : 1
@@ -110,10 +120,9 @@ export function initLife(ctx) {
     for (const a of actors) {
       const person = game.avatars[a.i],
         name = names[a.i]
-      name.textContent = person.name
+      name.querySelector('span').textContent = person.name
       name.title = person.name
       name.setAttribute('aria-label', person.name)
-      name.style.setProperty('--swatch', person.clothes[person.outfit].top)
       name.setAttribute('aria-pressed', String(game.active === a.i))
       if (a.rig) a.rig.active.visible = a.i === game.active
     }
@@ -140,8 +149,16 @@ export function initLife(ctx) {
       (transient[a.status] ||
         (first ? (first.started ? verbs[first.key]?.[0] : 'Unterwegs') : feeling)) +
       (a.queue.length > 1 ? ' +' + (a.queue.length - 1) : '')
-    status.dataset.phase = a.status
-    if (status.textContent !== msg) status.textContent = msg
+    if (status.dataset.phase !== a.status) status.dataset.phase = a.status
+    const percent = first?.started ? Math.floor(first.progress * 100) : 0
+    if (percent !== lastPercent) {
+      status.style.setProperty('--completion', percent + '%')
+      lastPercent = percent
+    }
+    if (status.textContent !== msg) {
+      status.textContent = msg
+      status.title = msg
+    }
     if (clock.textContent !== time) clock.textContent = time
   }
   ctx.refresh = () => {
@@ -149,6 +166,7 @@ export function initLife(ctx) {
       a.rig?.dispose()
       a.rig = null
       if (!local.people) continue
+      portrait(portraits[a.i], game.avatars[a.i], world === 'zuhause')
       const rig = (a.rig = avatar(game.avatars[a.i], world, true))
       rig.root.userData.action = 'person' + a.i
       rig.root.position.fromArray(a.p)
@@ -286,7 +304,15 @@ export function initLife(ctx) {
       clear()
       dialog.close()
     })
-    if (dinnersLeft() > 0) button(main, 'Zusammen essen', () => push('dine', true))
+    if (dinnersLeft() > 0) {
+      const supper = document.createElement('p')
+      supper.textContent =
+        dinnersLeft() === 1
+          ? 'Eine Mahlzeit für zwei ist fertig.'
+          : dinnersLeft() + ' Mahlzeiten für zwei sind fertig.'
+      main.append(supper)
+      button(main, 'Zusammen essen', () => push('dine', true))
+    }
     for (const k of Object.keys(verbs))
       if (k !== 'hold' && k !== 'hug' && k !== 'dine') button(main, verbs[k][0], () => push(k))
     for (const k of ['hold', 'dance', 'cook', 'hug', 'play', 'sleep'])

@@ -267,26 +267,29 @@ main[data-panel='editor'] {
   min-height: 39px;
   border-radius: 13px;
 }
-#life button:before {
-  content: '';
-  display: block;
-  width: 12px;
-  height: 12px;
+#life canvas {
+  position: static;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  touch-action: manipulation;
+  pointer-events: none;
   border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: 0 0 0 1px #fff8;
+  box-shadow: 0 0 0 1px #163b371a;
 }
-#life button:nth-child(n + 3):before {
-  display: none;
+#life button[aria-pressed='true'] canvas {
+  box-shadow: 0 0 0 2px #ffd380;
 }
 #life button:nth-child(-n + 2) {
-  max-width: 114px;
-  overflow: hidden;
+  max-width: 137px;
+  gap: 7px;
+  padding: 5px 10px 5px 6px;
   white-space: nowrap;
   justify-content: flex-start;
 }
-#life button:before {
-  flex-shrink: 0;
+#life button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #now {
   font-size: 12px;
@@ -584,7 +587,13 @@ main[data-panel='editor'] {
     padding: 4px 7px;
   }
   #life button:nth-child(-n + 2) {
-    max-width: 74px;
+    max-width: 82px;
+    padding: 4px 6px;
+    gap: 5px;
+  }
+  #life canvas {
+    width: 24px;
+    height: 24px;
   }
   #now {
     font-size: 10px;
@@ -756,4 +765,13 @@ body.eye #camera button[aria-label='Kamerawinkel'] {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
+}
+#now[data-phase='active']::after {
+  content: '';
+  display: block;
+  margin-top: 3px;
+  height: 3px;
+  width: var(--completion, 0%);
+  background: #347b62;
+  border-radius: 2px;
 }
