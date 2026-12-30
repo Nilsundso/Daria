@@ -22,7 +22,11 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 **Traumleben** startet im Wohnzimmer. Über die Namensschalter wählst du eine Figur. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
 
-Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz, Rot eine Überschneidung. Zum Umstellen ein hinzugefügtes Stück anklicken. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Die Grundausstattung ist fest eingebaut.
+![Fiktive Startfiguren in Traumleben, Software-Rendering](figuren.jpg)
+
+Über den Kompass stellst du die Isometrie, Vogelperspektive oder einen flacheren Blickwinkel ein. Mit eingeblendeten Figuren kannst du aus ihren Augen schauen und dich durch Ziehen umsehen. Mit Esc oder dem Kompass verlässt du die Ich-Perspektive. Bei den Steh-, Tisch- und Pendelleuchten in Traumleben kannst du Lichtfarbe und Helligkeit einstellen.
+
+Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz, Rot eine Überschneidung. Zum Umstellen ein hinzugefügtes Stück anklicken. Bei Hocker, Sessel und Sofa gibt es auch die Wahl zwischen Sitzen, Lesen und Spielen. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Die Grundausstattung ist fest eingebaut.
 
 ![Blockabenteuer, Software-Rendering](block.jpg)
 
@@ -40,6 +44,8 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 | Esc | Inselübersicht |
 
 Am Touchscreen gibt es Richtungstasten. Die kreative Auswahl ist unbegrenzt. Beim Abbauen sammelst du zusätzlich Material für vier Werkbankrezepte. Das Originalregal und die Einstiegsfläche bleiben geschützt. Das Namensfeld wechselt zwischen den beiden Figuren im Einzelspiel.
+
+Ein Controller mit Standardbelegung steuert die Wohnungsansicht über beide Sticks und die beiden Auslöser. Die Schultertasten wechseln den Raum, die Starttaste öffnet die Weltenauswahl. Auf der Insel im Erkundungsmodus ist der linke Stick für die Bewegung und der rechte für die Blickrichtung zuständig. A springt, Y schaltet den Flug um, X öffnet den Vorrat und RT nutzt das Werkzeug. Die Belegung wurde simuliert. Ein Test mit echter Hardware steht aus.
 
 ## Sichern und übertragen
 

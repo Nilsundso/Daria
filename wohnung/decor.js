@@ -96,12 +96,13 @@ export function plant(p, x, z, s = 1, y = 0, pot = milk) {
       r = 0.17 + random() * 0.23
     const u = group(leaves, 0, 0, 0, a)
     rod(u, [0, 0, 0], [r, h, 0], 0.014, pine)
-    ball(u, r, h, 0, 0.134, 0.33, 0.06, [leaf, 0x83a953, 0x356345][i % 3]).rotation.z = -0.42 - r * 0.9
+    ball(u, r, h, 0, 0.134, 0.33, 0.06, [leaf, 0x83a953, 0x356345][i % 3]).rotation.z =
+      -0.42 - r * 0.9
   }
   shadow(g, 0, 0, 1, 1)
 }
 export function lamp(p, x, z, y = 0, tall = false) {
-  const l = { on: true, value: 1 },
+  const l = { on: true, value: 1, design: { level: 1, tint: '#ffb358' } },
     g = group(p, x, y, z, 0, l),
     h = tall ? 1.77 : 0.62
   cyl(g, 0, 0.036, 0, 0.21, 0.07, gold)
@@ -117,8 +118,14 @@ export function lamp(p, x, z, y = 0, tall = false) {
   lights.push(l)
   moving(new T.Group(), (t, dt) => {
     l.value += (Number(l.on) - l.value) * Math.min(1, dt * 6)
-    light.intensity = l.value * (1.9 + state.night * 5)
-    shade.color.set(0xa18668).lerp(new T.Color(0xffecaf), l.value)
+    light.intensity = l.value * (1.9 + state.night * 5) * l.design.level
+    light.color.set(l.design.tint)
+    shade.color
+      .set(0xa18668)
+      .lerp(
+        l.design.tint === '#ffb358' ? new T.Color(0xffecaf) : light.color,
+        l.value * Math.min(1, l.design.level),
+      )
   })
 }
 export function table(p, x, z, w, d, h = 0.8, c = honey) {
@@ -148,7 +155,8 @@ export function chair(p, x, z, a = 0, c = sage, game = false) {
     }
   } else
     for (const i of [-1, 1])
-      for (const j of [-1, 1]) rod(g, [i * 0.31, 0, j * 0.3], [i * 0.24, 0.48, j * 0.21], 0.036, oak)
+      for (const j of [-1, 1])
+        rod(g, [i * 0.31, 0, j * 0.3], [i * 0.24, 0.48, j * 0.21], 0.036, oak)
   box(g, 0, 0.52, 0, 0.74, 0.18, 0.72, c, 0.083)
   box(g, 0, game ? 1.05 : 0.79, 0.31, 0.76, game ? 1.14 : 0.68, 0.2, c, 0.098).rotation.x = 0.12
   if (game) {
@@ -189,7 +197,8 @@ export function cup(p, x, y, z) {
 export function heart(p, x, y, z, s = 0.21, id = 'secret') {
   const g = group(p, x, y, z, 0, id)
   g.scale.setScalar(s)
-  for (const a of [-1, 1]) ball(g, a * 0.34, 0, 0, 0.54, 0.85, 0.31, 0xdf4154).rotation.z = -a * 0.68
+  for (const a of [-1, 1])
+    ball(g, a * 0.34, 0, 0, 0.54, 0.85, 0.31, 0xdf4154).rotation.z = -a * 0.68
   return g
 }
 export function picture(p, x, y, z, w, h, c) {

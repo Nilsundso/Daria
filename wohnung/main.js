@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { world, levels, local } from './welten/save.js'
 import { initMenu } from './welten/menu.js'
+import { gamepad } from './welten/pad.js'
 import { audioKit } from './welten/sound.js'
 import { editor } from './welten/editor.js'
 import { createTour } from './tour.js'
@@ -38,8 +39,12 @@ sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048)
 Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 48 })
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
-const mode = world === 'block' ? (await import('./welten/coast.js')).createCoast()
-  : world === 'traum' ? (await import('./welten/dream.js')).createDream() : {}
+const mode =
+  world === 'block'
+    ? (await import('./welten/coast.js')).createCoast()
+    : world === 'traum'
+    ? (await import('./welten/dream.js')).createDream()
+    : {}
 if (world !== 'block') {
   build(mode.design)
   garden()
@@ -58,19 +63,31 @@ const wide = () => innerWidth > 850
 function destination(id) {
   const r = rooms[id],
     portrait = innerWidth < innerHeight
-  const target = r ? new V(r.x, 0.95, r.z) : portrait ? new V(-1, 0.27, 3.25) : new V(1.53, 0.27, 4.15)
+  const target = r
+    ? new V(r.x, 0.95, r.z)
+    : portrait
+    ? new V(-1, 0.27, 3.25)
+    : new V(1.53, 0.27, 4.15)
   // Look into the library, the desk nook and the map wall from their open sides.
-  const yaw = [-1.13, 1.15, 2.38, 1.64, 0.19, -1.06, 0.53, 0.27, -2.61][id] ?? (portrait ? 0.21 : 1.04)
+  const yaw =
+    [-1.13, 1.15, 2.38, 1.64, 0.19, -1.06, 0.53, 0.27, -2.61][id] ?? (portrait ? 0.21 : 1.04)
   const elev = [0.84, 0.72, 0.95, 0.53, 0.68, 0.91, 0.94, 0.83, 0.88][id] ?? 1.07
   const width = [6.7, 9.85, 9.1, 5.7, 5.15, 7.45, 6.65, 15, 5.65][id]
   const height = r
-    ? Math.max([8.1, 10.7, 9.7, 6.6, 6.2, 8.5, 8.1, 12.6, 6.5][id], (width * innerHeight) / innerWidth)
+    ? Math.max(
+        [8.1, 10.7, 9.7, 6.6, 6.2, 8.5, 8.1, 12.6, 6.5][id],
+        (width * innerHeight) / innerWidth,
+      )
     : span
   if (r)
     target.add(
       new V(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(height * (portrait ? 0.058 : 0.035)),
     )
-  return { target, offset: new V().setFromSphericalCoords(40, pi / 2 - elev, yaw), zoom: span / height }
+  return {
+    target,
+    offset: new V().setFromSphericalCoords(40, pi / 2 - elev, yaw),
+    zoom: span / height,
+  }
 }
 function focus(id, instant = false) {
   if (id === 2 && world !== 'block') loadPhotos()
@@ -93,7 +110,9 @@ function focus(id, instant = false) {
   }
 }
 function resolution() {
-  renderer.setPixelRatio(quality === 1 ? 0.75 : Math.min(devicePixelRatio, [1.55,.75,1,1.75,2.25][quality]))
+  renderer.setPixelRatio(
+    quality === 1 ? 0.75 : Math.min(devicePixelRatio, [1.55, 0.75, 1, 1.75, 2.25][quality]),
+  )
   renderer.setSize(innerWidth, innerHeight)
 }
 function resize() {
@@ -112,7 +131,7 @@ function resize() {
     goal = destination(selected)
     camera.updateProjectionMatrix()
   } else if (shelf.active) shelf.resize(destination(selected))
-  else if(mode.walking)camera.updateProjectionMatrix()
+  else if (mode.walking || mode.eye) camera.updateProjectionMatrix()
   else focus(selected, true)
 }
 const view = {
@@ -134,6 +153,14 @@ const view = {
     shelf.open()
   },
   focus,
+  orient(yaw, polar) {
+    ctx.stopFollowing?.()
+    goal = {
+      target: orbit.target.clone(),
+      offset: new V().setFromSphericalCoords(40, polar, yaw),
+      zoom: camera.zoom,
+    }
+  },
   zoom(f) {
     goal = null
     camera.zoom = T.MathUtils.clamp(camera.zoom * f, orbit.minZoom, orbit.maxZoom)
@@ -147,35 +174,50 @@ const view = {
     resolution()
   },
   toggleQuality() {
-    this.setQuality((local.quality+1)%levels.length)
+    this.setQuality((local.quality + 1) % levels.length)
   },
   season(i) {
     local.season = i
   },
 }
 const ctx = {
-  camera, orbit, canvas, renderer, view, tour, shelf, mode, room:()=>selected,
-  free:()=>{ goal=null }, busy:()=>dialog.open || shelf.active || tour.active,
-  editor:()=>editor(ctx), refresh:()=>{},
+  camera,
+  orbit,
+  canvas,
+  renderer,
+  view,
+  tour,
+  shelf,
+  mode,
+  room: () => selected,
+  hideHint: () => {
+    $('#tip').hidden = true
+  },
+  free: () => {
+    goal = null
+  },
+  busy: () => dialog.open || shelf.active || tour.active,
+  editor: () => editor(ctx),
+  refresh: () => {},
 }
-ctx.sound=audioKit(ctx)
+ctx.sound = audioKit(ctx)
 initMenu(ctx)
 setup(view)
-const initialView=local.view
+const initialView = local.view
 resize()
-if(initialView) {
-  const v=initialView
-  focus(v[0],true)
-  camera.position.fromArray(v,1)
-  orbit.target.fromArray(v,4)
-  camera.zoom=v[7]
+if (initialView) {
+  const v = initialView
+  focus(v[0], true)
+  camera.position.fromArray(v, 1)
+  orbit.target.fromArray(v, 4)
+  camera.zoom = v[7]
   camera.updateProjectionMatrix()
   orbit.update()
-} else if (world==='traum') focus(1,true)
+} else if (world === 'traum') focus(1, true)
 mode.mount?.(ctx)
-if(world!=='block') (await import('./welten/life.js')).initLife(ctx)
+if (world !== 'block') (await import('./welten/life.js')).initLife(ctx)
 ctx.refresh()
-export {ctx}
+export { ctx }
 addEventListener('resize', resize)
 orbit.addEventListener('start', () => {
   goal = null
@@ -208,7 +250,10 @@ function aim(dt) {
       dz = r.z - orbit.target.z
     const nearer = dx * back.x + dz * back.z
     const show =
-      !detail || nearer < 1.6 || (Math.abs(dx) < r.w / 2 + 0.18 && Math.abs(dz) < r.d / 2 + 0.18)
+      mode.eye ||
+      !detail ||
+      nearer < 1.6 ||
+      (Math.abs(dx) < r.w / 2 + 0.18 && Math.abs(dz) < r.d / 2 + 0.18)
     if (r.furniture.visible !== show) {
       r.furniture.visible = show
       state.shadows = true
@@ -217,8 +262,17 @@ function aim(dt) {
   for (const { g, low, x, z, axis, side, interior } of walls) {
     const dir = axis === 'x' ? back.x : back.z
     const diff = axis === 'x' ? orbit.target.x - x : orbit.target.z - z
-    const visible = local.walls===1 ? true : local.walls===2 || local.walls===3 ? false : interior ? (detail ? diff * dir > 0.015 : dir * side > 0.04) : dir * side > 0.015
-    const lowered = local.walls===2 || (!local.walls && !detail)
+    const visible =
+      mode.eye || local.walls === 1
+        ? true
+        : local.walls === 2 || local.walls === 3
+        ? false
+        : interior
+        ? detail
+          ? diff * dir > 0.015
+          : dir * side > 0.04
+        : dir * side > 0.015
+    const lowered = !mode.eye && (local.walls === 2 || (!local.walls && !detail))
     if (low && low.visible !== lowered) {
       low.visible = lowered
       state.shadows = true
@@ -233,12 +287,13 @@ function aim(dt) {
     state.shadows = false
   }
 }
+const pollGamepad = gamepad(ctx)
 const ray = new T.Raycaster(),
   tip = $('#tip')
 function examine(e) {
   ray.setFromCamera(
     new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2),
-    camera,
+    mode.eye ? mode.camera : camera,
   )
   const candidates = []
   scene.traverseVisible((o) => {
@@ -246,17 +301,19 @@ function examine(e) {
   })
   for (const hit of ray.intersectObjects(candidates, false)) {
     const id = pick(hit)
-    if (id != null) return {id,hit}
+    if (id != null) return { id, hit }
     if (hit.point.y >= 0) {
       const r = rooms.find(
         (r) => Math.abs(hit.point.x - r.x) < r.w / 2 && Math.abs(hit.point.z - r.z) < r.d / 2,
       )
-      if (r) return {id:r.id,hit}
-      return {id:null,hit}
+      if (r) return { id: r.id, hit }
+      return { id: null, hit }
     }
   }
 }
-export function at(e) {return examine(e)?.id}
+export function at(e) {
+  return examine(e)?.id
+}
 let start,
   hover,
   tap = false,
@@ -288,14 +345,15 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('click', (e) => {
   if (tour.active || shelf.active || !tap) return
   tap = false
-  const {id,hit} = mode.walking?{}:examine(e) || {}
-  if(ctx.interact?.(id,hit,e))return
-  if(id?.door)ctx.sound.play('door')
+  const { id, hit } = mode.walking ? {} : examine(e) || {}
+  if (ctx.interact?.(id, hit, e)) return
+  if (id?.door) ctx.sound.play('door')
   if (id != null) typeof id === 'number' ? focus(id) : action(id)
 })
 addEventListener('keydown', (e) => {
   if (
     mode.walking ||
+    mode.eye ||
     e.target.closest?.('input, textarea, select') ||
     e.defaultPrevented ||
     tour.active ||
@@ -398,6 +456,7 @@ let prev = 0,
   frames = 0
 renderer.shadowMap.needsUpdate = true
 renderer.setAnimationLoop((ms) => {
+  if (!document.hidden) pollGamepad(Math.min(0.1, (ms - prev) / 1000))
   if (document.hidden || dialog.open) {
     prev = ms
     return
@@ -413,9 +472,9 @@ renderer.setAnimationLoop((ms) => {
   weather(t, dt)
   for (const tick of ticks) tick(t, dt)
   const normal = !tour.active && !shelf.active
-  if(normal) {
-    ctx.step?.(dt,t)
-    mode.update?.(dt,t)
+  if (normal) {
+    ctx.step?.(dt, t)
+    mode.update?.(dt, t)
   }
   ctx.sound.update(t)
   renderer.render(scene, tour.active ? tour.camera : normal && mode.camera ? mode.camera : camera)
@@ -425,7 +484,8 @@ renderer.setAnimationLoop((ms) => {
     canvas.style.cursor = id != null ? 'pointer' : 'grab'
     tip.hidden = id == null
     tip.textContent = id != null ? ctx.label?.(id) || title(id) : ''
-    tip.style.left = Math.max(5, Math.min(innerWidth - tip.offsetWidth - 5, hover.clientX + 13)) + 'px'
+    tip.style.left =
+      Math.max(5, Math.min(innerWidth - tip.offsetWidth - 5, hover.clientX + 13)) + 'px'
     tip.style.top = Math.max(3, hover.clientY - 39) + 'px'
     hover = null
   }

@@ -11,3 +11,6 @@
 - Drei Welten auf derselben Startseite erreichbar gemacht. Vorschaubilder stammen aus der Szenengeometrie. Drei Integrationstests prüfen die Startseite mit simuliertem DOM.
 - Optionalen Bauraum mit Einladungslink, zwei getrennten Figuren, synchronisierten Bewegungen, Bauwerken, Türen und Laternen umgesetzt. Der Raum bleibt außerhalb von GitHub Pages und wird nur manuell lokal gestartet.
 - Das Regal pro Welt mit allen 58 Hüllen geprüft und eine Anleitung mit den Szenenvorschauen unter docs/welten/SPIELEN.md ergänzt. Playwright-Test für Desktop und Touch vorbereitet.
+- Figuren in Traumleben mit eigens profilierten Oberkörpern und Gliedmaßen, feineren Haaren, Händen, Schuhen und Kleidung überarbeitet. Buch, Controller, Becher und Zahnbürste folgen der Figur.
+- Ich-Kamera, Vogelperspektive, Isometrie, erste Gamepad-Steuerung und animiertes Wasser ergänzt. Neu gesetzte Sitzmöbel lassen sich benutzen. Helligkeit und Lichtfarbe ausgewählter Lampen sind speicherbar.
+- Unveränderte automatische Speicherungen lassen die letzte abweichende Sicherung stehen. Module und Tests einheitlich formatiert.
