@@ -2,6 +2,10 @@ import { renderIdeas } from './ideas.js'
 import { rooms, lights, state } from './model.js'
 import { seasons, season } from './garden.js'
 const paths = {
+  people:'M15 20a7 7 0 0 0-14 0M8 3a4 4 0 1 1 0 8A4 4 0 1 1 8 3M16 5a3 3 0 0 1 0 6m1 3a6 6 0 0 1 6 6',
+  build:'M14 5 6 13l-2 7 7-2 8-8Zm1 1 3-3 3 3-3 3M6 13l5 5M3 4l5 5m8 6 5 5',
+  compass:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM16 8l-2 6-6 2 2-6Z',
+  worlds: 'M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
   home: 'M2 11 12 3l10 8M5 10v11h14V10M10 21v-7h4v7',
   kitchen: 'M4 3v6q0 4 6 0V3M7 3v18M19 3q-6 2-5 11h5m0-11v18',
   living:
@@ -53,7 +57,8 @@ export function show(title, html = '', wide = false) {
   audio.hidden = true
   if (!dialog.open) backToMenu.hidden = true
   else if (dialog.classList.contains('directory')) backToMenu.hidden = false
-  dialog.classList.remove('directory', 'ideas')
+  dialog.classList.remove('directory', 'ideas', 'studio')
+  delete main.dataset.panel
   dialog.classList.toggle('wide', wide)
   $('h2').textContent = title
   main.innerHTML = html
@@ -266,6 +271,8 @@ export function action(id) {
         id === 'quiz' ? '#quiz-question' : '#' + id + '-grid',
       )
     }
+    case 'camp':
+      return legacy('Lagerfeuer','lagerfeuer.html')
     case 'tv':
     case 'fire':
       state[id] = !state[id]
@@ -361,7 +368,7 @@ export function setup(view) {
         state.weather = i
         refreshSky()
       })
-      choice('Jahreszeit', seasons, state.season, season)
+      choice('Jahreszeit', seasons, state.season, (i)=>{season(i);view.season?.(i)})
       button(
         main,
         'Alle Lampen an / aus',
@@ -459,8 +466,10 @@ export function setup(view) {
       e.currentTarget.title = label
       e.currentTarget.setAttribute('aria-label', label)
     })
+    view.more?.(settings)
     settings.insertAdjacentHTML('beforeend', '<a href="klassisch.html">Klassische Website →</a>')
   }
+  view.addWorlds?.(tools)
   button(tools, 'Menü', directory, 'menu')
   for (const [text, icon, fn] of [
     ['Näher', 'plus', () => view.zoom(1.25)],

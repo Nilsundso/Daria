@@ -1,0 +1,148 @@
+import * as T from 'three'
+import {scene,canvas,state} from '../model.js'
+import {unit,chunkSize as size,chunk,cell,hash,base,top,blocks,adjacentChunks} from './voxel.js'
+
+// One small, hand-programmed pixel atlas. Tile edges sample the centres of
+// the outer texels, avoiding bleed from neighbouring swatches at a distance.
+function atlas(){
+  const tex=canvas(c=>{
+    for(let id=1;id<blocks.length;id++){
+      const left=(id%8)*16, row=Math.floor(id/8)*16
+      for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+        const n=hash(x,y,id), edge=x===0||y===0
+        let v=225+Math.floor(n*29)
+        if(id===1||id===24)v=(y%8===0||x===(y<8?4:12))?144:191+Math.floor(hash(Math.floor(x/5),y,6)*64)
+        if(id===12&&(!(y%5)||!((x+(Math.floor(y/5)%2)*6)%11)))v=158
+        if(id===13||id===22||id===23)v=165+Math.floor(hash(x,Math.ceil(y/8),2)*90)
+        if(id===6)v=edge?195:x===y||x+1===y?255:224
+        if(id===15||id===7||id===20)v=edge?205:237+Math.floor(n*16)
+        if(id===4||id===9||id===2)v=180+Math.floor(hash(x>>1,y>>1,id)*50+n*25)
+        if(id===10)v=edge||x===15||y===15?133:255
+        if(id===11)v=n>.97||hash(x>>2,y,18)>.91?255:220
+        if(id===21)v=(x%7===3||y%7===3)?255:203
+        if(id===24&&(x===3||x===12||y===3||y===12))v=105
+        c.fillStyle='rgb('+v+','+v+','+v+')'
+        c.fillRect(left+x,row+y,1,1)
+      }
+    }
+  },128)
+  tex.magFilter=tex.minFilter=T.NearestFilter
+  tex.anisotropy=1;tex.generateMipmaps=false
+  return tex
+}
+// Face winding, normal and two in-plane directions, in grid coordinates.
+const faces=[
+  [[1,0,0],[0,1,0],[0,0,1]], [[-1,0,0],[0,0,1],[0,1,0]],
+  [[0,1,0],[0,0,1],[1,0,0]], [[0,-1,0],[1,0,0],[0,0,1]],
+  [[0,0,1],[1,0,0],[0,1,0]], [[0,0,-1],[0,1,0],[1,0,0]],
+]
+const quad=[[0,0],[1,0],[1,1],[0,1]]
+export function tiles(field,changes,lantern){
+  const map=atlas()
+  const common={map,vertexColors:true}
+  const mats=[
+    new T.MeshStandardMaterial({...common,roughness:.86}),
+    new T.MeshStandardMaterial({...common,transparent:true,opacity:.46,roughness:.17}),
+    new T.MeshStandardMaterial({...common,roughness:.32}),
+    new T.MeshBasicMaterial(common),
+  ]
+  const loaded=new Map(), queue=[], extras=new Map()
+  function index(x,y,z){
+    const k=x+','+z
+    if(y>4)extras.set(k,Math.max(extras.get(k)||0,y+1))
+  }
+  for(const key of Object.keys(changes))index(...key.split(',').map(Number))
+  let season=-1
+  const colors=blocks.map(b=>new T.Color(b[1]))
+  function palette(){
+    season=state.season
+    colors[4].set([0xa3ce61,0x88bd59,0xdaba62,0xeff6f8][season])
+    colors[9].set([0x78ae45,0x468851,0xc16434,0x39796d][season])
+  }
+  function build(cx,cz){
+    const bins=mats.map(()=>({position:[],normal:[],color:[],uv:[],indices:[]}))
+    function face(x,y,z,id,[normal,u,v],amount=1){
+      const idx=id===6?1:id===11?2:id===10?3:0
+      const {position,normal:ns,color,uv,indices}=bins[idx]
+      const offset=position.length/3, rgb=colors[id]
+      const shade=(.935+.065*hash(x,z,y))*(normal[1]<0?.69:1)
+      for(const [a,b] of quad){
+        let ox=Math.max(normal[0],0)+a*u[0]+b*v[0],oy=Math.max(normal[1],0)+a*u[1]+b*v[1],oz=Math.max(normal[2],0)+a*u[2]+b*v[2]
+        if(id===23)ox*=.105
+        position.push((x+ox)*unit,(y+oy*amount)*unit,(z+oz)*unit)
+        ns.push(...normal)
+        color.push(rgb.r*shade,rgb.g*shade,rgb.b*shade)
+        uv.push(((id%8)*16+.5+15*a)/128,1-(Math.floor(id/8)*16+.5+15*b)/128)
+      }
+      indices.push(offset,offset+1,offset+2,offset,offset+2,offset+3)
+    }
+    const x0=cx*size,z0=cz*size
+    for(let x=x0;x<x0+size;x++)for(let z=z0;z<z0+size;z++){
+      const {level,tree}=field.column(x,z)
+      const max=Math.min(top,Math.max(extras.get(x+','+z)||0,level+1,tree+2,
+        x>=-12&&x<=12&&z>=-22&&z<=29?6:0))
+      for(let y=base;y<max;y++){
+        const id=field.get(x,y,z)
+        if(!id)continue
+        const short=id===11&&!field.get(x,y+1,z)
+        for(const f of faces){
+          const [i,j,k]=f[0],other=field.get(x+i,y+j,z+k)
+          if(!other||other!==id&&(other===6||other===23||other===11||id===23))
+            face(x,y,z,id,f,short?.85:1)
+        }
+      }
+    }
+    const parts=[]
+    bins.forEach(({position,normal,color,uv,indices},i)=>{
+      if(!indices.length)return
+      const g=new T.BufferGeometry()
+      for(const [name,data] of Object.entries({position,normal,color,uv}))g.setAttribute(name,new T.Float32BufferAttribute(data,name==='uv'?2:3))
+      g.setIndex(indices);g.computeBoundingSphere()
+      const m=new T.Mesh(g,mats[i])
+      m.userData.voxel=true
+      m.castShadow=i===0
+      m.receiveShadow=i!==3
+      scene.add(m);parts.push(m)
+    })
+    loaded.set(cx+','+cz,parts)
+  }
+  function remove(k){
+    for(const m of loaded.get(k)||[]){m.removeFromParent();m.geometry.dispose()}
+    loaded.delete(k)
+  }
+  function edit(x,y,z){
+    index(x,y,z)
+    for(const k of adjacentChunks(x,z))if(loaded.has(k)){
+      remove(k)
+      build(...k.split(',').map(Number))
+    }
+    state.shadows=true
+  }
+  let previous=''
+  function center(x,z,radius,immediate=false){
+    const a=chunk(cell(x)),b=chunk(cell(z)),now=[a,b,radius,state.season].join()
+    if(previous!==now){
+      const changed=season!==state.season
+      if(changed)palette()
+      previous=now
+      queue.length=0
+      for(const k of loaded.keys()){
+        const [i,j]=k.split(',').map(Number)
+        if(changed||Math.max(Math.abs(i-a),Math.abs(j-b))>radius)remove(k)
+      }
+      for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
+        const cx=a+i,cz=b+j
+        if(!loaded.has(cx+','+cz))queue.push([cx,cz,i*i+j*j])
+      }
+      queue.sort((u,v)=>u[2]-v[2])
+    }
+    let budget=immediate?Infinity:2
+    while(queue.length&&budget--){
+      const [cx,cz]=queue.shift()
+      build(cx,cz)
+      state.shadows=true
+    }
+    mats[3].color.setScalar(lantern.on?1:.26)
+  }
+  return {center,edit,loaded}
+}

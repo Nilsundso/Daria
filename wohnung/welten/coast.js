@@ -1,0 +1,347 @@
+import * as T from 'three'
+import {scene,state,lights,pick} from '../model.js'
+import {$,button,toast,main,dialog} from '../interface.js'
+import {local,game} from './save.js'
+import {panel} from './menu.js'
+import {avatar} from './avatar.js'
+import {farm,library} from './farm.js'
+import {tiles} from './chunks.js'
+import {blocks,unit,landscape,move,cell,overlaps,craft,recipes} from './voxel.js'
+
+const V=T.Vector3
+const pointOf=(hit,side=-1)=>hit.point.clone().addScaledVector(hit.face.normal,side*.002).toArray().map(cell)
+const hot=[1,2,4,6,7,10,12,8]
+const home=i=>[-i,0,i?3.25:3.55,0]
+const tints={door:'Tür bewegen',lamp:'Laternen schalten',craft:'Werkbank',sofa:'Sofa'}
+export function createCoast(){
+  const field=landscape(local.changes)
+  const lantern={on:local.lamps},chunks=tiles(field,local.changes,lantern)
+  const camera=new T.PerspectiveCamera(68,1,.036,80)
+  const fog=new T.Fog(0xcbe5dd,12,26)
+  const actors=local.positions.map(p=>({p:[...p],v:0,moving:0,fly:local.flight,height:1.88}))
+  const active=()=>actors[game.active]
+  let pets,screen,pitch=-.11,third=false,mode='use',drag,renderUI,ctx
+  const keys=new Set()
+  const outline=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.507,.507,.507)),new T.LineBasicMaterial({color:0xfff0a3}))
+  outline.visible=false
+  const ray=new T.Raycaster()
+  const api={
+    walking:false,
+    build(){
+      lights.push(lantern)
+      screen=library()
+      pets=farm()
+    },
+    preview(){chunks.center(0,0,3,true)},
+    resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()},
+    capture(){
+      local.positions=actors.map(a=>[...a.p])
+      local.lamps=lantern.on
+    },
+    release(){if(api.walking)walk(false)},
+    focus(){api.release()},
+    mount(context){
+      ctx=context
+      scene.add(outline)
+      api.resize()
+      chunks.center(0,0,1,true)
+      ctx.refresh=()=>{
+        actors.forEach((a,i)=>{
+          a.rig?.dispose()
+          a.rig=avatar(game.avatars[i],'block',true)
+          const {height,legs}=game.avatars[i]
+          a.height=(1.19+.73*legs)*height
+          if(field.obstructed(...a.p.slice(0,3),a.height)||a.p[1]<-4.1)a.p=home(i)
+          a.rig.root.userData.action='person'+i
+          scene.add(a.rig.root)
+        })
+        renderUI()
+      }
+      ctx.interact=interact
+      ctx.label=id=>/^pet\d$/.test(id)?petName(+id.at(-1)):/^person[01]$/.test(id)?game.avatars[+id.at(-1)].name:tints[id]
+      controls()
+      setupInput()
+    },
+    update(dt,t){
+      const a=active()
+      restTime=api.walking?0:Math.max(0,restTime-dt)
+      if(api.walking){
+        move(field,a,keys,Math.min(dt,.1))
+        const [x,y,z,yaw]=a.p
+        if(a.moving&&!a.fly&&t>=a.nextStep){ctx.sound.play('step');a.nextStep=t+.36}
+        camera.position.set(x,y+a.height*.88-(keys.has('ShiftLeft')?.26:0),z)
+        camera.rotation.set(pitch,yaw,0,'YXZ')
+        if(third){
+          const dir=camera.getWorldDirection(new V()).negate()
+          for(let s=0;s<32;s++){
+            const to=camera.position.clone().addScaledVector(dir,.1)
+            if(field.obstructed(to.x,to.y,to.z,.17))break
+            camera.position.copy(to)
+          }
+        }
+        camera.updateMatrixWorld()
+        const hit=aim()
+        outline.visible=!!hit?.object.userData.voxel
+        if(outline.visible)outline.position.set(...pointOf(hit).map(c=>(c+.5)*unit))
+        fog.color.set(0xd2ebe1).lerp(new T.Color(0x243650),state.night)
+      }
+      const radius=[3,2,3,4,5][local.quality]
+      chunks.center(api.walking?a.p[0]:0,api.walking?a.p[2]:0,radius)
+      screen.color.set(state.tv?0x5ba8b7:0x303141)
+      for(const b of actors){
+        const {root,pose}=b.rig
+        root.visible=b!==a||!api.walking||third
+        const p=restTime&&b.rest?b.rest:b.p
+        root.position.fromArray(p)
+        root.rotation.y=Math.PI+p[3]
+        b.rig.active.visible=a===b
+        const action=restTime&&b.rest?b.action:'idle'
+        if(root.visible)pose(t,dt,api.walking&&a===b?b.moving:0,action,.5)
+      }
+    },
+  }
+  function walk(on){
+    api.walking=on
+    api.camera=on?camera:null
+    ctx.orbit.enabled=!on
+    scene.fog=on?fog:null
+    document.body.classList.toggle('walking',on)
+    outline.visible=false;keys.clear();drag=null
+    if(on){ctx.free();active().nextStep=0}
+    else {mode='use';chunks.center(0,0,1,true)}
+    renderUI()
+  }
+  function aim(){
+    ray.setFromCamera({x:0,y:0},camera)
+    ray.far=third?8.2:5.25
+    const list=[]
+    scene.traverseVisible(o=>{if(o.isMesh&&o.material.depthWrite)list.push(o)})
+    const eye=new V().fromArray(active().p);eye.y+=1.55
+    return ray.intersectObjects(list,false).find(h=>pick(h)!=='person'+game.active&&h.point.distanceTo(eye)<5.25)
+  }
+  function select(id){
+    if(!hot.includes(id))hot[hot.length-1]=id
+    local.selected=id
+    mode='place'
+    renderUI()
+  }
+  function changePerson(i){
+    game.active=i
+    actors.forEach(a=>{a.moving=0;a.nextStep=0})
+    renderUI();ctx.save()
+  }
+  function fly(){
+    local.flight=!local.flight
+    actors.forEach(a=>{a.fly=local.flight;a.v=0})
+    renderUI()
+  }
+  function petName(i){return local.pets[i]||pets[i].name}
+  function petMenu(i){
+    const pet=pets[i]
+    panel(petName(i),'animal')
+    const row=document.createElement('label')
+    row.textContent=pet.name+' · Name'
+    row.className='row'
+    const input=document.createElement('input')
+    input.type='text';input.value=petName(i);input.maxLength=24
+    row.append(input);main.append(row)
+    button(main,'Name übernehmen',()=>{local.pets[i]=input.value.trim();ctx.save();petMenu(i)})
+    for(const text of ['Füttern','Streicheln'])button(main,text,()=>{
+      pet.joy=3
+      ctx.sound.play('pet');dialog.close()
+      toast(petName(i)+(text==='Füttern'?' knabbert zufrieden.':' freut sich!'))
+    })
+    if(i<2)button(main,'Tierfotos',()=>ctx.launch(i?'hippo':'cow'))
+    button(main,'Tierquiz',()=>ctx.launch('quiz'))
+  }
+  function inventory(){
+    panel('Kreativvorrat','inventory')
+    main.innerHTML='<p>Wähle ein Material. Im Kreativmodus ist der Vorrat unbegrenzt. Die Zahlen zeigen deine gesammelten Steine.</p><div class="cargo"></div><h3>Werkbank</h3>'
+    for(let i=1;i<blocks.length;i++){
+      if(i===23)continue
+      const b=button($('.cargo'),blocks[i][0]+(local.bag[i]?' · '+local.bag[i]:''),()=>{
+        select(i);dialog.close()
+        if(!api.walking)walk(true)
+      })
+      swatch(b,i);b.setAttribute('aria-pressed',String(local.selected===i))
+    }
+    recipes.forEach(([result,ingredient,qty,count],i)=>{
+      const b=button(main,qty+' × '+blocks[ingredient][0]+' → '+count+' × '+blocks[result][0],()=>{
+        if(craft(local.bag,i)){ctx.sound.play('place');ctx.save();inventory()}
+      })
+      b.disabled=(local.bag[ingredient]||0)<qty
+    })
+    button(main,'Steuerung',help)
+  }
+  function help(){
+    panel('Auf der Insel','help')
+    main.innerHTML='<p>Wechsle zu „Erkunden“. Ziehe zum Umschauen und richte das Fadenkreuz auf dein Ziel. Tippe auf die Szene oder drücke E, um das gewählte Werkzeug zu verwenden.</p><p>WASD bewegt deine Figur. Halte R zum Rennen oder Umschalt zum Schleichen. Die Leertaste lässt dich springen. Im Flug geht es mit Leertaste aufwärts und mit Umschalt abwärts.</p><p>Mit 1 bis 8 wählst du Steine, I öffnet den Vorrat, F schaltet den Flug um, V die Perspektive. Rechtsklick baut einen Block ab. Esc kehrt zur Übersicht zurück.</p><p>Auf dem Touchscreen kannst du die Richtungstasten gedrückt halten. Der Bauplatz direkt am Einstieg und das Spieleregal sind geschützt.</p>'
+    button(main,'Zum Eingang',()=>{
+      active().p=home(game.active);active().v=0;pitch=-.11;dialog.close();walk(true)
+    })
+    button(main,'Vorrat',inventory)
+    button(main,'Spieleregal',()=>ctx.launch('shelf'))
+  }
+  function alter(pos,id){
+    if(id&&actors.some(a=>overlaps(a.p,pos,a.height)))return toast('Hier steht eine Figur.')
+    const before=field.get(...pos)
+    if(!field.write(...pos,id))return toast('Diese Stelle ist geschützt oder die Baugrenze ist erreicht.')
+    if(!id&&before)local.bag[before]=Math.min(9999,(local.bag[before]||0)+1)
+    chunks.edit(...pos)
+    ctx.sound.play(id?'place':'dig')
+    ctx.save()
+  }
+  function use(hit,tool){
+    if(!hit)return toast('Gehe etwas näher an dein Ziel.')
+    if(!hit.object.userData.voxel)return interactObject(pick(hit))
+    const pos=pointOf(hit)
+    const [x,y,z]=pos
+    if(tool==='dig')return alter(pos,0)
+    if(tool==='place'){
+      const at=pointOf(hit,1)
+      if(field.get(...at))return toast('Hier ist bereits ein Block.')
+      return alter(at,local.selected)
+    }
+    const key=field.action(...pos)
+    if(key==='door'){
+      const id=field.get(x,y,z),list=[],found=new Set()
+      const queue=[pos]
+      for(let i=0;i<queue.length&&list.length<32;i++){
+        const [a,b,c]=queue[i],k=[a,b,c].join()
+        if(found.has(k)||field.get(a,b,c)!==id)continue
+        found.add(k);list.push([a,b,c])
+        queue.push([a,b+1,c],[a,b-1,c],[a+1,b,c],[a-1,b,c],[a,b,c+1],[a,b,c-1])
+      }
+      if(id===23&&list.some(p=>actors.some(a=>overlaps(a.p,p,a.height))))return toast('Der Durchgang ist belegt.')
+      for(const p of list)field.write(...p,id===22?23:22)
+      chunks.edit(...pos);ctx.sound.play('door');ctx.save()
+    }else if(key==='lamp'){
+      lantern.on=!lantern.on
+      ctx.save()
+    }else if(key==='craft')inventory()
+    else if(key==='sofa'||key==='anniversary'){
+      panel(key==='sofa'?'Sofa':'Bett','actions')
+      button(main,key==='sofa'?'Zusammen entspannen':'Schlafen',()=>{
+        for(const [i,p] of actors.entries()){
+          p.rest=null
+          const at=key==='sofa'?[-2.56,.5,1.55+i*1.22,1.57]:[-3.9+i*1.4,.42,-1.7,Math.PI]
+          if(field.obstructed(at[0],key==='sofa'?.5:1,at[2],p.height))continue
+          p.rest=at;p.action=key==='sofa'?'sit':'sleep'
+        }
+        dialog.close();walk(false)
+        ctx.view.focus(key==='sofa'?1:2)
+        restTime=6
+      })
+      button(main,key==='sofa'?'Filmabend':'18. August',()=>ctx.launch(key==='sofa'?'tv':'anniversary'))
+      button(main,'Fotoalbum',()=>ctx.launch('album'))
+    }else if(key)ctx.launch(key)
+    else if(field.get(...pos)===11){
+      panel('Am Wasser','actions')
+      button(main,'Angeln',()=>{
+        local.bag[25]=Math.min(9999,(local.bag[25]||0)+1)
+        dialog.close();ctx.sound.play('water');ctx.save();toast('Fisch gefangen und wieder freigelassen · '+local.bag[25])
+      })
+    }else toast(blocks[field.get(...pos)][0]+' · Wähle Bauen oder Abbauen.')
+  }
+  let restTime=0
+  function interactObject(id){
+    if(/^pet\d$/.test(id))petMenu(+id.at(-1))
+    else if(/^person[01]$/.test(id))changePerson(+id.at(-1))
+    else if(id!=null&&typeof id!=='number')ctx.launch(id)
+  }
+  function interact(id,hit){
+    if(api.walking){use(aim(),mode);return true}
+    if(hit?.object.userData.voxel){
+      if(field.action(...pointOf(hit))||field.get(...pointOf(hit))===11){
+        use(hit,'use');return true
+      }
+      return false
+    }
+    if(typeof id==='string'){interactObject(id);return true}
+    return false
+  }
+  function swatch(b,id){
+    const icon=document.createElement('i')
+    icon.style.setProperty('--swatch','#'+blocks[id][1].toString(16).padStart(6,'0'))
+    b.prepend(icon)
+  }
+  function controls(){
+    const make=id=>{
+      const el=document.createElement('section')
+      el.className='play-ui';el.id=id;document.body.append(el)
+      return el
+    }
+    const bar=make('coast'),hotbar=make('hotbar'),pad=make('pad'),sight=make('sight')
+    sight.textContent='+'
+    const directions=[['↑','KeyW'],['←','KeyA'],['↓','KeyS'],['→','KeyD'],['Sprung','Space'],['⇣','ShiftLeft']]
+    for(const [label,key] of directions){
+      const b=button(pad,label,()=>{})
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(key)}
+      b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys.delete(key)
+    }
+    if(!hot.includes(local.selected))hot[hot.length-1]=local.selected
+    renderUI=()=>{
+      const on=api.walking
+      hotbar.hidden=pad.hidden=sight.hidden=!on
+      hotbar.replaceChildren();bar.replaceChildren()
+      button(bar,on?'Übersicht':'Erkunden',()=>walk(!on),'compass')
+      if(on){
+        for(const [id,name] of [['use','Benutzen'],['place','Bauen'],['dig','Abbauen']])
+          button(bar,name,()=>{mode=id;renderUI()}).setAttribute('aria-pressed',String(mode===id))
+        button(bar,'Flug',fly).setAttribute('aria-pressed',String(local.flight))
+        button(bar,third?'Ich-Sicht':'Verfolgen',()=>{third=!third;renderUI()})
+        hot.forEach((id,i)=>{
+          const b=button(hotbar,''+(i+1),()=>select(id))
+          b.title=blocks[id][0];b.setAttribute('aria-label',blocks[id][0])
+          b.setAttribute('aria-pressed',String(local.selected===id));swatch(b,id)
+        })
+      }
+      button(bar,'Vorrat',inventory)
+      const who=button(bar,game.avatars[game.active].name,()=>changePerson(1-game.active))
+      who.title='Figur wechseln'
+      button(bar,'Hilfe',help)
+      if(on){
+        const text=document.createElement('small')
+        text.textContent=blocks[local.selected][0]
+        bar.append(text)
+      }
+    }
+  }
+  function setupInput(){
+    const canvas=ctx.canvas
+    function release(){keys.clear();drag=null}
+    addEventListener('blur',release)
+    document.addEventListener('visibilitychange',release)
+    addEventListener('keyup',e=>keys.delete(e.code))
+    addEventListener('keydown',e=>{
+      if(ctx.busy()||e.altKey||e.ctrlKey||e.metaKey||!api.walking)return
+      if(['KeyW','KeyS','KeyA','KeyD','KeyR','ShiftLeft','ShiftRight','Space'].includes(e.code)){
+        keys.add(e.code);e.preventDefault()
+      }
+      if(e.repeat)return
+      if(e.code==='Escape'){e.preventDefault();walk(false)}
+      if(e.code==='KeyF')fly()
+      if(e.code==='KeyV'){third=!third;renderUI()}
+      if(e.code==='KeyI')inventory()
+      if(e.code==='KeyE')use(aim(),mode)
+      if(/^Digit[1-8]$/.test(e.code))select(hot[Number(e.code.at(-1))-1])
+    })
+    canvas.addEventListener('pointerdown',e=>{
+      if(!api.walking||ctx.busy())return
+      canvas.setPointerCapture(e.pointerId)
+      drag=e
+    })
+    canvas.addEventListener('pointermove',e=>{
+      if(drag?.pointerId!==e.pointerId||ctx.busy())return
+      active().p[3]=T.MathUtils.euclideanModulo(active().p[3]-(e.clientX-drag.clientX)*.006,Math.PI*2)
+      pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.clientY)*.005,-1.5,1.5)
+      drag=e
+    })
+    canvas.addEventListener('lostpointercapture',()=>drag=null)
+    canvas.addEventListener('contextmenu',e=>{
+      if(!api.walking||ctx.busy())return
+      e.preventDefault();use(aim(),'dig')
+    })
+  }
+  return api
+}

@@ -7,3 +7,5 @@
 - Versionierte lokale Speicherstände, getrennte Weltdaten, mobile Weltenauswahl und synthetischer Ton als eigenständige Module vorbereitet.
 - Traumleben als eigene Einrichtung auf dem vorhandenen Grundriss vorbereitet. Stoffsofa, Küche, Terrasse und Wand- und Bodenmaterialien nutzen wählbare Varianten.
 - Zwei editierbare Figuren, Bewegungsabläufe, gemeinsame Aktionen, Tageszeit und Möbelkatalog mit Platzierungsprüfung ergänzt. Die Anbindung der neuen Welten an die Startseite folgt separat.
+- Blockabenteuer mit prozeduraler Küste, editierbarer Wohnung, Werkbank, Bewegung und acht Tierarten eingebunden. Das Originalregal wird unverändert an einer neuen Halterung verwendet.
+- Drei Welten auf derselben Startseite erreichbar gemacht. Vorschaubilder stammen aus der Szenengeometrie. Drei Integrationstests prüfen die Startseite mit simuliertem DOM.

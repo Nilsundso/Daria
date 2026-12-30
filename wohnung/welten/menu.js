@@ -46,15 +46,6 @@ export function initMenu(ctx) {
   view.time=local.sun
   lights.forEach((v,i)=>v.on=local.lighting[i]??v.on)
   doors.forEach((v,i)=>v.on=local.doors[i]??v.on)
-  if(local.view){
-    const v=local.view
-    view.focus(v[0],true)
-    camera.position.fromArray(v,1)
-    orbit.target.fromArray(v,4)
-    camera.zoom=v[7]
-    camera.updateProjectionMatrix()
-    orbit.update()
-  }
   function capture(){
     local.weather=state.weather
     local.sun=view.time
@@ -142,8 +133,7 @@ export function initMenu(ctx) {
     button(main,'Alle Funktionen',()=>$('#tools [aria-label="Menü"]').click())
     if(lastError)report(Error(lastError))
   }
-  const b=button($('#tools'),'Welten',chooser,'worlds')
-  $('#tools').insertBefore(b,$('#tools [aria-label="Menü"]'))
+  view.addWorlds=tools=>button(tools,'Welten',chooser,'worlds')
   document.querySelector('header h1').textContent=worlds[world][0]
   document.body.dataset.world=world
   ctx.chooser=chooser

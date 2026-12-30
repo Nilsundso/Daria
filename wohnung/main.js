@@ -1,4 +1,8 @@
 import * as T from 'three'
+import { world, levels, local } from './welten/save.js'
+import { initMenu } from './welten/menu.js'
+import { audioKit } from './welten/sound.js'
+import { editor } from './welten/editor.js'
 import { createTour } from './tour.js'
 import { createShelf } from './regal/shelf.js'
 import { OrbitControls } from './vendor/OrbitControls.js'
@@ -34,8 +38,13 @@ sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048)
 Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 48 })
 sun.shadow.normalBias = 0.021
 sun.shadow.bias = -0.00022
-build()
-garden()
+const mode = world === 'block' ? (await import('./welten/coast.js')).createCoast()
+  : world === 'traum' ? (await import('./welten/dream.js')).createDream() : {}
+if (world !== 'block') {
+  build(mode.design)
+  garden()
+}
+mode.build?.()
 scene.updateMatrixWorld(true)
 batch(scene)
 scene.add(hemisphere, sun)
@@ -44,7 +53,7 @@ export const tour = createTour(orbit)
 let goal,
   selected = -1,
   span,
-  quality = 0
+  quality = local.quality
 const wide = () => innerWidth > 850
 function destination(id) {
   const r = rooms[id],
@@ -64,7 +73,9 @@ function destination(id) {
   return { target, offset: new V().setFromSphericalCoords(40, pi / 2 - elev, yaw), zoom: span / height }
 }
 function focus(id, instant = false) {
-  if (id === 2) loadPhotos()
+  if (id === 2 && world !== 'block') loadPhotos()
+  if (!instant) ctx.stopFollowing?.()
+  mode.focus?.(id)
   if (rooms[selected]?.obstruction) rooms[selected].obstruction.visible = true
   if (rooms[id]?.obstruction) rooms[id].obstruction.visible = false
   state.shadows = true
@@ -82,7 +93,7 @@ function focus(id, instant = false) {
   }
 }
 function resolution() {
-  renderer.setPixelRatio(quality === 1 ? 0.75 : Math.min(devicePixelRatio, quality === 2 ? 2 : 1.55))
+  renderer.setPixelRatio(quality === 1 ? 0.75 : Math.min(devicePixelRatio, [1.55,.75,1,1.75,2.25][quality]))
   renderer.setSize(innerWidth, innerHeight)
 }
 function resize() {
@@ -95,16 +106,19 @@ function resize() {
     right: (span * a) / 2,
   })
   resolution()
+  mode.resize?.()
   if (tour.active) {
     tour.resize()
     goal = destination(selected)
     camera.updateProjectionMatrix()
   } else if (shelf.active) shelf.resize(destination(selected))
+  else if(mode.walking)camera.updateProjectionMatrix()
   else focus(selected, true)
 }
 const view = {
   time: 1,
   startTour() {
+    mode.release?.()
     hover = start = null
     active.clear()
     tap = false
@@ -112,6 +126,7 @@ const view = {
     tour.start()
   },
   openShelf() {
+    mode.release?.()
     goal = hover = start = null
     tap = false
     active.clear()
@@ -125,15 +140,42 @@ const view = {
     camera.updateProjectionMatrix()
   },
   get quality() {
-    return ['Auto', 'Sparsam', 'Hoch'][quality]
+    return levels[local.quality]
   },
-  toggleQuality() {
-    quality = (quality + 1) % 3
+  setQuality(index) {
+    local.quality = quality = index
     resolution()
   },
+  toggleQuality() {
+    this.setQuality((local.quality+1)%levels.length)
+  },
+  season(i) {
+    local.season = i
+  },
 }
+const ctx = {
+  camera, orbit, canvas, renderer, view, tour, shelf, mode, room:()=>selected,
+  free:()=>{ goal=null }, busy:()=>dialog.open || shelf.active || tour.active,
+  editor:()=>editor(ctx), refresh:()=>{},
+}
+ctx.sound=audioKit(ctx)
+initMenu(ctx)
 setup(view)
+const initialView=local.view
 resize()
+if(initialView) {
+  const v=initialView
+  focus(v[0],true)
+  camera.position.fromArray(v,1)
+  orbit.target.fromArray(v,4)
+  camera.zoom=v[7]
+  camera.updateProjectionMatrix()
+  orbit.update()
+} else if (world==='traum') focus(1,true)
+mode.mount?.(ctx)
+if(world!=='block') (await import('./welten/life.js')).initLife(ctx)
+ctx.refresh()
+export {ctx}
 addEventListener('resize', resize)
 orbit.addEventListener('start', () => {
   goal = null
@@ -175,9 +217,10 @@ function aim(dt) {
   for (const { g, low, x, z, axis, side, interior } of walls) {
     const dir = axis === 'x' ? back.x : back.z
     const diff = axis === 'x' ? orbit.target.x - x : orbit.target.z - z
-    const visible = interior ? (detail ? diff * dir > 0.015 : dir * side > 0.04) : dir * side > 0.015
-    if (low && low.visible === detail) {
-      low.visible = !detail
+    const visible = local.walls===1 ? true : local.walls===2 || local.walls===3 ? false : interior ? (detail ? diff * dir > 0.015 : dir * side > 0.04) : dir * side > 0.015
+    const lowered = local.walls===2 || (!local.walls && !detail)
+    if (low && low.visible !== lowered) {
+      low.visible = lowered
       state.shadows = true
     }
     if (g.visible !== visible) {
@@ -192,7 +235,7 @@ function aim(dt) {
 }
 const ray = new T.Raycaster(),
   tip = $('#tip')
-export function at(e) {
+function examine(e) {
   ray.setFromCamera(
     new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2),
     camera,
@@ -203,15 +246,17 @@ export function at(e) {
   })
   for (const hit of ray.intersectObjects(candidates, false)) {
     const id = pick(hit)
-    if (id != null) return id
+    if (id != null) return {id,hit}
     if (hit.point.y >= 0) {
       const r = rooms.find(
         (r) => Math.abs(hit.point.x - r.x) < r.w / 2 && Math.abs(hit.point.z - r.z) < r.d / 2,
       )
-      if (r) return r.id
+      if (r) return {id:r.id,hit}
+      return {id:null,hit}
     }
   }
 }
+export function at(e) {return examine(e)?.id}
 let start,
   hover,
   tap = false,
@@ -243,11 +288,15 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('click', (e) => {
   if (tour.active || shelf.active || !tap) return
   tap = false
-  const id = at(e)
+  const {id,hit} = mode.walking?{}:examine(e) || {}
+  if(ctx.interact?.(id,hit,e))return
+  if(id?.door)ctx.sound.play('door')
   if (id != null) typeof id === 'number' ? focus(id) : action(id)
 })
 addEventListener('keydown', (e) => {
   if (
+    mode.walking ||
+    e.target.closest?.('input, textarea, select') ||
     e.defaultPrevented ||
     tour.active ||
     shelf.active ||
@@ -363,18 +412,27 @@ renderer.setAnimationLoop((ms) => {
   } else aim(dt)
   weather(t, dt)
   for (const tick of ticks) tick(t, dt)
-  renderer.render(scene, tour.active ? tour.camera : camera)
+  const normal = !tour.active && !shelf.active
+  if(normal) {
+    ctx.step?.(dt,t)
+    mode.update?.(dt,t)
+  }
+  ctx.sound.update(t)
+  renderer.render(scene, tour.active ? tour.camera : normal && mode.camera ? mode.camera : camera)
 
-  if (hover) {
+  if (hover && normal && !mode.walking) {
     const id = at(hover)
     canvas.style.cursor = id != null ? 'pointer' : 'grab'
     tip.hidden = id == null
-    tip.textContent = id != null ? title(id) : ''
+    tip.textContent = id != null ? ctx.label?.(id) || title(id) : ''
     tip.style.left = Math.max(5, Math.min(innerWidth - tip.offsetWidth - 5, hover.clientX + 13)) + 'px'
     tip.style.top = Math.max(3, hover.clientY - 39) + 'px'
     hover = null
   }
-  if (!frames) $('#loading').hidden = true
+  if (!frames) {
+    $('#loading').hidden = true
+    document.body.classList.add('arrived')
+  }
   frames++
   // Ignore shader compilation, sample sustained frame times in automatic mode.
   if (quality === 0 && frames > 3) {
