@@ -14,15 +14,19 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die fünf 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die sieben 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
 ![Traumleben, Software-Rendering](traum.jpg)
 
-**Traumleben** startet im Wohnzimmer. Über die Namensschalter wählst du eine Figur. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
+**Traumleben** startet im Wohnzimmer. Tippe auf ein Porträt, um die Figur zu steuern. Die goldene Umrandung zeigt deine Auswahl. Über die schmale Linie unter dem Aktionsnamen siehst du den Fortschritt. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
 
 ![Fiktive Startfiguren in Traumleben, Software-Rendering](figuren.jpg)
+
+Die kleinen Porträts folgen den Einstellungen im Editor, unter anderem Frisur, Brille, Bart und Kleidung. Die obere Reihe zeigt Beispiele für Traumleben, die untere für die klassische Wohnung.
+
+![Beispiele für die Porträts in der Figurenleiste](portraets.png)
 
 ### Etwas zu zweit machen
 
@@ -31,6 +35,16 @@ Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kusc
 Über die Uhr siehst du die Reihenfolge der Aktionen für die ausgewählte Figur. **Abbrechen** entfernt den gewählten Auftrag. Bei einer gemeinsamen Aktivität endet er für beide. Spätere Einträge bleiben erhalten. **Aktionen beenden** leert beide Listen. Über **Pause** hältst du die Zeit für beide an. Das gilt auch in der klassischen Wohnung, sobald du die Figuren einblendest.
 
 ![Händchenhalten mit den fiktiven Startfiguren, Software-Rendering](haende.jpg)
+
+### Kochen und zusammen essen
+
+Wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Nach dem gemeinsamen Kochen stehen zwei Schüsseln auf dem Esstisch. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
+
+![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
+
+Tippe auf eine Schüssel, den Herd oder die Uhr und wähle **Zusammen essen**. Beide setzen sich an den Tisch. Erst am Ende verbrauchen sie die Mahlzeit und werden satt. Bei einem Abbruch bleibt das Essen für später stehen. Ist die letzte Mahlzeit schon eingeplant, erscheint die Auswahl erst nach einem Abbruch oder der nächsten Zubereitung wieder.
+
+![Gemeinsame Mahlzeit am Esstisch als freigestellte Modellansicht](essen.jpg)
 
 ### Kamera und Einrichtung
 
@@ -78,6 +92,8 @@ Ein Controller mit Standardbelegung steuert die Wohnungsansicht über beide Stic
 Im Kreativmodus ist das Bauen unbegrenzt. Für Ofen, Werkbank und Truhe zählen die beim Abbauen gesammelten Materialien. Im Bauraum erscheinen die Gegenstände bei beiden Personen. Gepäck und Truhenvorrat bleiben pro Spielstand lokal. Die Beschriftungen der Wegweiser erscheinen nur im Einzelspiel. Auch die neuen Blöcke öffnen eure bisherigen Medien direkt aus den bestehenden Funktionen.
 
 ## Sichern und übertragen
+
+Die beiden Wohnungen behalten ihre eigenen Aktionsfolgen und fertigen Mahlzeiten. Beim Weltenwechsel ruht der Ablauf in der verlassenen Wohnung. Bei der Rückkehr geht er an derselben Stelle weiter. Die Geschwindigkeit und die Pause gelten für beide Wohnungen. Wer die Figuren ausblendet oder den Einrichtungsmodus startet, beendet die laufenden Aufträge dieser Wohnung.
 
 Unter **Welten → Spielstände** gibt es drei Plätze und den vorherigen automatisch gesicherten Stand. Vor einem Browser- oder Gerätewechsel eine Datei exportieren. Nur eigene Spielstände importieren. Speicherstände gelten pro Browser und Adresse einschließlich Port. Beispielsweise sind GitHub Pages und ein lokaler Server voneinander getrennt. Persönliche Bilder, eigene Album-Uploads, Musik und Anmeldedaten sind nicht Teil der JSON-Datei. Ein Wechsel des Servers überträgt diese Inhalte nicht. Beim Löschen der Browserdaten können lokale Spielstände und lokale Album-Uploads verloren gehen.
 

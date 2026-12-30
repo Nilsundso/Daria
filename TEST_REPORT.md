@@ -34,6 +34,7 @@ node --test tests/*.mjs
 node tests/simulation/room.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
+node tests/simulation/portraits.mjs
 node tests/simulation/objects.mjs
 node tests/simulation/pose.mjs
 for id in zuhause traum
@@ -130,3 +131,28 @@ Der Stand `a5bb393f` koordiniert Wege und Aktionen. Der Folgestand `2e59275854c1
 | tests/simulation/pose.mjs | 720 geprüfte Handhaltungen aus zwei Stilen, drei Kombinationen von Körpermaßen, der stehenden Geste und vier Sofaausrichtungen mit je 24 Zeitpunkten. Sollabstand der Handmitten 7,2 cm mal kleinerem Figurenmaßstab, Toleranz 3 mm. Dazu 588 Stichproben an Standfüßen auf gerader Strecke und Prüfung der Sitzhöhe auf einem Hocker. |
 
 Der erste Lauf zeigte einen unzulässigen Schritt bei x = 1,6 und z = −5,98 neben dem Baddurchgang. Die Rasterknoten auf den Wandachsen bei z = −6 und z = 0 sind jetzt außerhalb der Öffnungen geschlossen. Die Gehprüfung beschreibt die reservierten Wege am Boden. Sie schließt Überschneidungen von Kleidung oder Gliedmaßen beim Drehen und Hinsetzen nicht aus. Die IK hält die Knochenlängen ein. Bei extremen Größenunterschieden kann der Griff außerhalb der Reichweite bleiben. Beide neuen Figurenbilder sind Software-Renderings der aktuellen Geometrie. Ein Browserbild und eine Messung der Bildrate stehen aus.
+
+## Letzter Durchlauf · 30. Dezember 2026
+
+Geprüfter Code auf GitHub ist `b7428a644d410508a5b957ef7148c68c7e588310`. Alle Node-Befehle im Abschnitt zur Wiederholung liefen vollständig durch. Neu sind die Fortsetzung von Aktivitäten ab `1c1feca9`, das Essen für zwei ab `b1696938` und die Porträts in der Figurenleiste.
+
+| Test | Ergebnis |
+| --- | --- |
+| Syntax und Logik | Alle 38 Tests mit `node --test tests/*.mjs` bestanden. Die JS-Module sowie die sechs Python-Browserprüfungen und der lokale Raumserver wurden auf Syntax geprüft. Git meldete keine Leerraumfehler. |
+| Speichern | Sechs Tests in tests/agenda.mjs prüfen unter anderem ältere Spielstände, abweichende Paarzeiten, falsche Ziele, ungültige Mahlzeiten, die vorherige Kopie und das Fortsetzen beim Gehen oder Abbrechen. Es werden höchstens acht Einträge pro Figur angenommen. |
+| Acht getrennte Programmstarts | Unterwegs auf der Insel blieb die pausierte Handhaltung in Traumleben mit unveränderter Zeit gespeichert. Nach der Rückkehr wurde der nächste Kochauftrag abgebrochen. Die Figuren kochten anschließend erneut und begannen auf dem versetzten Sofa zu kuscheln. Nach einem weiteren Inselbesuch und dem Öffnen der klassischen Wohnung setzten sie die Sofageste fort und aßen am Tisch. Das manuelle Laden stellte den früheren Stand mit der Pause wieder her. |
+| Küche und Essplatz | In beiden Wohnwelten für jede Figur an je 20 Zeitpunkten pro Tätigkeit die Weltposition von Hand und Löffelgriff verglichen. Pro Wohnung wurde mindestens eine Schüssel über den projizierten Bildpunkt im normalen Strahltest getroffen. Weder Doppelreservierung noch Gutschrift beim Abbruch. Nach vollständigem Essen verschwanden die Schüsseln und die Sättigung beider Figuren nahm zu. |
+| Aussehen und Bewegung | Der Canvas-Test verglich sechs Frisuren in zwei Stilen, Outfit und Gesichtsdetails. Die Editorwerte blieben unverändert. Die Tests zu 500 Wegpaaren, 720 Handhaltungen und 588 Standfußpositionen liefen erneut durch. |
+| Bestand und Insel | 58 Hüllen je Szene mit Filter, Entnahme, Texturpfad, Ansichten und Rückgabe. Kalender mit vier Beispieljahren einschließlich 2000 und 2100, Musikposition, Ideensammlungen und Navigation. Pixelmotive, neue Inselgegenstände und beide lokalen WebSocket-Prüfungen bestanden. |
+
+Die Szenentests meldeten am Ende des jeweiligen Ablaufs 224 Meshes und 267 504 Dreiecke für Klassik, 257 und 337 436 für Traumleben sowie 109 und 23 362 für Blockabenteuer. Die Zählung schließt auch gerade unsichtbare Objekte ein. Sie erlaubt keine Aussage zur Bildrate.
+
+### Erkenntnisse und Grenzen
+
+Eine erste Platzierung hinter dem Stuhl kollidierte im Einrichtungstest mit einem zulässigen Raumteiler. Das seitliche Ziel lässt den Durchgang durch einen Türbogen frei. Eine Lampe auf dem Zugang wird abgelehnt. Die ersten freigestellten Modellansichten zeigten den Löffel zu nah am Gesicht. Die Griffbewegung wurde nach vorn korrigiert und erneut gerendert. Die Modelle unter docs/welten/kochen.jpg und essen.jpg zeigen die betreffende Raumgruppe und die fiktiven Figuren ohne andere Räume und Bedienoberfläche. Eine lückenlose Kollisionsprüfung an Mund und Geschirr steht aus.
+
+Der erneute Start von `python tests/worlds.py` scheiterte vor dem Seitenaufruf. Der Chromium-Starter fand /usr/lib/chromium/chromium nicht und endete mit Code 127. Für Händchenhalten, Kochen und Essen sind im Skript zusätzliche Aufnahmen bei 1250 × 800 und 390 × 844 vorbereitet. Diese Bilder, Touch-Bedienung, WebGL, Audiowiedergabe und die Leistung auf echten Geräten sind weiterhin offen.
+
+### Bestand nach der Erweiterung
+
+Im Git-Baum von `b7428a64` sind alle 640 Ausgangspfade vorhanden. Die Objektkennungen für sämtliche 365 Kalenderbilder, alle 117 Texturen unter assets/games (58 Vorderseiten, 58 Rückseiten, eine gemeinsame Textur der Spielrücken), die sieben Regalmodule und sechs Musikdateien stimmen mit der Sicherung überein. Haupt- und Sicherungsbranch stehen auf `ea027d1f`. Der Originalauftrag ist unverändert. Die vier Verlaufsdateien und die Bedienungsanleitung werden nach dem geprüften Code in einem eigenen Commit aktualisiert.

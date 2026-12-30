@@ -30,3 +30,10 @@
 - Gemeinsame Aktionen starten und enden zusammen. Die Uhr zeigt die einzelnen Aufträge an. Abbrechen beendet einen gemeinsamen Auftrag für beide und erhält spätere Aufgaben. Ein abgebrochener Auftrag bringt keinen gemeinsamen Moment.
 - Neue gemeinsame Aktion „Händchen halten“ an der Uhr und am Plattenspieler. Am Sofa bewegen sich die inneren Hände beim Kuscheln aufeinander zu. Die Gelenke passen die Haltung an Körpermaße und Sofadrehung an. Sitzhöhe, Gehschritte, Augen und Kleidung wurden überarbeitet.
 - Neue Tests für die Wege, das Menü und die 3D-Gelenke. Die Anleitung enthält aktualisierte Modellansichten.
+
+## 30. Dezember 2026 · Fortsetzen, gemeinsames Essen und Figurenleiste
+
+- Die Wohnwelten speichern angefangene Aktionen, Folgeaufträge, Gehziele und Pausen. Beim Laden entstehen die Wege und die Ziele der Sitzmöbel aus der Einrichtung. Frühere Spielstände ohne diese Zusatzfelder bleiben lesbar.
+- Beide Figuren können gemeinsam Suppe und Salat zubereiten. Die Schüsseln auf dem Esstisch lassen sich anklicken. Ein Essen wird pro Paar genau einmal verbraucht. Im Baumodus bleibt der seitliche Zugang zu beiden Stühlen frei.
+- Die Figurenleiste zeigt eigene gezeichnete Porträts aus den Editordaten. Auswahl und Fortschritt der laufenden Aktivität sind direkt erkennbar. Sieben Modellansichten und eine Übersicht der Porträts stehen in der [Spielanleitung](docs/welten/SPIELEN.md).
+- Zusätzliche Tests prüfen unter anderem fehlerhafte gespeicherte Paare, die Wiederaufnahme nach einem Inselbesuch, den Kontakt zu Koch- und Esslöffeln sowie das Auswählen der Schüsseln. Die Browserprüfung enthält zusätzliche Aufnahmepunkte. Der Browserstart ist in der aktuellen Umgebung weiterhin blockiert.
