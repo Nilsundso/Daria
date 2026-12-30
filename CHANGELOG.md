@@ -22,3 +22,4 @@
 - Der Kreativvorrat durchsucht 35 Blöcke. Acht Plätze, Blickneigung und Perspektive werden gespeichert. Der Import prüft jetzt auch die geschützten Zellen an Einstieg und Regal.
 - Einen Fehler beim gemeinsamen Bauen behoben. Wettermenü und Lichtschalter steuern dasselbe Raumlicht. Automatisches Speichern hält die Einzelinsel getrennt, „Bauwerk übernehmen“ ersetzt sie nach Bestätigung.
 - Die getrennten Zustände mit zwei vollständigen Spiellogiken und echten WebSocket-Verbindungen lokal geprüft. Vorschau der Motive und Anleitung unter docs/welten ergänzt.
+- Traumleben erkennt schon in der Möbelvorschau blockierte Türen, unzugängliche Sitzplätze, unbenutzbare Alltagsgegenstände und eingeschlossene Figuren. Das Bedienfeld nennt den betroffenen Weg. Das Grundraster wird beim Verschieben eines Möbelstücks wiederverwendet.

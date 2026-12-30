@@ -2,7 +2,7 @@
 
 **Meilenstein 7 läuft.** Die drei Welten sind auf dem separaten [Entwicklungsbranch](https://github.com/Nilsundso/Daria/tree/feature/multiverse-v3) integriert. Die sieben Meilensteine haben jeweils einen nutzbaren Teilstand. Die Abnahme aller 27 Phasen steht aus. [Spielen und Modellansichten](docs/welten/SPIELEN.md) · [Prüfbericht](TEST_REPORT.md) · [Offene Arbeiten je Phase](ROADMAP.md).
 
-- Letzter mit Logik-, Szenen- und Verbindungstests geprüfter Code auf GitHub ist `1bf76ec7eb45dde20d85720228c5ece7e0678dd1`. Für diesen Stand fehlt die Prüfung der Browserdarstellung.
+- Letzter mit Logik-, Szenen- und Verbindungstests geprüfter Code auf GitHub ist `7a6a0d712e58243d8d8465fcee266a1f97e12173`. Für diesen Stand fehlt die Prüfung der Browserdarstellung.
 - Ausgangspunkt von main und [vollständige Sicherung](https://github.com/Nilsundso/Daria/tree/backup/vor-multiverse-v3-ea027d1f) ist `ea027d1f7ad4f993618b571f06352516b14b1d00`. Zum Vergleich den Stand separat auschecken. Die ursprüngliche Anleitung ist als [WOHNUNG_V2.md](WOHNUNG_V2.md) erhalten.
 - Weiter auf `feature/multiverse-v3` arbeiten. Hauptbranch und veröffentlichte Website unverändert lassen. Keine Veröffentlichung, kein Merge, keine kostenpflichtigen Dienste und keine Weitergabe persönlicher Inhalte an neue Anbieter ohne Freigabe.
 
@@ -10,7 +10,7 @@
 
 1. **Einstieg** über index.html, Welten oder F2. Klassik ist die Vorgabe. Eine Startwelt lässt sich auswählen. Ein Direktlink mit `?welt=zuhause`, `?welt=traum` oder `?welt=block` geht vor. Die bisherigen acht Bereiche, der Fotokalender, das Album, Spiele, Tiere, Musik, die Tour und das Regal bleiben über die gemeinsamen Module erreichbar.
 2. **Unser Zuhause** behält die frühere Architektur, Möbel, Garten, Kamera und Navigation. Figuren sind zunächst ausgeblendet. **Traumleben** variiert den Grundriss mit eigener Innenausstattung, Licht, Materialien und Terrasse. Der Editor unterstützt zwei frei erfundene Startfiguren mit Gesicht, Haaren, Körper, Eigenschaften und je fünf Outfits.
-3. **Alltag und Einrichtung** bieten wählbare Figuren, Wege, Warteschlangen, einfache Paaraktionen, Bedürfnisse, Zeit, Autonomie, Kameras und einen Katalog mit zwölf Objekten. Wohnsofa, Couchtisch und Doppelbett samt Nachttischen lassen sich umstellen. Die Wege richten sich nach dem neuen Standort.
+3. **Alltag und Einrichtung** bieten wählbare Figuren, Wege, Warteschlangen, einfache Paaraktionen, Bedürfnisse, Zeit, Autonomie, Kameras und einen Katalog mit zwölf Objekten. Wohnsofa, Couchtisch und Doppelbett samt Nachttischen lassen sich umstellen. Die Wege richten sich nach dem neuen Standort. Die Möbelvorschau prüft Durchgänge, beide Figuren und die Zugänge zu den wichtigsten Alltagsobjekten.
 4. **Blockabenteuer** bietet begehbare Wohnung, veränderbares Gelände, Kreativvorrat, Flug, Kollision, Tiere, Werkbank, Angeln und ein optionales gemeinsames Bauen. Der lokale Server synchronisiert auf der Insel zwei Figuren, Blöcke, Türen und Licht. Der Raum verwirft den gemeinsamen Bauzustand nach dem letzten Austritt. „Bauwerk übernehmen“ sichert ihn im eigenen Spiel. 35 auswählbare Blöcke, Suchfeld und acht gespeicherte Schnellplätze sind aktiv. Unter den zwölf neuen Gegenständen öffnen sieben direkt persönliche Funktionen.
 5. **Speichern** umfasst gemeinsame Figuren, Musikposition, Beziehung und Einstellungen sowie separate Kameras, Grafik, Einrichtung und Inseländerungen. Drei manuelle Plätze, automatische und vorherige Kopie, JSON-Import und -Export. Musik lässt sich nach einem Wechsel von Hand fortsetzen.
 
@@ -27,7 +27,7 @@
 
 ## Letzter Testdurchlauf
 
-22 Logiktests, drei simulierte Welten mit 174 Hüllenabläufen, acht getrennte Programmstarts und die neuen Inselgegenstände bestanden. Zwei echte WebSocket-Clients und danach zwei simulierte, getrennte Spielsitzungen am lokalen Python-Server bestanden. Dabei wurde ein Fehler im Wettermenü behoben. Beide Sitzungen schalten jetzt dasselbe Insellicht, während die privaten Speicherstände bis zur bewussten Übernahme getrennt bleiben. Befehle und Testumfang stehen im [Prüfbericht](TEST_REPORT.md).
+25 Logiktests bestanden. Die drei simulierten Welten durchliefen 174 Entnahmen und Rückgaben am Regal. Acht getrennte Programmstarts, die zwölf neuen Inselgegenstände und die Platzierungsprüfung in Traumleben wurden erfolgreich getestet. Am lokalen Python-Server wurden zuerst zwei echte WebSocket-Clients und danach zwei getrennte Spielsitzungen mit simulierter Browseroberfläche geprüft. Dabei wurde ein Fehler im Wettermenü behoben. Beide Sitzungen schalten jetzt dasselbe Insellicht, während die privaten Speicherstände bis zur bewussten Übernahme getrennt bleiben. Befehle und Testumfang stehen im [Prüfbericht](TEST_REPORT.md).
 
 ## Grenzen und nächste Arbeiten
 
@@ -39,4 +39,4 @@
 
 1. Aktuellen Stand von `feature/multiverse-v3` abrufen und [Originalauftrag](MASTER_PROMPT.md), diese Datei, [Arbeitsplan](ROADMAP.md), [Änderungen](CHANGELOG.md) und [Prüfbericht](TEST_REPORT.md) abgleichen. Spätere Änderungen erhalten.
 2. Wenn WebGL 2 verfügbar ist, die sechs Browserprüfungen im vollständigen Checkout durchführen, Aufnahmen aus beiden Fenstergrößen mit der Vorgängerversion vergleichen und Fehler vor weiteren Erweiterungen beheben.
-3. Unabhängig von der Browserprüfung als Nächstes in Traumleben die Zugänglichkeit von Sitzplätzen und Bett nach Möbeländerungen prüfen. In `plan.js` und `furnish.js` vor der Platzierung blockierte Türwege und von der Einrichtung vollständig eingeschlossene Figuren erkennen. In `tests/plan.mjs` Tests mit Engstellen, allen vier Drehungen und Rückgängig ergänzen. Danach die Arm- und Fußkontakte bei gemeinsamen Aktionen verbessern. Nach jeder Etappe Testbericht, Arbeitsplan, Änderungen und diese Übergabe fortschreiben. Den Originalauftrag als unveränderte Referenz behalten.
+3. Als Nächstes in `wohnung/welten/life.js` die Wege beider Figuren aufeinander abstimmen. Die Platzierungsprüfung erkennt Engstellen, aber zwei laufende Figuren weichen einander noch nicht dynamisch aus. Mit zwei gegenläufigen Wegen durch die Schlafzimmertür, einer abgebrochenen Paaraktion und gemeinsamem Kochen testen. Dann die Arm- und Fußkontakte in `avatar.js` verbessern und die Drehungen am Sofa prüfen. Nach jeder Etappe Testbericht, Arbeitsplan, Änderungen und diese Übergabe fortschreiben. Den Originalauftrag als unveränderte Referenz behalten.

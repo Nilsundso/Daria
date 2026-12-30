@@ -78,7 +78,7 @@ Die drei separaten Szenenläufe ergaben in ihrem jeweiligen Testzustand die folg
 
 Vor dem Ausbau der Insel bestanden außerdem 17 Logiktests, beide WebSocket-Clients und die 174 Regalprüfungen in drei simulierten Szenen.
 
-## Aktueller Stand · Inselgegenstände und Bauraum
+## Zwischenstand · Inselgegenstände und Bauraum
 
 Geprüfter Code auf dem Entwicklungsbranch ist `1bf76ec7eb45dde20d85720228c5ece7e0678dd1`. Alle folgenden Prüfungen bestanden.
 
@@ -97,3 +97,18 @@ Geprüfter Code auf dem Entwicklungsbranch ist `1bf76ec7eb45dde20d85720228c5ece7
 Der erste Importtest nutzte eine Musterkoordinate im geschützten Einstieg. Die reguläre Speicherung wird jetzt auf einem freien Platz geprüft. Gesonderte Tests lehnen die Koordinaten von Einstieg und Regal sowie ungültige IDs ab. Die Prüfungen zum gemeinsamen Spielen deckten einen echten Fehler auf. Beim Schalten über das Wettermenü blieb die zweite Insel hell. Beide Schalter nutzen jetzt denselben Pfad. Eine zweite, widersprüchliche Kopie der Laternen im allgemeinen Lichtzustand wird für die Insel nicht mehr verwendet.
 
 Der erneute Start von `tests/worlds.py` endete vor dem Laden der Seite. Das Programm hinter dem Starter /usr/bin/chromium fehlt. Somit gibt es für die Entwicklungsfassung noch keine echten WebGL-Aufnahmen, Messungen auf Endgeräten oder Ergebnisse mit zwei Browsern im Heimnetz. Die PNG-Übersicht zeigt die Pixelmotive aus dem Spiel. Die vier JPEGs sind Modellrenderings.
+
+## Aktueller Stand · Freie Wege beim Einrichten
+
+Am Code-Stand `7a6a0d712e58243d8d8465fcee266a1f97e12173` bestanden 25 Logiktests sowie die vollständige oben beschriebene Node-Prüffolge. Das umfasst auch die beiden Verbindungstests, den Motivtest, die Objektaktionen, die drei Szenen und die acht aufeinanderfolgenden Programmstarts. Der reale Browserlauf ist weiterhin offen.
+
+- Ein Raumteiler vor der Wohnzimmertür passt geometrisch, sperrt aber den Weg. Die Vorschau lehnt ihn ab. Ein Türbogen am selben Ort lässt den Durchgang frei und wird akzeptiert.
+- Ein Hocker im Badzugang und Lampen am Waschbecken und Bett wurden abgelehnt. Ein Sessel an einer freien Stelle war in allen vier Drehungen zulässig.
+- Vier Wände um eine Figur oder einen Hocker wurden als Einschluss erkannt. Der Test mit Türbogen, Rückgängig und Wiederholen ließ den Weg zur Wohnung wieder frei.
+- Sofa, Bett und Couchtisch wurden versetzt. Am neuen Sofa wurden ein blockierter Terrassendurchgang und ein blockierter Sitzplatz getrennt geprüft. Im Szenentest haben abgelehnte Möbel weder Einrichtung noch Spielstand verändert.
+
+Die Prüfung nutzt das Bewegungsraster mit 20 cm Abstand und die Zugänge zu den wichtigsten Gegenständen. Sie prüft keine dynamischen Begegnungen zweier laufender Figuren. Alte Einrichtungen werden beim Laden nicht eigenmächtig umgebaut.
+
+### Abgleich der Git-Dateien
+
+Kein Pfad aus den 640 Dateien von `ea027d1f` fehlt. 634 Dateien sind anhand ihrer Git-Objektkennungen unverändert, darunter alle 365 Kalenderbilder, 20 Tierfotos, 65 Bilder der Spieleliste, 117 Dateien des 3D-Regals, die privaten Bilder und sechs Musikdateien. Die übrigen sechs Pfade sind die Startseite, vier JS-Module der Wohnung und die Übergabedatei. Der frühere Inhalt der Übergabedatei ist unverändert in WOHNUNG_V2.md erhalten. Der Abgleich prüft den Dateistand, die Darstellung im Browser bleibt gesondert abzunehmen.
