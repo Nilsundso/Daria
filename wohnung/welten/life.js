@@ -6,28 +6,11 @@ import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
 import { joinHands } from './contacts.js'
-import { routine, turn } from './routine.js'
+import { routine, turn, restoreAgenda } from './routine.js'
+import { verbs, captureAgenda } from './orders.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
-const verbs = {
-  sit: ['Hinsetzen', 1],
-  read: ['Lesen', 3],
-  hug: ['Kuscheln', 4],
-  hold: ['Händchen halten', 4],
-  sleep: ['Schlafen', 1],
-  eat: ['Snack essen', 0],
-  cook: ['Kochen', 0],
-  dance: ['Tanzen', 3],
-  pet: ['Streicheln', 4],
-  water: ['Gießen', 3],
-  wash: ['Duschen', 2],
-  brush: ['Zähne putzen', 2],
-  wc: ['Toilette benutzen', 5],
-  play: ['Spielen', 3],
-  wave: ['Winken', 4],
-  drink: ['Trinken', 0],
-}
 const targets = {
   sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', 'tv'],
   bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
@@ -157,6 +140,7 @@ export function initLife(ctx) {
       rig.root.rotation.y = a.p[3]
       scene.add(rig.root)
     }
+    if (local.people) drawActors(0)
     refreshBar()
   }
   function clear() {
@@ -422,11 +406,25 @@ export function initLife(ctx) {
       root.position.y += blend * (q.finish[1] - a.rig.support(q.key) - p[1])
       root.position.z += blend * (q.finish[2] - p[2])
     }
-    root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
+    if (dt) root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
+    else root.rotation.y = yaw
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     a.rig.pose(t, dt, dt ? a.distance / dt : 0, action, progress)
   }
   let elapsed = 0
+  function drawActors(step) {
+    for (const a of actors) animate(a, step, elapsed)
+    const shared = actors[0].queue[0]
+    if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
+      const progress = Math.min(shared.progress, 1 - shared.progress)
+      joinHands(
+        actors[0].rig,
+        actors[1].rig,
+        T.MathUtils.smoothstep(progress, 0.13, 0.29),
+        shared.key === 'hug',
+      )
+    }
+  }
   ctx.relocate = () => {
     flow.invalidate()
     for (const a of actors) {
@@ -438,6 +436,12 @@ export function initLife(ctx) {
     }
   }
   ctx.relocate()
+  if (local.agenda) {
+    groupId = restoreAgenda(actors, local)
+    // Show an already active pose even while the clock is paused.
+    // Restoring an action must not replay its sound or award another moment.
+    if (actors.some((a) => a.queue[0]?.key === 'wash' && a.queue[0].started)) state.bath = true
+  }
   ctx.cancelActions = clear
   ctx.step = (dt) => {
     if (!local.people || mode.editing) return
@@ -471,17 +475,7 @@ export function initLife(ctx) {
       }
     }
     flow.advance(step)
-    for (const a of actors) animate(a, step, elapsed)
-    const shared = actors[0].queue[0]
-    if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
-      const progress = Math.min(shared.progress, 1 - shared.progress)
-      joinHands(
-        actors[0].rig,
-        actors[1].rig,
-        T.MathUtils.smoothstep(progress, 0.13, 0.29),
-        shared.key === 'hug',
-      )
-    }
+    drawActors(step)
     if (idle < 0) idle = 25
     if (follow) {
       const d = new T.Vector3().copy(actors[game.active].rig.root.position)
@@ -495,6 +489,11 @@ export function initLife(ctx) {
   orbit.addEventListener('start', () => (follow = false))
   ctx.stopFollowing = () => (follow = false)
   perspective(ctx, actors)
-  mode.capture = () => (local.positions = actors.map((a) => [...a.p]))
+  mode.capture = () => {
+    local.positions = actors.map((a) => [...a.p])
+    const agenda = captureAgenda(actors)
+    if (agenda) local.agenda = agenda
+    else delete local.agenda
+  }
   ctx.people = () => actors.map((a) => a.p)
 }

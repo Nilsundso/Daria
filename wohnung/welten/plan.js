@@ -282,6 +282,7 @@ export function activity(key, i, where, layout = []) {
       finish = [x, sleeping ? 1.27 : 0.836, z, sleeping ? yaw : yaw - Math.PI]
     }
   }
+  if (key === 'pet' && where === 'hippo') return { key, at, finish, animal: 'hippo' }
   return { key, at, finish }
 }
 

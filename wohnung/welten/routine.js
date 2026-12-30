@@ -1,11 +1,11 @@
-import { walkingGrid } from './plan.js'
+import { walkingGrid, activity, seatAction } from './plan.js'
+import { duration } from './orders.js'
 import { planWalks } from './walking.js'
 
 const point = (path, i) => path[Math.min(path.length - 1, i)]
 const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
-const duration = (q) => (q.key === 'sleep' ? 14 : 7)
 export const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 
 // Travel and the two action queues advance on the same simulation clock.
@@ -176,4 +176,46 @@ export function routine(actors, items, events = {}) {
     for (let n = 0; n < steps; n++) substep(dt / steps)
   }
   return { advance, clear, cancel, invalidate }
+}
+
+// Recreate actions from validated intent and the saved apartment. Replan
+// unfinished walks from each saved foot position once both queues exist.
+export function restoreAgenda(actors, room) {
+  const items = room.furniture.concat(room.layout || [])
+  let count = 0
+  for (const a of actors) {
+    let order = 0
+    a.queue = []
+    for (const item of room.agenda[a.i]) {
+      let task
+      if (item.key === 'go') task = { key: item.key, at: [...item.goal, 0] }
+      else if (item.seat !== undefined) {
+        task = seatAction(room.furniture[item.seat], a.i, item.key, items, [a.p[0], a.p[2]])
+        if (!task) continue
+        task.seat = item.seat
+      } else task = activity(item.key, a.i, item.animal, room.layout)
+      if (item.together) task.sync = ++order
+      if (item.elapsed !== undefined) {
+        task.started = true
+        task.elapsed = item.elapsed
+        task.progress = task.elapsed / duration(task)
+        if (item.stopping) task.cancelled = true
+      }
+      a.queue.push(task)
+    }
+    count = Math.max(count, order)
+  }
+  for (const a of actors) {
+    const q = front(a)
+    a.status = !q
+      ? 'idle'
+      : q.started
+      ? q.cancelled
+        ? 'stop'
+        : 'active'
+      : q.sync && !shared(q, front(actors[1 - a.i]))
+      ? 'wait'
+      : 'walk'
+  }
+  return count
 }

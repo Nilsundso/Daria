@@ -1,3 +1,4 @@
+import { validAgenda } from './orders.js'
 import { selectable, validChange } from './blocks.js'
 // The photo database and legacy favourites have their own storage and are never exported.
 export const worlds = {
@@ -246,7 +247,7 @@ export function parse(raw) {
     !numbers(s.sound, 4, 1) ||
     s.sound.some((n) => n < 0) ||
     !int(s.updated, 0, 9e15) ||
-    !Object.keys(worlds).every((k) => validRoom(s.worlds[k]))
+    !Object.keys(worlds).every((k) => validRoom(s.worlds[k]) && validAgenda(s.worlds[k], k))
   )
     throw Error('Unbekannter oder beschädigter Spielstand')
   return s

@@ -1,0 +1,98 @@
+// Compact save format. Runtime paths, rig transforms and reserved cells are always rebuilt.
+export const verbs = {
+  sit: ['Hinsetzen', 1],
+  read: ['Lesen', 3],
+  hug: ['Kuscheln', 4],
+  hold: ['Händchen halten', 4],
+  sleep: ['Schlafen', 1],
+  eat: ['Snack essen', 0],
+  cook: ['Kochen', 0],
+  dance: ['Tanzen', 3],
+  pet: ['Streicheln', 4],
+  water: ['Gießen', 3],
+  wash: ['Duschen', 2],
+  brush: ['Zähne putzen', 2],
+  wc: ['Toilette benutzen', 5],
+  play: ['Spielen', 3],
+  wave: ['Winken', 4],
+  drink: ['Trinken', 0],
+}
+export const duration = (q) => (q.key === 'sleep' ? 14 : 7)
+const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep', 'hold', 'hug'])
+const seats = new Set(['sit', 'read', 'play'])
+
+function encode(q) {
+  const item = { key: q.key }
+  if (q.key === 'go') item.goal = q.at.slice(0, 2)
+  if (q.seat !== undefined) item.seat = q.seat
+  if (q.animal) item.animal = q.animal
+  if (q.sync) item.together = true
+  if (q.started) {
+    item.elapsed = q.elapsed
+    if (q.cancelled) item.stopping = true
+  }
+  return item
+}
+export function captureAgenda(actors) {
+  if (!actors.some((a) => a.queue.length)) return
+  return actors.map((a) => a.queue.map(encode))
+}
+function validTask(item, index, room) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false
+  const { key, goal, seat, animal, together, elapsed, stopping } = item
+  if (typeof key !== 'string') return false
+  if (key === 'go')
+    return (
+      Object.keys(item).length === 2 &&
+      Array.isArray(goal) &&
+      goal.length === 2 &&
+      goal.every((v) => Number.isFinite(v) && Math.abs(v) < 20)
+    )
+  if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
+  if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
+  if (together !== undefined && (together !== true || !pairs.has(key))) return false
+  if ((key === 'hold' || key === 'hug') && !together) return false
+  if (
+    seat !== undefined &&
+    (!seats.has(key) ||
+      together ||
+      !Number.isInteger(seat) ||
+      seat < 0 ||
+      !(room.furniture[seat]?.kind <= 2))
+  )
+    return false
+  if (
+    elapsed !== undefined &&
+    (index !== 0 || !Number.isFinite(elapsed) || elapsed < 0 || elapsed >= duration(item))
+  )
+    return false
+  if (stopping !== undefined && (stopping !== true || elapsed === undefined)) return false
+  return Object.keys(item).every((k) =>
+    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping'].includes(k),
+  )
+}
+
+export function validAgenda(room, world) {
+  const queues = room.agenda
+  if (queues === undefined) return true // Version 1 before resumable activities.
+  if (world === 'block' || !room.people || !Array.isArray(queues) || queues.length !== 2)
+    return false
+  if (
+    !queues.every(
+      (queue) =>
+        Array.isArray(queue) &&
+        queue.length <= 8 &&
+        queue.every((item, i) => validTask(item, i, room)),
+    )
+  )
+    return false
+  // Pair IDs are reconstructed in order. Separate solo activities may
+  // precede a pair on either side, but the paired subsequences must agree.
+  const [a, b] = queues.map((queue) => queue.filter((q) => q.together))
+  return (
+    a.length === b.length &&
+    a.every(
+      (q, i) => q.key === b[i].key && q.elapsed === b[i].elapsed && q.stopping === b[i].stopping,
+    )
+  )
+}
