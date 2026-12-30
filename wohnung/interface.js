@@ -322,7 +322,7 @@ export function action(id) {
     case 'cooking':
       show(names[id])
       dialog.classList.add('ideas')
-      return renderIdeas(main, id)
+      return renderIdeas(main, id, ideaView?.prepareRecipe?.())
     case 'anniversary':
       show('Unser Jahrestag', '<p id="count">' + count() + '</p>')
       break
@@ -342,8 +342,9 @@ export function selectRoom(id, focus) {
   if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0
 }
-let openShelf, startTour, backToMenu
+let openShelf, startTour, backToMenu, ideaView
 export function setup(view) {
+  ideaView = view
   openShelf = view.openShelf
   startTour = view.startTour
   const nav = $('nav')

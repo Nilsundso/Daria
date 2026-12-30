@@ -1,4 +1,5 @@
 // Compact save format. Runtime paths, rig transforms and reserved cells are always rebuilt.
+import { validDishes, isRecipe } from './meals.js'
 export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
@@ -28,6 +29,7 @@ function encode(q) {
   if (q.key === 'go') item.goal = q.at.slice(0, 2)
   if (q.seat !== undefined) item.seat = q.seat
   if (q.animal) item.animal = q.animal
+  if (q.recipe) item.recipe = q.recipe
   if (q.sync) item.together = true
   if (q.started) {
     item.elapsed = q.elapsed
@@ -52,6 +54,8 @@ function validTask(item, index, room) {
     )
   if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
+  if (item.recipe !== undefined && (!isRecipe(item.recipe) || !together || key !== 'cook'))
+    return false
   if (together !== undefined && (together !== true || !pairs.has(key))) return false
   if ((key === 'hold' || key === 'hug' || key === 'dine') && !together) return false
   if (
@@ -70,20 +74,13 @@ function validTask(item, index, room) {
     return false
   if (stopping !== undefined && (stopping !== true || elapsed === undefined)) return false
   return Object.keys(item).every((k) =>
-    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping'].includes(k),
+    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping', 'recipe'].includes(k),
   )
 }
 
 export function validAgenda(room, world) {
   const queues = room.agenda
-  if (
-    room.dinners !== undefined &&
-    (world === 'block' ||
-      !Number.isInteger(room.dinners) ||
-      room.dinners < 0 ||
-      room.dinners > 99999)
-  )
-    return false
+  if (!validDishes(room, world)) return false
   if (queues === undefined) return true // Version 1 before resumable activities.
   if (world === 'block' || !room.people || !Array.isArray(queues) || queues.length !== 2)
     return false
@@ -103,7 +100,11 @@ export function validAgenda(room, world) {
   return (
     a.length === b.length &&
     a.every(
-      (q, i) => q.key === b[i].key && q.elapsed === b[i].elapsed && q.stopping === b[i].stopping,
+      (q, i) =>
+        q.key === b[i].key &&
+        q.recipe === b[i].recipe &&
+        q.elapsed === b[i].elapsed &&
+        q.stopping === b[i].stopping,
     )
   )
 }

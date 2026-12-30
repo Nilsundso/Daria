@@ -53,6 +53,8 @@ assert.equal(all('.rooms section').length, 8)
 for (const item of ['Date-Ideen', 'Kochideen']) {
   command('.rooms', item)
   assert.equal(all('.idea-grid button').length, 12)
+  $('.idea-grid button').click()
+  assert.equal(!!$('main .prepare'), item === 'Kochideen' && id !== 'block' && local.people)
   command('.title', 'Zurück zum Menü')
 }
 dialog.close()

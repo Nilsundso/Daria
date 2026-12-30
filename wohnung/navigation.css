@@ -305,8 +305,16 @@ dialog .title {
   color: var(--paper);
   padding: 10px 17px;
 }
-.ideas .surprise:hover {
+.ideas .surprise:hover,
+.ideas main button.prepare:hover {
   background: #386b60;
+}
+.ideas main button.prepare {
+  margin: 10px 0 0;
+  padding: 11px 18px;
+  background: #235448;
+  color: var(--paper);
+  font-weight: 600;
 }
 .idea-grid {
   display: grid;

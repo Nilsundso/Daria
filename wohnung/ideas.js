@@ -121,8 +121,8 @@ const dates = [
     'Hört das Lied mit der schönsten gemeinsamen Erinnerung noch einmal ganz an.',
   ],
 ]
-const recipes = [
-  [
+const recipes = {
+  lemon: [
     'Schnell',
     'Zitronen-Spaghetti',
     20,
@@ -132,7 +132,7 @@ const recipes = [
     'Zitrone heiß waschen. Die Schale fein abreiben und eine Hälfte auspressen. Parmesan reiben.',
     'Nudeln abseits der Hitze mit Öl, Abrieb, Parmesan und 4 EL Kochwasser vermengen. Mit Zitronensaft, Pfeffer und Salz abschmecken.',
   ],
-  [
+  wraps: [
     'Schnell',
     'Knusprige Bohnen-Wraps',
     15,
@@ -142,7 +142,7 @@ const recipes = [
     'Jeweils eine Tortillahälfte mit Bohnen und Käse belegen. Die freie Seite darüberklappen.',
     'In einer leicht geölten Pfanne bei mittlerer Hitze pro Seite 2–3 Minuten braten und in Dreiecke schneiden.',
   ],
-  [
+  peanut: [
     'Schnell',
     'Erdnussnudeln mit Gurke',
     20,
@@ -152,7 +152,7 @@ const recipes = [
     'Erdnussmus mit Sojasauce, Limettensaft und 3 EL warmem Kochwasser glatt rühren.',
     'Gurke in Streifen und Frühlingszwiebel in Ringe schneiden. Nudeln mit der Sauce mischen und mit dem Gemüse anrichten.',
   ],
-  [
+  gnocchi: [
     'Aus dem Ofen',
     'Gnocchi vom Blech',
     30,
@@ -162,7 +162,7 @@ const recipes = [
     'Gnocchi und Gemüse mit Öl, Pfeffer und Oregano auf einem Blech verteilen. Feta darüberbröseln.',
     '20–25 Minuten backen, bis die Gnocchi goldbraun und das Gemüse weich sind. Nach der Hälfte einmal wenden.',
   ],
-  [
+  flatbread: [
     'Aus dem Ofen',
     'Flammkuchen zu zweit',
     25,
@@ -172,7 +172,7 @@ const recipes = [
     'Teig auf Backpapier ausrollen, mit Schmand bestreichen und pfeffern. Belegt eure Hälften nach Lust und Laune.',
     'Mit Thymian bestreuen und etwa 12–15 Minuten knusprig backen. In Stücke schneiden und die Hälften tauschen.',
   ],
-  [
+  sweetPotato: [
     'Aus dem Ofen',
     'Süßkartoffeln mit Kräuterdip',
     45,
@@ -182,7 +182,7 @@ const recipes = [
     'Nach 15 Minuten Kichererbsen mit dem restlichen Öl, Paprika und Salz mischen und dazugeben. Weitere 20 Minuten backen, bis die Kartoffeln weich sind.',
     'Joghurt mit gehacktem Schnittlauch und Salz verrühren. Kartoffeln umdrehen, mit der Gabel auflockern und mit Dip und Kichererbsen servieren.',
   ],
-  [
+  dal: [
     'Ein Topf',
     'Rotes Linsen-Dal',
     30,
@@ -192,7 +192,7 @@ const recipes = [
     'Ingwer und Curry kurz mitrösten. Linsen, Kokosmilch und Brühe zugeben und aufkochen.',
     'Bei kleiner Hitze 18–20 Minuten köcheln lassen, bis die Linsen weich sind. Ab und zu umrühren, bei Bedarf Wasser ergänzen und mit Limette abschmecken.',
   ],
-  [
+  rice: [
     'Ein Topf',
     'Tomatenreis mit Spinat',
     30,
@@ -202,7 +202,7 @@ const recipes = [
     'Tomaten und Brühe dazugeben und aufkochen. Zugedeckt bei kleiner Hitze etwa 18 Minuten garen, bis der Reis weich ist. Bei Bedarf etwas Wasser ergänzen.',
     'Spinat waschen, unterheben und 2 Minuten zusammenfallen lassen. Feta darüberbröseln.',
   ],
-  [
+  leek: [
     'Ein Topf',
     'Kartoffel-Lauch-Suppe',
     35,
@@ -212,7 +212,7 @@ const recipes = [
     'Lauch in Butter 3 Minuten anschwitzen. Kartoffeln und Brühe zufügen und etwa 20 Minuten weich kochen.',
     'Vom Herd nehmen, Sahne zugeben und vorsichtig pürieren. Mit Muskat und Salz abschmecken. Dazu das Brot toasten.',
   ],
-  [
+  crumble: [
     'Süßes',
     'Apfel-Zimt-Crumble',
     35,
@@ -222,7 +222,7 @@ const recipes = [
     'Haferflocken, Mehl, Butter und Zucker mit den Fingern zu Streuseln verkneten. Über die Äpfel geben.',
     'Etwa 25 Minuten goldbraun backen. Vor dem Servieren kurz abkühlen lassen.',
   ],
-  [
+  pancakes: [
     'Süßes',
     'Bananen-Pancakes',
     20,
@@ -232,7 +232,7 @@ const recipes = [
     'Mehl und Backpulver mischen, kurz unterrühren und die Pfanne mit etwas Öl bei mittlerer Hitze erwärmen.',
     'Pro Pancake 2 EL Teig in die Pfanne geben. Je Seite etwa 2–3 Minuten vollständig durchbacken und mit gewaschenen Beeren servieren.',
   ],
-  [
+  raspberry: [
     'Süßes',
     'Himbeertraum im Glas',
     10,
@@ -242,11 +242,19 @@ const recipes = [
     'Joghurt mit Honig verrühren. Kekse grob zerbröseln.',
     'Joghurt und Himbeeren abwechselnd in zwei Gläser schichten. Kurz vor dem Essen mit Keksstücken und den restlichen Himbeeren garnieren.',
   ],
-]
+}
 
-export function renderIdeas(main, id) {
+// These keys, independent of the displayed titles and filters, are saved
+// with cooking orders and meals. Recipe texts stay in one place.
+export const recipeBook = Object.freeze(
+  Object.fromEntries(
+    Object.entries(recipes).map(([id, [category, title, time]]) => [id, { category, title, time }]),
+  ),
+)
+
+export function renderIdeas(main, id, prepare) {
   const cooking = id === 'cooking'
-  const items = cooking ? recipes : dates
+  const items = cooking ? Object.values(recipes) : dates
   const categories = ['Alle', ...new Set(items.map((item) => item[0]))]
   const dialog = main.closest('dialog')
   let filter = 'Alle',
@@ -262,7 +270,9 @@ export function renderIdeas(main, id) {
      <div class="filters" role="group" aria-label="Kategorien">
        ${categories.map((c) => `<button aria-pressed="${filter === c}">${c}</button>`).join('')}
      </div>
-     <div class="idea-count"><span role="status">${list.length} ${cooking ? 'Rezepte für zwei' : 'Ideen für euch'}</span><button class="surprise">Überrasch uns</button></div>
+     <div class="idea-count"><span role="status">${list.length} ${
+      cooking ? 'Rezepte für zwei' : 'Ideen für euch'
+    }</span><button class="surprise">Überrasch uns</button></div>
      <div class="idea-grid">${list
        .map(
          ([category, title, time, description]) => `
@@ -303,6 +313,15 @@ export function renderIdeas(main, id) {
      </article>
      <button class="surprise">${cooking ? 'Anderes Rezept' : 'Andere Idee'}</button>`
     main.querySelector('.back').onclick = () => overview(true)
+    if (cooking && prepare) {
+      const key = Object.keys(recipes).find((k) => recipes[k] === item)
+      const cook = document.createElement('button')
+      cook.className = 'prepare'
+      cook.textContent = 'Dieses Rezept zusammen kochen'
+      cook.setAttribute('aria-label', cook.textContent)
+      cook.onclick = () => prepare(key)
+      main.querySelector('article p').after(cook)
+    }
     main.querySelector('.surprise').onclick = surprise
     dialog.scrollTop = 0
     main.querySelector('h3').focus({ preventScroll: true })

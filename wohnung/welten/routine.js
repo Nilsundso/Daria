@@ -197,6 +197,7 @@ export function restoreAgenda(actors, room) {
         task.seat = item.seat
       } else task = activity(item.key, a.i, item.animal, room.layout)
       if (item.together) task.sync = ++order
+      if (item.recipe) task.recipe = item.recipe
       if (item.elapsed !== undefined) {
         task.started = true
         task.elapsed = item.elapsed

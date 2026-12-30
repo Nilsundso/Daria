@@ -11,6 +11,7 @@ import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
 import { verbs, captureAgenda, seated } from './orders.js'
 import { approach } from './seating.js'
+import { storeDinner, eatDinner, atTable, recipeTitle } from './meals.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
@@ -41,8 +42,13 @@ export function initLife(ctx) {
     rig: null,
   }))
   const drawKitchen = kitchen(mode)
-  const dinnersLeft = () =>
-    (local.dinners || 0) - actors[0].queue.filter((q) => q.key === 'dine').length
+  const reserved = () => actors[0].queue.filter((q) => q.key === 'dine').length
+  const dinnersLeft = () => (local.dinners || 0) - reserved()
+  function taskName(q, index = 0) {
+    const verb = verbs[q.key]?.[0] || 'Gehen'
+    const title = recipeTitle(q.key === 'dine' ? atTable(local, index) : q.recipe)
+    return title ? verb + ' · ' + title : verb
+  }
   const doors = []
   walls.forEach((w) =>
     w.g.traverse((m) => {
@@ -72,10 +78,10 @@ export function initLife(ctx) {
     moment(q) {
       game.bond = Math.min(99999, game.bond + 1)
       if (q.key === 'cook') {
-        local.dinners = Math.min(99999, (local.dinners || 0) + 1)
-        toast('Essen für zwei ist fertig. Tippe auf die Schüsseln am Esstisch.')
+        if (!storeDinner(local, q.recipe)) return toast('Kein Platz für weitere Mahlzeiten.')
+        toast((recipeTitle(q.recipe) || 'Essen für zwei') + ' · Am Esstisch serviert')
       } else if (q.key === 'dine') {
-        local.dinners--
+        if (!eatDinner(local)) return
         for (const n of game.needs) n[0] = Math.min(100, n[0] + 56)
       }
     },
@@ -147,8 +153,7 @@ export function initLife(ctx) {
       stop: 'Beendet Aktion',
     }
     const msg =
-      (transient[a.status] ||
-        (first ? (first.started ? verbs[first.key]?.[0] : 'Unterwegs') : feeling)) +
+      (transient[a.status] || (first ? (first.started ? taskName(first) : 'Unterwegs') : feeling)) +
       (a.queue.length > 1 ? ' +' + (a.queue.length - 1) : '')
     if (status.dataset.phase !== a.status) status.dataset.phase = a.status
     const percent = first?.started ? Math.floor(first.progress * 100) : 0
@@ -189,16 +194,20 @@ export function initLife(ctx) {
       }
     })
     state.bath = false
-    drawKitchen(actors, local.people && !!local.dinners)
+    drawKitchen(actors, local.people && !!local.dinners, atTable(local))
     refreshBar()
   }
-  function push(key, both = false, where) {
+  view.prepareRecipe = () =>
+    local.people && !mode.editing ? (recipe) => push('cook', true, null, recipe) : null
+  function push(key, both = false, where, recipe) {
     if (key === 'dine' && dinnersLeft() < 1) return toast('Das Essen ist schon eingeplant.')
     const sync = both ? ++groupId : null
     const chosen = both ? actors : [actors[game.active]]
     if (chosen.some((a) => a.queue.length >= 8)) return toast('Acht Aktionen warten bereits.')
-    for (const a of chosen) a.queue.push({ ...activity(key, a.i, where, local.layout), sync })
+    for (const a of chosen)
+      a.queue.push({ ...activity(key, a.i, where, local.layout), sync, recipe })
     dialog.close()
+    if (recipe) toast(recipeTitle(recipe) + ' · Zum Tagesablauf hinzugefügt')
     report()
   }
   function settings() {
@@ -276,10 +285,12 @@ export function initLife(ctx) {
     list.className = 'routine'
     list.setAttribute('aria-label', 'Aktionen von ' + game.avatars[game.active].name)
     main.append(list)
+    let serving = 0
     for (const [i, q] of who.queue.entries()) {
       const row = document.createElement('li')
       const label = document.createElement('span')
-      const verb = verbs[q.key]?.[0] || 'Gehen'
+      const verb = taskName(q, serving)
+      if (q.key === 'dine') serving++
       label.textContent = (q.sync ? 'Zu zweit · ' : '') + verb
       if (q.started) {
         const progress = document.createElement('progress')
@@ -313,6 +324,8 @@ export function initLife(ctx) {
         dinnersLeft() === 1
           ? 'Eine Mahlzeit für zwei ist fertig.'
           : dinnersLeft() + ' Mahlzeiten für zwei sind fertig.'
+      const next = recipeTitle(atTable(local, reserved()))
+      if (next) supper.textContent += ' Als Nächstes gibt es ' + next + '.'
       main.append(supper)
       button(main, 'Zusammen essen', () => push('dine', true))
     }
@@ -415,11 +428,13 @@ export function initLife(ctx) {
     }
     if (targets[id]) {
       const [name, ...opts] = targets[id]
-      panel(name, 'actions')
+      panel(id === 'supper' ? recipeTitle(atTable(local)) || name : name, 'actions')
       opts.forEach((k) => {
         const both = k.startsWith('+'),
           key = both ? k.slice(1) : k
         if (key === 'dine' && dinnersLeft() < 1) return
+        if (key === 'cooking' && id === 'cooking')
+          return button(main, 'Rezept auswählen', () => ctx.launch(key))
         if (verbs[key])
           button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
@@ -477,7 +492,7 @@ export function initLife(ctx) {
   let elapsed = 0
   function drawActors(step) {
     for (const a of actors) animate(a, step, elapsed)
-    drawKitchen(actors, !!local.dinners)
+    drawKitchen(actors, !!local.dinners, atTable(local))
     const shared = actors[0].queue[0]
     if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
       const progress = Math.min(shared.progress, 1 - shared.progress)
