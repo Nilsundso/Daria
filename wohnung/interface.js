@@ -394,9 +394,10 @@ export function setup(view) {
         main,
         'Alle Lampen an / aus',
         () => {
+          dialog.close()
+          if (view.toggleLights) return view.toggleLights()
           const on = !lights.some((l) => l.on)
           lights.forEach((l) => (l.on = on))
-          dialog.close()
         },
         'light',
       )

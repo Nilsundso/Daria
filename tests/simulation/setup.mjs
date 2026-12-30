@@ -1,5 +1,6 @@
 // Optional integration test. Real project modules and geometry, simulated
 // DOM, canvas drawing, no WebGL framebuffer or browser layout.
+import { workerData } from 'node:worker_threads'
 import { createRequire, registerHooks } from 'node:module'
 import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -9,7 +10,8 @@ const { parseHTML, Event } = await import(process.env.DOM_MODULE || 'linkedom/wo
 const { document, window } = parseHTML(readFileSync('index.html', 'utf8'))
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)]
-const state = process.argv[2] === '--journey' ? JSON.parse(readFileSync(0, 'utf8')) : null
+const state =
+  process.argv[2] === '--journey' ? JSON.parse(readFileSync(0, 'utf8')) : workerData?.page
 const seen = new Map(state?.values)
 const url = new URL(state?.href || 'http://localhost/?welt=' + (process.argv[2] || 'zuhause'))
 let navigate

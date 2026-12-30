@@ -51,16 +51,23 @@ export function initMenu(ctx) {
   if (local.season !== -1) season(local.season)
   state.weather = local.weather
   view.time = local.sun
-  lights.forEach((v, i) => {
-    v.on = local.lighting[i] ?? v.on
-    if (v.design && local.lampDesign?.[i]) Object.assign(v.design, local.lampDesign[i])
-  })
+  if (mode.managesLighting) {
+    // Older island saves also had a redundant copy in the shared array.
+    // local.lamps is the last value deliberately saved for this island.
+    local.lighting = []
+  } else
+    lights.forEach((v, i) => {
+      v.on = local.lighting[i] ?? v.on
+      if (v.design && local.lampDesign?.[i]) Object.assign(v.design, local.lampDesign[i])
+    })
   doors.forEach((v, i) => (v.on = local.doors[i] ?? v.on))
   function capture() {
     local.weather = state.weather
     local.sun = view.time
-    local.lighting = lights.map((o) => o.on)
-    local.lampDesign = lights.map((o) => (o.design ? { ...o.design } : null))
+    if (!mode.managesLighting) {
+      local.lighting = lights.map((o) => o.on)
+      local.lampDesign = lights.map((o) => (o.design ? { ...o.design } : null))
+    }
     if (!tour.active) local.doors = doors.map((o) => o.on)
     if (!tour.active && !shelf.active)
       local.view = [

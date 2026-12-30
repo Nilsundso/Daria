@@ -80,7 +80,19 @@ export function createCoast() {
   )
   outline.visible = false
   const ray = new T.Raycaster()
+  // One switch for every island lantern. The room server owns the shared
+  // value. Its transient state must not enter the apartment's lighting array.
+  function toggleLights() {
+    if (playing()) {
+      if (!session.lights()) toast('Bauraum getrennt.')
+      return
+    }
+    lantern.on = !lantern.on
+    ctx.sound.play('click')
+    ctx.save()
+  }
   const api = {
+    managesLighting: true,
     walking: false,
     controller({ x, y, vx, vy, dt, held, edge }) {
       pad = new Set()
@@ -136,6 +148,7 @@ export function createCoast() {
     },
     mount(context) {
       ctx = context
+      ctx.view.toggleLights = toggleLights
       tools = workshop(ctx, local)
       scene.add(outline)
       api.resize()
@@ -492,9 +505,7 @@ export function createCoast() {
       ctx.sound.play('door')
       ctx.save()
     } else if (key === 'lamp') {
-      if (playing()) return session.lights()
-      lantern.on = !lantern.on
-      ctx.save()
+      toggleLights()
     } else if (key === 'craft') inventory()
     else if (key === 'sofa' || key === 'anniversary') {
       panel(key === 'sofa' ? 'Sofa' : 'Bett', 'actions')
