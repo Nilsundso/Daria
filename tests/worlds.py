@@ -38,6 +38,30 @@ def smoke(page, width, height):
             Path(path).mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(Path(path) / f'{width}-{name}.jpg'),quality=92)
 
+    def activity(label, status, room, shot):
+        button('Tagesablauf', '#life')
+        button(label, 'main')
+        # Advance only the application clock. Rendering still uses the
+        # browser's WebGL framebuffer at the selected viewport size.
+        ev("""([status,room])=>{
+          const now=document.querySelector('#now')
+          for(let n=0;n<300 && now.textContent!==status;n++) home.ctx.step(.1)
+          if(now.textContent!==status)throw Error(now.textContent)
+          for(let n=0;n<22;n++)home.ctx.step(.1)
+          document.querySelector('#life [aria-label="Pause"]').click()
+          home.ctx.view.focus(room,true)
+        }""", [status, room])
+        assert ev('data.game.speed===0 && home.ctx.save()')
+        expect(page.locator('#now')).to_have_attribute('data-phase','active')
+        ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+        screenshot(shot)
+        button('Weiter', '#life')
+        ev("""()=>{
+          const now=document.querySelector('#now')
+          for(let n=0;n<90 && now.dataset.phase!=='idle';n++)home.ctx.step(.1)
+          if(now.dataset.phase!=='idle')throw Error(now.textContent)
+        }""")
+
     def shelf(world):
         ev("ui.action('shelf')")
         page.wait_for_function('home.shelf.active && home.camera.layers.mask===2')
@@ -69,6 +93,11 @@ def smoke(page, width, height):
     screenshot('gesicht')
     button('Übernehmen', '.confirm')
     assert ev("data.game.avatars[0].name==='Testfigur'")
+    activity('Händchen halten', 'Händchen halten', 1, 'haende')
+    activity('Zusammen kochen', 'Kochen', 0, 'kochen')
+    assert ev('data.local.dinners===1')
+    activity('Zusammen essen', 'Essen', 1, 'essen')
+    assert ev('data.local.dinners===0 && data.game.bond===3')
     button('Einrichten', '#camera')
     button('Hocker', '#builder')
     coords=ev("""()=>{const v=home.camera.position.clone().set(0,0,2).project(home.camera)

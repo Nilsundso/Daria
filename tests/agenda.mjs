@@ -129,3 +129,27 @@ test('Bei einer unvollständigen Paaraktion im Autosave lädt die vorherige Kopi
   assert.deepEqual(disk.load(), copy)
   assert.equal(disk.problem, true)
 })
+
+test('Ein Abendessen lässt sich genau einmal für zwei reservieren und neu laden', () => {
+  const data = fresh(),
+    room = data.worlds.traum
+  const eat = shared('dine', { elapsed: 3.75 })
+  room.agenda = [[eat], [eat]]
+  for (const n of [undefined, 0, -1, 0.5, 100000, '1']) {
+    room.dinners = n
+    assert.throws(() => parse(JSON.stringify(data)))
+  }
+  room.dinners = 1
+  const actors = people(room)
+  assert.equal(restoreAgenda(actors, parse(JSON.stringify(data)).worlds.traum), 1)
+  assert.ok(actors.every((a) => a.queue[0].progress === 3.75 / 7))
+  const count = []
+  routine(actors, () => [], { moment: (q) => count.push(q.key) }).advance(4)
+  assert.deepEqual(count, ['dine'])
+  room.agenda.forEach((queue) => queue.push(shared('dine')))
+  assert.throws(() => parse(JSON.stringify(data)))
+  room.dinners = 2
+  assert.ok(parse(JSON.stringify(data)))
+  data.worlds.block.dinners = 1
+  assert.throws(() => parse(JSON.stringify(data)))
+})

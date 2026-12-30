@@ -590,7 +590,7 @@ export function avatar(person, style, marker = false) {
     const weight = dt > 0 ? Math.min(1, dt * 11) : 1
     motion = T.MathUtils.lerp(motion, moving ? 1 : 0, weight)
     const dance = act === 'dance',
-      sit = ['sit', 'read', 'play', 'eat', 'hug'].includes(act)
+      sit = ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(act)
     const sleep = act === 'sleep',
       wave = act === 'wave',
       reach = ['cook', 'water', 'wash', 'pet', 'drink', 'brush', 'eat'].includes(act)
@@ -690,7 +690,7 @@ export function avatar(person, style, marker = false) {
     hands,
     support(key) {
       if (key === 'sleep') return (hip - 0.15) * root.scale.y
-      return ['sit', 'read', 'play', 'eat', 'hug'].includes(key)
+      return ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(key)
         ? (hip - upper - 0.096) * root.scale.y
         : 0
     },

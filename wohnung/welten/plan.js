@@ -236,6 +236,13 @@ export function activity(key, i, where, layout = []) {
       finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
       break
     case 'cook':
+      at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
+      finish = i ? [3.8, 0, 4.047, Math.PI] : [4.951, 0, 5.4, Math.PI / 2]
+      break
+    case 'dine':
+      at = pair(-1, 5, 0, 1.6, i ? Math.PI : 0)
+      finish = [0.187, 0.61, i ? 6.685 : 5.009, i ? Math.PI : 0]
+      break
     case 'drink':
       at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
       break
@@ -265,7 +272,7 @@ export function activity(key, i, where, layout = []) {
       at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
       break
   }
-  if (finish && key !== 'wash') {
+  if (finish && ['sit', 'read', 'play', 'eat', 'hug', 'sleep'].includes(key)) {
     const sleeping = key === 'sleep'
     const f = layout.find((o) => o.kind === (sleeping ? 14 : 12))
     if (f) {
@@ -388,6 +395,7 @@ export function placementCheck(items, kind) {
       ['sleep', 'Bett'],
       ['sit', 'Wohnsofa'],
       ['cook', 'Herd'],
+      ['dine', 'Esstisch'],
       ['wash', 'Dusche'],
       ['wc', 'Toilette'],
       ['brush', 'Waschbecken'],

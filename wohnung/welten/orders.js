@@ -7,6 +7,7 @@ export const verbs = {
   sleep: ['Schlafen', 1],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
+  dine: ['Essen', 0],
   dance: ['Tanzen', 3],
   pet: ['Streicheln', 4],
   water: ['Gießen', 3],
@@ -18,7 +19,7 @@ export const verbs = {
   drink: ['Trinken', 0],
 }
 export const duration = (q) => (q.key === 'sleep' ? 14 : 7)
-const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep', 'hold', 'hug'])
+const pairs = new Set(['sit', 'cook', 'dine', 'dance', 'play', 'sleep', 'hold', 'hug'])
 const seats = new Set(['sit', 'read', 'play'])
 
 function encode(q) {
@@ -51,7 +52,7 @@ function validTask(item, index, room) {
   if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
   if (together !== undefined && (together !== true || !pairs.has(key))) return false
-  if ((key === 'hold' || key === 'hug') && !together) return false
+  if ((key === 'hold' || key === 'hug' || key === 'dine') && !together) return false
   if (
     seat !== undefined &&
     (!seats.has(key) ||
@@ -74,6 +75,14 @@ function validTask(item, index, room) {
 
 export function validAgenda(room, world) {
   const queues = room.agenda
+  if (
+    room.dinners !== undefined &&
+    (world === 'block' ||
+      !Number.isInteger(room.dinners) ||
+      room.dinners < 0 ||
+      room.dinners > 99999)
+  )
+    return false
   if (queues === undefined) return true // Version 1 before resumable activities.
   if (world === 'block' || !room.people || !Array.isArray(queues) || queues.length !== 2)
     return false
@@ -89,6 +98,7 @@ export function validAgenda(room, world) {
   // Pair IDs are reconstructed in order. Separate solo activities may
   // precede a pair on either side, but the paired subsequences must agree.
   const [a, b] = queues.map((queue) => queue.filter((q) => q.together))
+  if (a.filter((q) => q.key === 'dine').length > (room.dinners || 0)) return false
   return (
     a.length === b.length &&
     a.every(

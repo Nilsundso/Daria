@@ -250,7 +250,8 @@ export function createDream() {
         cup(room, x - 0.227, 0.978, z + 0.086)
       }
     }
-    const food = group(rooms[0].furniture, 5.69, 1.147, 5.37, 0, 'cooking')
+    const food = moving(group(rooms[0].furniture, 5.69, 1.147, 5.37, 0, 'cooking'))
+    mode.pot = food
     cyl(food, 0, 0.14, 0, 0.206, 0.28, cherry, 0.25)
     for (const s of [-1, 1]) box(food, s * 0.29, 0.201, 0, 0.14, 0.037, 0.083, walnut, 0.017)
     cyl(food, 0, 0.295, 0, 0.251, 0.049, ivory, 0.215)

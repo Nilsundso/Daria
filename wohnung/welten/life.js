@@ -6,6 +6,7 @@ import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
 import { joinHands } from './contacts.js'
+import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
 import { verbs, captureAgenda } from './orders.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
@@ -15,7 +16,8 @@ const targets = {
   sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', 'tv'],
   bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
   fridge: ['Kühlschrank', 'eat', 'drink', 'cooking'],
-  cooking: ['Küche', 'cook', '+cook', 'cooking', 'date'],
+  cooking: ['Küche', 'cook', '+cook', '+dine', 'cooking', 'date'],
+  supper: ['Essen für zwei', '+dine', 'date', 'cooking'],
   tv: ['Fernseher', 'tv', 'camp', '+sit'],
   music: ['Plattenspieler', 'music', 'spotify', '+dance', '+hold'],
   games: ['Spieletisch', 'games', 'boards', 'shelf', '+play'],
@@ -36,6 +38,9 @@ export function initLife(ctx) {
     p: walkable(p[0], p[2], obstacles()) ? [p[0], 0, p[2], p[3]] : [-i, 0, 3.55, 0],
     rig: null,
   }))
+  const drawKitchen = kitchen(mode)
+  const dinnersLeft = () =>
+    (local.dinners || 0) - actors[0].queue.filter((q) => q.key === 'dine').length
   const doors = []
   walls.forEach((w) =>
     w.g.traverse((m) => {
@@ -54,14 +59,24 @@ export function initLife(ctx) {
       if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
     },
     perform(a, q, dt) {
-      const need = verbs[q.key][1]
+      if (q.key === 'dine') return
+      const need = q.sync && q.key === 'cook' ? 3 : verbs[q.key][1]
       game.needs[a.i][need] = Math.min(100, game.needs[a.i][need] + dt * 8)
     },
     end(a, q) {
       if (q.key === 'wash') state.bath = false
       state.shadows = true
     },
-    moment: () => (game.bond = Math.min(99999, game.bond + 1)),
+    moment(q) {
+      game.bond = Math.min(99999, game.bond + 1)
+      if (q.key === 'cook') {
+        local.dinners = Math.min(99999, (local.dinners || 0) + 1)
+        toast('Essen für zwei ist fertig. Tippe auf die Schüsseln am Esstisch.')
+      } else if (q.key === 'dine') {
+        local.dinners--
+        for (const n of game.needs) n[0] = Math.min(100, n[0] + 56)
+      }
+    },
   })
   let follow = false,
     idle = 15,
@@ -141,6 +156,7 @@ export function initLife(ctx) {
       scene.add(rig.root)
     }
     if (local.people) drawActors(0)
+    else drawKitchen(actors, false)
     refreshBar()
   }
   function clear() {
@@ -152,9 +168,11 @@ export function initLife(ctx) {
       }
     })
     state.bath = false
+    drawKitchen(actors, local.people && !!local.dinners)
     refreshBar()
   }
   function push(key, both = false, where) {
+    if (key === 'dine' && dinnersLeft() < 1) return toast('Das Essen ist schon eingeplant.')
     const sync = both ? ++groupId : null
     const chosen = both ? actors : [actors[game.active]]
     if (chosen.some((a) => a.queue.length >= 8)) return toast('Acht Aktionen warten bereits.')
@@ -268,8 +286,9 @@ export function initLife(ctx) {
       clear()
       dialog.close()
     })
+    if (dinnersLeft() > 0) button(main, 'Zusammen essen', () => push('dine', true))
     for (const k of Object.keys(verbs))
-      if (k !== 'hold' && k !== 'hug') button(main, verbs[k][0], () => push(k))
+      if (k !== 'hold' && k !== 'hug' && k !== 'dine') button(main, verbs[k][0], () => push(k))
     for (const k of ['hold', 'dance', 'cook', 'hug', 'play', 'sleep'])
       button(main, pairedLabel(k), () => push(k, true))
   }
@@ -371,6 +390,7 @@ export function initLife(ctx) {
       opts.forEach((k) => {
         const both = k.startsWith('+'),
           key = both ? k.slice(1) : k
+        if (key === 'dine' && dinnersLeft() < 1) return
         if (verbs[key])
           button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
@@ -414,6 +434,7 @@ export function initLife(ctx) {
   let elapsed = 0
   function drawActors(step) {
     for (const a of actors) animate(a, step, elapsed)
+    drawKitchen(actors, !!local.dinners)
     const shared = actors[0].queue[0]
     if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
       const progress = Math.min(shared.progress, 1 - shared.progress)

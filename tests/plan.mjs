@@ -14,7 +14,7 @@ import {
 
 test('Beide Figuren erreichen alle Aktionsplätze einschließlich Bad, Bett und Tiere', () => {
   for (let i = 0; i < 2; i++) {
-    for (const key of 'sit read hug sleep eat cook dance pet water wash brush wc play wave drink hippo'.split(
+    for (const key of 'sit read hug hold sleep eat cook dine dance pet water wash brush wc play wave drink hippo'.split(
       ' ',
     )) {
       const { at } = activity(key === 'hippo' ? 'pet' : key, i, key)
@@ -94,6 +94,7 @@ test('Passende Möbel dürfen weder Türen noch Aktionsplätze versperren', () =
     [post(1, 0.95, -6.5), /Bad/],
     [post(5, -3.25, -3.9), /Bett/],
     [post(5, 1.4, -9.2), /Waschbecken/],
+    [post(5, -1.42, 5.1), /Esstisch/],
   ]) {
     assert.ok(fits(f, []))
     assert.match(placementCheck([], f.kind)(f), text)

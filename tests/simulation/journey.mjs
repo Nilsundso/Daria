@@ -32,6 +32,7 @@ if (process.argv[2] !== '--journey') {
     command,
     key,
     render,
+    scene,
     ctx,
     game,
     local,
@@ -181,13 +182,21 @@ if (process.argv[2] !== '--journey') {
     assert.equal(local.layout.length, 1)
     command('#builder', 'Fertig')
     queue()
+    command('main', 'Zusammen kochen')
+    until(() => game.bond === 2)
+    assert.equal(local.dinners, 1)
+    queue()
     command('main', 'Zusammen kuscheln')
     until(() => $('#now').dataset.phase === 'active')
     render(22)
+    ctx.interact('supper')
+    command('main', 'Zusammen essen')
     assert.ok(ctx.save())
     assert.equal(autosave().worlds.traum.agenda[1][0].key, 'hug')
+    assert.equal(autosave().worlds.traum.agenda[0][1].key, 'dine')
   } else if (step === 4) {
-    assert.equal(game.bond, 1)
+    assert.equal(game.bond, 2)
+    assert.equal(local.dinners, undefined)
     command('#coast', 'Erkunden')
     assert.equal(all('#hotbar button')[4].getAttribute('aria-label'), 'Schiefer')
     assert.ok($('#coast [aria-label="Ich-Sicht"]'))
@@ -197,14 +206,21 @@ if (process.argv[2] !== '--journey') {
     dialog.close()
   } else if (step === 5) {
     assert.equal(local.agenda, undefined)
-    assert.equal(game.bond, 1)
+    assert.equal(local.dinners, undefined)
+    assert.equal(game.bond, 2)
     // Enter the base URL without an explicit world, as on a new visit.
     for (const fn of listeners.get('pagehide')) fn()
     assert.equal(autosave().last, 'zuhause')
   } else if (step === 6) {
     assert.equal(url.searchParams.has('welt'), false)
-    assert.equal($('#now').textContent, 'Kuscheln')
-    until(() => game.bond === 2)
+    assert.equal($('#now').textContent, 'Kuscheln +1')
+    assert.equal(local.dinners, 1)
+    assert.ok(scene.getObjectByName('Essen für zwei').visible)
+    until(() => game.bond === 3)
+    until(() => $('#now').textContent === 'Essen')
+    until(() => game.bond === 4)
+    assert.equal(local.dinners, 0)
+    assert.ok(!scene.getObjectByName('Essen für zwei').visible)
     assert.equal($('#now').dataset.phase, 'idle')
     key('F2')
     choose(all('main select')[1], 2)
@@ -214,7 +230,7 @@ if (process.argv[2] !== '--journey') {
     assert.equal(game.bond, 0)
     assert.equal(game.speed, 0)
     assert.equal(game.worlds.traum.agenda[0][0].key, 'hold')
-    assert.equal(parse(seen.get(prefix + 'backup')).bond, 2)
+    assert.equal(parse(seen.get(prefix + 'backup')).bond, 4)
     assert.equal(local.selected, 2)
     assert.equal(game.worlds.traum.quality, 0)
     assert.equal(parse(seen.get(prefix + 'backup')).worlds.traum.quality, 2)
