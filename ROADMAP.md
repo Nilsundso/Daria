@@ -12,7 +12,7 @@ Die klassische Wohnung bleibt der Referenzstand für persönliche Daten und Bedi
 | 6 · Ausflüge | 5 | Reproduzierbare Landschaft, Tiere, Aktivitäten und Rezepte. Grenzen mehrerer Geländeteile in beide Richtungen prüfen. |
 | 7 · Zusammenspiel | 1–6 | Gemeinsame Aktionen, optionale private Verbindung, Klang und Qualität. Tests mit zwei Geräten, kleinem Touchscreen und schwacher GPU, Übergabe ohne Veröffentlichung. |
 
-Die Liste im Entwicklungsstand nennt für jede Etappe die noch ausstehenden Teile. Erst bestandene Prüfungen im Testbericht sind Nachweise.
+Die Tabelle unter „Abgleich mit den 27 Phasen“ nennt die noch ausstehenden Teile. Erst bestandene Prüfungen im Testbericht sind Nachweise.
 
 ## Bestand und Entwurfsentscheidungen
 
@@ -27,3 +27,42 @@ Die Originalszene hält Geometrie, Licht, Bedienelemente und Ereignisse auf Modu
 - [Kreativmodus und Bausteine](https://www.minecraft.net/de-de/article/how-minecraft), [offizielle Videobeschreibung](https://www.youtube.com/watch?v=BLtLrFNRE-E) und [Geländebeispiele](https://www.maketecheasier.com/minecraft-vs-roblox-which-is-better/). Freie Materialauswahl und Flug erleichtern das Bauen. In der eigenen Landschaft sollen Wasser, helle Küste und Baumgruppen die Orientierung erleichtern.
 
 Die Betrachtung umfasste Standbilder, Anleitungen und Videobeschreibungen. Keine Medien aus den Referenzen wurden eingebunden.
+
+## Abgleich mit den 27 Phasen · 30. Dezember 2026
+
+Alle sieben Etappen haben ausführbaren Code. Die Abnahme ist noch offen. Als Nächstes sollen die Weltenwechsel, die persönliche Sammlung und die wichtigsten Interaktionen in einem WebGL-2-Browser überprüft werden. Maßgeblich sind [Prüfbericht](TEST_REPORT.md) und [Entwicklungsstand](DEVELOPMENT_STATUS.md). Der [Originalauftrag](MASTER_PROMPT.md) bleibt unverändert.
+
+| Phase | Umgesetzt oder untersucht | Noch zu tun |
+| --- | --- | --- |
+| 1 · Bestand | Git-Baum und Quelltexte, historische Dokumentation, Sicherungsbranch, Bildbeispiele und Anleitungen | Live-Vergleich, Videoabläufe ansehen und Geräte messen |
+| 2 · Architektur | Gemeinsames Datenmodell, Einstieg, Menü, Figuren und Weltmodule | Persönliche Dienste weiter aus der Oberfläche herauslösen, Lebenszyklus für nahtlose Wechsel vereinheitlichen |
+| 3 · Weltenwahl | 3 Modellvorschauen, Startwelt, Grafikstufe, Speichern vor dem Wechsel, Überblendung | Browserwechsel mit langsamen Geräten und knappem Speicher prüfen |
+| 4 · Klassik | Ausgangsgrundriss, Originalregal, Kamerafahrten und Navigation übernommen, Figuren optional | Alle V2-Playwright-Tests ausführen, Bildschirmvergleich mit docs/wohnung |
+| 5 · Traumleben | Stoffsofa, Innenausstattung, Wanddetails, Tischdekoration, Parkett, Textilien, Terrassenüberbau | Weitere eigenständige Modelle besonders in Bad, Arbeits- und Küchenbereich |
+| 6 · Rendering | Standardmaterialien, Relief, Kontaktflächen, Schatten, Tageslicht und Lampen | Umgebungslicht und Reflexionen verbessern, AO und Nachbearbeitung anhand gemessener Kosten bewerten |
+| 7 · Kamera | Orbit, Raumfokus, Folgemodus, Ich-Kamera, Isometrie, Aufsicht, Wandstufen | Hindernisse vor der Kamera und enge Räume, Controller und Mobilgeräte prüfen |
+| 8 · Editor | Zwei fiktive Entwürfe, sechs Frisuren, Gesicht, Körper, Eigenschaften, fünf Outfits, drei Stile und 3D-Vorschau | Mehr Schnitte und Haarstrukturen, Gesichtsdetails und bessere Gelenke, reale Ähnlichkeit nur nach Referenz |
+| 9 · Animation | Gelenkmodelle, grundlegende Posen mit Requisiten, Wegsuche mit Raster, Türöffnung und Aktionsfolgen | Zielgenaue Handkontakte, Paaranimationen, Fußkontakte, dynamische Ausweichbewegungen |
+| 10 · Alltag | Zeit, Pause, Bedürfnisse, Autonomie, einfache Stimmung und gemeinsame Momente | Tagesroutinen, feinere Stimmungen, langfristige Beziehungen und laufende Aktionen über Wechsel |
+| 11 · Objekte | Kontextmenüs, gemeinsame Aktionen, verstellbare Leuchten, nutzbare neue Sitzmöbel | Unterschiedliche Handgriffe, mehr gemeinsame Tätigkeiten, zusätzliche Pflanzen, Leuchten und Fenster bedienbar machen |
+| 12 · Einrichten | Zwölf Katalogobjekte, drei bewegliche Bestandsmöbel, Drehung, freie Platzierung und Raster, Suche, Farben, Boden, Wand, Rückgängig und Wiederholen | Weitere Originalmöbel, echter Grundrisseditor mit Wandöffnungen und Erweiterungen. Raumteiler und Türbögen sind einzelne Möbel |
+| 13 · Blockgestaltung | Eigene Küste, Pixelatlas, Blockwohnung, Wasserbewegung und Nebel | Feinere Pixelmaterialien und Möbel, Tageslicht, bewegte Vegetation und Wolken |
+| 14 · Bauen | Kreativvorrat, 8 Schnellplätze, 23 auswählbare Materialien, Flug, Schwerkraft, Kollision, Reichweite, zwei Perspektiven, Türen, Werkbank und Laternen | Behälter, Öfen, Falltüren, Schilder, frei platzierbare Funktionsblöcke und Schalter |
+| 15 · Landschaft | Fester Startwert 818, Geländeteile, Wiesen, Bäume, Hügel, Höhlen, Ufer, Inseln, Grundformen von Angeln und Handwerk | Vielfältigere Biome, Gartenarbeit, Schatzsuche und gemeinsame Ziele |
+| 16 · Tiere | Acht eigene Blocktiermodelle, Namen, einfache Reaktionen, Kühe und Nilpferde mit Fotos | Frei bewegliche Tiere und Tierhaltung, detailliertere Futter- und Pflegehandlungen |
+| 17 · Persönliche Insel | Räume, persönliche Objekte, Originalregal und gemeinsame Inhaltsmenüs | Mehr individuell gestaltete Blockobjekte und sichtbare Rückmeldung bei Medienaktionen |
+| 18 · Zusammenspiel | Wechsel zwischen Figuren, koordinierte Aktionen, optionaler Zweipersonenraum für die Insel mit echtem WebSocket-Server | Zwei Geräte im LAN, Browser, Abbrüche und Konflikte prüfen. Keine Raumsynchronisierung für Traumleben oder Klassik, kein Internetdienst |
+| 19 · Bestandsschutz | Vorhandene Medien, Regalmodule und alte Website erhalten. 58 Hüllen je Welt im Szenentest | Alle Texte, Fotos, Medien und Interaktionen mit Browser und tatsächlichen Texturen prüfen |
+| 20 · Außenwelt | Bestehender Garten und Wetter, saisonale Inselpalette, Wasser, acht Tierarten | Mehr jahreszeitliche und persönliche Anlässe, Außenbeleuchtung, Insekten und Wetter außerhalb der Wohnung |
+| 21 · Oberfläche | Weltenwahl, Figurenleiste, Einrichten, Vorrat und Eingabehilfen | Porträts, Fokusführung, kleine Querformate, TV und Touch testen |
+| 22 · Klang | Lokale Musik mit Fortsetzen, vier Regler, eigene synthetische Geräusche | Wiedergabe und Mischung auf echten Geräten, Schritte je Untergrund, vielfältigere Natur- und Objektgeräusche |
+| 23 · Sichern | Lokaler Versionsstand 1, drei Plätze, vorherige Kopie, JSON-Import und -Export, Konflikterkennung | Größere Welten in IndexedDB, Migrationen zukünftiger Formate, Langzeittests und Wiederherstellung unter Speicherknappheit |
+| 24 · Leistung | Ein aktives Dokument, Objektbündelung, Instanzen im Regal, Geländeteile, verdeckte Blockflächen entfernt und adaptive Auflösung | Belastbare GPU-Messungen, Speicherverlauf, Streaming verbessern, ggf. Worker und Zusammenfassen benachbarter Flächen |
+| 25 · Qualität | Logiktests, drei simulierte Szenen, acht aufeinanderfolgende Programmstarts, echter lokaler Raumtest, Szenenrenderings und Browser-Testskripte | Browserdurchlauf, echte Screenshots, Bildrate, Controller, Mobilgerät und Smart-TV |
+| 26–27 · Fortführung | Commits und fünf Projektdateien auf separatem Branch | Nach jeder Änderung Abnahmekriterien, Tests und offenen Stand fortschreiben |
+
+## Herkunft der neuen Inhalte
+
+Die Figuren, Möbel, Blockgeometrie, Pixelmuster, Materialien und synthetischen Klänge entstehen in den eigenen Projektmodulen. Die vier JPEG-Vorschauen unter docs/welten stammen aus den Three.js-Geometrien per Software-Rendering. Die Fotos, Spieleabbildungen, Musik und eingebetteten Dienste gehören zum bestehenden Projekt. Es wurden keine fremden Spielmodelle, Texturen oder Tondateien aus Referenzspielen übernommen. Für vorhandene Medien wurde keine neue Lizenzprüfung durchgeführt.
+
+Das Spiel verwendet weiterhin die vorhandene lokale Three.js-Version und die Hilfsmodule aus wohnung/vendor (MIT). Für den optionalen lokalen Server dient aiohttp (Apache-2.0 und MIT). Entwicklungswerkzeuge sind Playwright (Apache-2.0), LinkeDOM (ISC), @napi-rs/canvas (MIT), Pillow (MIT-CMU) und Prettier (MIT). Diese Werkzeuge sind keine zusätzlichen Laufzeitdownloads der statischen Website.

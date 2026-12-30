@@ -1,7 +1,38 @@
-# Unser Zuhause 3.0 · 30. Dezember 2026
+# Unser Zuhause 3.0 · Stand vom 30. Dezember 2026
 
-Entwicklungsbranch `feature/multiverse-v3`, vollständige Sicherung `backup/vor-multiverse-v3-ea027d1f`, unveränderter Ausgangspunkt `ea027d1f7ad4f993618b571f06352516b14b1d00`. Keine Veröffentlichung und kein Merge ohne Freigabe. Alte Anleitung unter [WOHNUNG_V2.md](WOHNUNG_V2.md).
+**Meilenstein 7 läuft.** Die drei Welten sind auf dem separaten [Entwicklungsbranch](https://github.com/Nilsundso/Daria/tree/feature/multiverse-v3) integriert. Die sieben Meilensteine haben jeweils einen nutzbaren Teilstand. Die Abnahme aller 27 Phasen steht aus. [Spielen und Modellansichten](docs/welten/SPIELEN.md) · [Prüfbericht](TEST_REPORT.md) · [Offene Arbeiten je Phase](ROADMAP.md).
 
-Die erste Integration über die Etappen 1 bis 6 ist im Test. Klassik, Traumleben und Blockabenteuer starten über index.html, Welten oder F2. Der letzte vorgelagerte Modellstand ist 93ff9a15. Unter wohnung/welten/ liegen Speicher, Alltag, Möbel und Küste. Status der Prüfungen unter [TEST_REPORT.md](TEST_REPORT.md). Es fehlen insbesondere echte WebGL- und Geräteprüfungen, die Tiefenarbeit an Interaktionen und eine geprüfte Verbindung für zwei Personen. Unmittelbar weiter mit der Prüfung von Übergängen, Ressourcen und Sicherungsfällen in Etappe 7. Bei „Weiter“ zuerst Branch-Spitze, Master-Prompt, Status, Roadmap, Änderungen und Tests abgleichen.
+- Letzter mit Logik-, Szenen- und Verbindungstests geprüfter Code auf GitHub ist `0927455c42203f932ce521224de67f11ad3d56c7`. Für diesen Stand fehlt die Prüfung der Browserdarstellung.
+- Ausgangspunkt von main und [vollständige Sicherung](https://github.com/Nilsundso/Daria/tree/backup/vor-multiverse-v3-ea027d1f) ist `ea027d1f7ad4f993618b571f06352516b14b1d00`. Zum Vergleich den Stand separat auschecken. Die ursprüngliche Anleitung ist als [WOHNUNG_V2.md](WOHNUNG_V2.md) erhalten.
+- Weiter auf `feature/multiverse-v3` arbeiten. Hauptbranch und veröffentlichte Website unverändert lassen. Keine Veröffentlichung, kein Merge, keine kostenpflichtigen Dienste und keine Weitergabe persönlicher Inhalte an neue Anbieter ohne Freigabe.
 
-Etappe 7 läuft. Der integrierte Stand a0a43126 und das Regal wurden in den drei simulierten Oberflächen geprüft. Ein zusätzlicher Bauraum ist unter tools/wohnzimmer.py lauffähig. Anleitung unter [Spielen](docs/welten/SPIELEN.md). Weitere Arbeiten betreffen Grafik, WebGL, Laufzeitverhalten und die Bedienung auf kleinen Bildschirmen.
+## Was bereits funktioniert
+
+1. **Einstieg** über index.html, Welten oder F2. Klassik ist die Vorgabe. Eine Startwelt lässt sich auswählen. Ein Direktlink mit `?welt=zuhause`, `?welt=traum` oder `?welt=block` geht vor. Die bisherigen acht Bereiche, der Fotokalender, das Album, Spiele, Tiere, Musik, die Tour und das Regal bleiben über die gemeinsamen Module erreichbar.
+2. **Unser Zuhause** behält die frühere Architektur, Möbel, Garten, Kamera und Navigation. Figuren sind zunächst ausgeblendet. **Traumleben** variiert den Grundriss mit eigener Innenausstattung, Licht, Materialien und Terrasse. Der Editor unterstützt zwei frei erfundene Startfiguren mit Gesicht, Haaren, Körper, Eigenschaften und je fünf Outfits.
+3. **Alltag und Einrichtung** bieten wählbare Figuren, Wege, Warteschlangen, einfache Paaraktionen, Bedürfnisse, Zeit, Autonomie, Kameras und einen Katalog mit zwölf Objekten. Wohnsofa, Couchtisch und Doppelbett samt Nachttischen lassen sich umstellen. Die Wege richten sich nach dem neuen Standort.
+4. **Blockabenteuer** bietet begehbare Wohnung, veränderbares Gelände, Kreativvorrat, Flug, Kollision, Tiere, Werkbank, Angeln und ein optionales gemeinsames Bauen. Der lokale Server synchronisiert auf der Insel zwei Figuren, Blöcke, Türen und Licht. Die Übernahme ins Einzelspiel erfolgt ausdrücklich. Keine dauerhafte Serverkopie.
+5. **Speichern** umfasst gemeinsame Figuren, Musikposition, Beziehung und Einstellungen sowie separate Kameras, Grafik, Einrichtung und Inseländerungen. Drei manuelle Plätze, automatische und vorherige Kopie, JSON-Import und -Export. Musik lässt sich nach einem Wechsel von Hand fortsetzen.
+
+## Architektur und Dateipfade
+
+| Aufgabe | Einstieg und Entscheidung |
+| --- | --- |
+| Welten | `index.html`, `wohnung/main.js`, `wohnung/interface.js`. Die vorhandenen Module verwalten Szene, Eingaben und Kamera auf Modulebene. Beim Wechsel speichert die Anwendung, blendet aus und lädt dieselbe Startseite mit der gewählten Szene neu. Das begrenzt die Zahl aktiver Welten. |
+| Medien | Bestehende persönliche Dienste, Fotodatenbank und `wohnung/regal/` gemeinsam verwenden. Die 58 fotografierten Hüllen und ihre Pfade beibehalten. Fotos und Musikdateien gehören nicht in Spielstandexporte. |
+| Gemeinsame Funktionen | Unter `wohnung/welten/` liegen `menu.js`, `style.css`, `save.js`, `sound.js`, `pad.js`. Version 1 in localStorage pro Herkunft. Nach einem Speicherkonflikt separat sichern. |
+| Wohnung und Figuren | `wohnung/house.js`, `wohnung/decor.js` und in `wohnung/welten/` die Module `dream.js`, `furnish.js`, `plan.js`, `perspective.js`, `life.js`, `avatar.js` und `editor.js`. Gemeinsame Figurenwerte mit drei Darstellungen, Raster für begehbare Flächen und Zielpunkte. |
+| Insel | `wohnung/welten/coast.js`, `voxel.js`, `chunks.js`, `farm.js`. Startwert 818, halbe Meter je Zelle, je 16 × 16 Spalten pro Geländeteil. Nur Änderungen am Ausgangsgelände sichern. |
+| Bauraum | `wohnung/welten/paired.js`, `tools/wohnzimmer.py`. Optionaler lokaler WebSocket-Dienst. GitHub Pages bleibt statisch. Zwei lokale Clients erfolgreich geprüft. Kein gehosteter Internetdienst. |
+
+## Grenzen und nächste Arbeiten
+
+- **Abnahme im Browser** hat Vorrang. Die aktuelle Umgebung enthält keinen ausführbaren Chromium-Browser. Die vier Modellbilder sind Software-Renderings. Sichtbare Texturen, Bildrate, Speicherverbrauch, Touch, Audio und Smart-TV warten auf echte Gerätetests. Die Programmprüfung ersetzt diese Sichtprüfung nicht.
+- **Spielumfang** bleibt teilweise offen. Die Basisanimationen brauchen feinere Kontakte an Händen und Füßen. Die meisten ursprünglich eingebauten Möbel sind noch fest. Ein frei erweiterbarer Grundriss und komplexere Bauobjekte, vielfältigere Landschaften, Langzeitverhalten und fortlaufende Aktionen über den Wechsel fehlen. Online-Spiel in den Wohnungen ist nicht vorhanden.
+- **Speicher und Verbindung** weiter prüfen. Bei größeren Bauwerken das Speicherbudget beachten. Persönliche Alben und Favoriten gehören zu ihrer bisherigen Browserherkunft. Das optionale Heimnetzspiel braucht einen Test mit zwei physischen Geräten.
+
+### Bei „Weiter“
+
+1. Aktuellen Stand von `feature/multiverse-v3` abrufen und [Originalauftrag](MASTER_PROMPT.md), diese Datei, [Arbeitsplan](ROADMAP.md), [Änderungen](CHANGELOG.md) und [Prüfbericht](TEST_REPORT.md) abgleichen. Spätere Änderungen erhalten.
+2. Wenn WebGL 2 verfügbar ist, die sechs Browserprüfungen im vollständigen Checkout durchführen, Aufnahmen aus beiden Fenstergrößen mit der Vorgängerversion vergleichen und Fehler vor weiteren Erweiterungen beheben.
+3. Sonst an den noch offenen spielbaren Gegenständen und der Platzierungsprüfung weiterarbeiten. Speicherformat, lokale und geteilte Insel zusammen testen. Nach jeder Etappe Testbericht, Arbeitsplan, Änderungen und diese Übergabe fortschreiben. Den Originalauftrag als unveränderte Referenz behalten.

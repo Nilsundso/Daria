@@ -1,0 +1,175 @@
+// Re-create the JS realm for each document. Keep only the URL chosen by the
+// application and the browser's storage, including a representative V2 key.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { writeFileSync } from 'node:fs'
+
+const route = ['zuhause', 'traum', 'block', 'traum', 'block', 'zuhause', 'traum', 'block']
+const names = { zuhause: 'Unser Zuhause', traum: 'Traumleben', block: 'Blockabenteuer' }
+if (process.argv[2] !== '--journey') {
+  let snapshot = { href: 'http://localhost/Daria/?test=1#focus', values: [['fav:Probe', '1']] }
+  for (let step = 0; step < route.length; step++) {
+    const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--journey'], {
+      input: JSON.stringify({ ...snapshot, step }),
+      encoding: 'utf8',
+      timeout: 45000,
+    })
+    assert.equal(child.status, 0, child.error?.message || child.stderr)
+    snapshot = JSON.parse(child.stdout)
+  }
+  console.log('Weltenfolge', route.join(' → '), 'OK')
+} else {
+  const {
+    $,
+    all,
+    state,
+    listeners,
+    url,
+    seen,
+    destination,
+    id,
+    command,
+    key,
+    render,
+    ctx,
+    game,
+    local,
+    prefix,
+    parse,
+    action,
+    dialog,
+    T,
+  } = await import('./setup.mjs')
+  const { step } = state
+  const choose = (el, idx) => {
+    el.selectedIndex = idx
+    el.onchange()
+  }
+  const edit = (el, value) => {
+    el.value = value
+    el.oninput()
+  }
+  const autosave = () => parse(seen.get(prefix + 'auto'))
+  assert.equal(id, route[step])
+  assert.equal(seen.get('fav:Probe'), '1')
+  assert.equal(url.pathname, '/Daria/')
+  assert.equal(url.searchParams.get('test'), '1')
+  if (step > 0) {
+    assert.equal(url.hash, '')
+    assert.equal(game.preferred, 'traum')
+    assert.equal(game.avatars[0].name, 'Stern')
+    assert.equal(game.avatars[0].outfit, 4)
+    assert.equal(game.avatars[0].clothes[4].top, '#754caf')
+    assert.deepEqual(game.bookmark, [4, 92])
+    assert.equal(game.worlds.zuhause.quality, 3)
+    assert.equal(game.worlds.zuhause.people, false)
+    assert.deepEqual(game.worlds.zuhause.layout, [])
+    assert.deepEqual(game.worlds.traum.changes, {})
+    assert.deepEqual(game.worlds.block.furniture, [])
+    if (step >= 2) {
+      const sofa = game.worlds.traum.layout[0]
+      assert.equal(sofa.kind, 12)
+      assert.equal(sofa.x, -2.75)
+      assert.equal(sofa.z, 9.25)
+      assert.equal(sofa.rot, 0) // quarter turn at home, then three more
+    }
+    if (step >= 3) {
+      assert.deepEqual(Object.values(game.worlds.block.changes), [2])
+      assert.equal(game.worlds.block.selected, 2)
+      assert.equal(game.worlds.block.quality, 1)
+    }
+  }
+  if (step === 0) {
+    key('F2')
+    choose(all('main select')[0], 1)
+    choose(all('main select')[1], 3)
+    command('main', 'Figuren gestalten')
+    edit($('.controls input[type=text]'), 'Stern')
+    command('.sections', 'Outfits')
+    choose($('.controls select'), 4)
+    edit($('.controls input[type=color]'), '#754caf')
+    command('.confirm', 'Übernehmen')
+    action('music')
+    const audio = $('audio')
+    audio.play = () => Promise.resolve()
+    command('main', '♫ Lied 5')
+    audio.currentTime = 92
+    dialog.close()
+  } else if (step === 1) {
+    command('#camera', 'Einrichten')
+    command('#builder', 'Wohnsofa')
+    for (let j = 0; j < 3; j++) command('#builder', 'Drehen')
+    const pos = new T.Vector3(-2.75, 0, 9.25).project(ctx.camera)
+    ctx.interact(1, null, {
+      clientX: ((1 + pos.x) * innerWidth) / 2,
+      clientY: ((1 - pos.y) * innerHeight) / 2,
+    })
+    command('#builder', 'Fertig')
+    assert.equal(local.layout.length, 1)
+  } else if (step === 2) {
+    key('F2')
+    choose(all('main select')[1], 1)
+    dialog.close()
+    command('#coast', 'Erkunden')
+    render(3)
+    key('KeyI')
+    command('.cargo', 'Schiefer')
+    render(2)
+    key('KeyE')
+    render(3)
+    key('Escape')
+    key('F2')
+    command('main', 'Spielstände')
+    command('main', 'Sichern')
+    assert.deepEqual(Object.values(parse(seen.get(prefix + '1')).worlds.block.changes), [2])
+    dialog.close()
+  } else if (step === 3) {
+    // Restored arrangement has to match the actual positions used by the mesh.
+    command('#camera', 'Einrichten')
+    command('#builder', 'Ausgangszustand')
+    assert.equal(local.layout.length, 0)
+    command('#builder', 'Rückgängig')
+    assert.equal(local.layout.length, 1)
+    command('#builder', 'Fertig')
+  } else if (step === 4) {
+    action('music')
+    assert.ok($('main [aria-label="Lied 5 fortsetzen · 1:32"]'))
+    dialog.close()
+  } else if (step === 5) {
+    // Enter the base URL without an explicit world, as on a new visit.
+    for (const fn of listeners.get('pagehide')) fn()
+    assert.equal(autosave().last, 'zuhause')
+  } else if (step === 6) {
+    assert.equal(url.searchParams.has('welt'), false)
+    key('F2')
+    choose(all('main select')[1], 2)
+    command('main', 'Spielstände')
+    command('main', 'Laden')
+  } else {
+    assert.equal(local.selected, 2)
+    assert.equal(game.worlds.traum.quality, 0)
+    assert.equal(parse(seen.get(prefix + 'backup')).worlds.traum.quality, 2)
+  }
+  let href = url.href
+  if (step < route.length - 1 && step !== 5) {
+    if (step !== 6) {
+      key('F2')
+      command('.landscapes', names[route[step + 1]])
+    }
+    href = await Promise.race([
+      destination,
+      new Promise((_, reject) => setTimeout(() => reject(Error('Kein Wechsel bei ' + step)), 1200)),
+    ])
+    const before = seen.get(prefix + 'auto')
+    for (const fn of listeners.get('pagehide')) fn()
+    assert.equal(seen.get(prefix + 'auto'), before)
+    assert.equal(autosave().last, step === 6 ? 'block' : id)
+  } else if (step === 5) {
+    const next = new URL(href)
+    next.searchParams.delete('welt')
+    href = next.href
+  }
+  writeFileSync(1, JSON.stringify({ href, values: [...seen] }))
+  process.exit(0)
+}

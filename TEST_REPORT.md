@@ -24,3 +24,53 @@ tests/simulation/room.mjs hat gegen den echten Python-Server auf der Loopback-Ad
 ## Einrichtung, Kamera, Wiedergabe und Controller
 
 17 Node-Tests, drei Szenenläufe und der lokale Raumtest nach dem Wiederanlauf bestanden. Geprüft wurden auch die Rotation neuer Sitzmöbel, die Wegziele beweglicher Bestandsmöbel, das Zurücksetzen und Wiederherstellen der Einrichtung, die Ich- und Vogelperspektive, Lichtfarbe und Gamepad-Eingaben. In der simulierten Audiooberfläche wurde Lied 5 bei Sekunde 92 gesichert und wiederhergestellt. Die tatsächliche MP3-Wiedergabe und der Test mit einem physischen Controller sind ausstehend.
+
+## Wiederholung der Prüfungen
+
+Im vollständigen Checkout des Entwicklungsbranches aus dem Projektordner starten. Geprüfte Umgebung für die Logik war Node 24.24.0. Der Verbindungstest braucht zusätzlich Python und aiohttp (hier 3.14.5). Die Szenenprüfungen benötigen LinkeDOM und @napi-rs/canvas (hier 0.1.100). Sie laufen getrennt von der Website. Ohne installierte Entwicklungsabhängigkeiten ist zuerst nur der erste Befehl möglich.
+
+```sh
+node --test tests/*.mjs
+node tests/simulation/room.mjs
+for id in zuhause traum block
+do
+  node tests/simulation/scene.mjs "$id" || exit 1
+done
+node tests/simulation/journey.mjs
+```
+
+Die Szenentests verwenden standardmäßig `linkedom/worker`. Für die protokollierten Läufe zeigte `DOM_MODULE` auf die separat geladene worker.js von LinkeDOM als lokales ES-Modul (Git-Blob fa7dc792b82e558ed5265cbe5b175e7a859264cf). Three.js, Anwendungscode, Geometrie, Kamera, Projektion, Bewegungslogik, Eingabe-Handler und Speicherlogik werden ausgeführt. Ersetzt sind Browserfenster, HTML-Darstellung, Uhrsteuerung, WebGL-Ausgabe, Audioplayer und TextureLoader. Beim Laden der Hüllen prüft der Test die Existenz der Dateien und die Texturzuordnung.
+
+### Noch ausstehende Browserprüfung
+
+Vollständige Projektdateien einschließlich der Medien, Python, Pillow, Playwright und eine ausführbare Chromium-Installation mit WebGL 2 werden benötigt. In einem Terminal den Server starten.
+
+```sh
+python3 -m http.server 8111 --bind 127.0.0.1
+```
+
+Im zweiten Terminal aus demselben Projektordner ausführen. Für abweichende Browserpfade die Umgebungsvariable CHROMIUM setzen.
+
+```sh
+export SHOTS=/tmp/daria-v3
+for test in check camera objects navigation shelf worlds
+do
+  python3 "tests/$test.py" || exit 1
+done
+```
+
+tests/worlds.py sieht Fenster mit 1250 × 800 und 390 × 844 Pixeln vor. Prüfen, ob die Schalter erreichbar bleiben, ob die Spielhüllen scharf sichtbar sind und ob nach mehreren Wechseln jeweils nur eine Spielansicht läuft. Die Aufnahmen der klassischen Wohnung mit docs/wohnung vergleichen. Auf einer echten GPU zusätzlich Bildrate, Spitzen beim Nachladen und Speicher nach fünf Wechseln protokollieren. Unter Software-Rendering gemessene Zeiten wären kein Maßstab für ein Telefon oder den Fernseher.
+
+## Weltenwechsel · 30. Dezember 2026
+
+Acht getrennte Programminstanzen der integrierten Fassung wurden nacheinander gestartet. Die simulierten Dokumente übergeben sich nur die von der Anwendung bestimmte URL und die lokalen Speicherwerte. Fünf Wechsel über F2, ein Aufruf der Grundadresse mit geänderter Startwelt und das Laden von Platz 1 verliefen erfolgreich. Der Test prüft den Unterpfad /Daria/, einen unabhängigen Favoritenschlüssel, den Namen der Figur, die Farbe ihres Winteroutfits, die Position im fünften Lied, ein verschobenes und gedrehtes Sofa, Grafikstufen, einen gebauten Schieferblock und die vorherige Sicherung. Ein erster Test erwartete bei drei Drehungen die falsche Ausrichtung des Sofas. Das Ausgangsmodell ist bereits um 90 Grad gedreht. Nach Korrektur der Testvorgabe bestand der Durchlauf.
+
+Die drei separaten Szenenläufe ergaben in ihrem jeweiligen Testzustand die folgenden Zähler. Die Dreieckszahl summiert die Geometrien aller Meshes je einmal, auch unsichtbare, ohne Multiplikation mit der Instanzzahl. Die Insel lädt weitere Geländeteile beim Bewegen.
+
+| Szene | Meshes | Dreiecke | Zeichen im automatischen Spielstand |
+| --- | ---: | ---: | ---: |
+| Klassik mit optionalen Figuren | 220 | 267 504 | 3 114 |
+| Traumleben | 241 | 322 784 | 3 174 |
+| Blockabenteuer | 105 | 23 362 | 2 736 |
+
+Die letzte Wiederholung umfasste außerdem 17 bestandene Logiktests, beide WebSocket-Clients und die 174 Regalprüfungen in drei simulierten Szenen.
