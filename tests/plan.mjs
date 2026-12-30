@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   activity,
+  placementCheck,
   route,
   walkable,
   catalog,
@@ -85,4 +86,56 @@ test('Sofa und Doppelbett verschieben ihre Laufziele und geben den alten Platz f
       assert.ok(route([-i, 3.55], q.at, items))
       assert.ok(Math.hypot(q.finish[0] - f.x, q.finish[2] - f.z) < 0.95)
     }
+})
+test('Passende Möbel dürfen weder Türen noch Aktionsplätze versperren', () => {
+  const post = (kind, x, z) => ({ kind, x, z, rot: 0 })
+  for (const [f, text] of [
+    [post(9, 1, 0.5), /Wohnzimmer/],
+    [post(1, 0.95, -6.5), /Bad/],
+    [post(5, -3.25, -3.9), /Bett/],
+    [post(5, 1.4, -9.2), /Waschbecken/],
+  ]) {
+    assert.ok(fits(f, []))
+    assert.match(placementCheck([], f.kind)(f), text)
+  }
+  assert.equal(placementCheck([], 11)(post(11, 1, 0.5)), '')
+  const chair = placementCheck([], 0)
+  for (let rot = 0; rot < 4; rot++) assert.equal(chair({ ...post(0, 0, 2), rot }), '')
+})
+test('Eingeschlossene Figuren und Sitzmöbel erkennen, den Durchgang durch einen Türbogen zulassen', () => {
+  const wall = (x, z, rot = 0) => ({ kind: 9, x, z, rot })
+  const person = [[0, 0, 3.3]]
+  const objects = [wall(0, 2.3), wall(0, 4.3), wall(-1.1, 3.3, 1)]
+  const last = wall(1.1, 3.3, 1)
+  const door = { ...last, kind: 11 }
+  const log = history(objects)
+  assert.ok(fits(last, objects, person))
+  assert.match(placementCheck(objects, 9)(last, person), /eingeschlossen/)
+  assert.equal(placementCheck(objects, 11)(door, person), '')
+  const stool = { kind: 1, x: 0, z: 3.3, rot: 0 }
+  assert.match(placementCheck([...objects, stool], 9)(last), /Hocker/)
+  assert.equal(placementCheck([...objects, stool], 11)(door), '')
+  log.change(objects.concat(door))
+  assert.match(placementCheck(log.undo(), 9)(last, person), /eingeschlossen/)
+  assert.ok(route([0, 3.3], [1, 0], log.redo()))
+})
+test('Vorschau berücksichtigt neue Zugänge zu den drei beweglichen Bestandsmöbeln', () => {
+  const items = []
+  for (const f of [
+    { kind: 12, x: -2.75, z: 9.25, rot: 0 },
+    { kind: 14, x: -2.75, z: -2, rot: 2 },
+    { kind: 13, x: -4, z: 2.25, rot: 0 },
+  ]) {
+    assert.equal(placementCheck(items, f.kind)(f), '')
+    items.push(f)
+  }
+  const sofa = activity('sit', 0, null, items)
+  const lamp = { kind: 5, x: sofa.at[0], z: sofa.at[1], rot: 0 }
+  assert.ok(fits(lamp, items))
+  const validate = placementCheck(items, 5)
+  assert.match(validate(lamp), /Terrasse/)
+  // At z=8.25 the terrace threshold is clear but the seat approach isn't.
+  lamp.z = 8.25
+  assert.ok(fits(lamp, items))
+  assert.match(validate(lamp), /Wohnsofa/)
 })

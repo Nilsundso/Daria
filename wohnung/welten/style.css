@@ -712,3 +712,7 @@ body.eye #camera button[aria-label='Kamerawinkel'] {
 .stock select {
   max-width: 60%;
 }
+#builder [data-placement='blocked'] {
+  color: #983b2d;
+  font-weight: 650;
+}

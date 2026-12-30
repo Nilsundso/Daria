@@ -16,7 +16,7 @@ import {
   pine,
 } from '../model.js'
 import { button, $, toast } from '../interface.js'
-import { catalog, fits, history, dimensions } from './plan.js'
+import { catalog, placementCheck, history, dimensions } from './plan.js'
 import { local } from './save.js'
 import { field } from './menu.js'
 
@@ -123,7 +123,9 @@ export function furnish(ctx, finishes, fixtures) {
     snap = true,
     ghost,
     objects = [],
-    stamp
+    stamp,
+    check,
+    reason = ''
   const home = () => ({
     furniture: local.furniture,
     wallpaper: local.wallpaper,
@@ -149,6 +151,7 @@ export function furnish(ctx, finishes, fixtures) {
   function reset() {
     drop(ghost)
     ghost = null
+    check = null
     draft = null
     index = -1
     objects.forEach((g) => (g.visible = true))
@@ -183,27 +186,33 @@ export function furnish(ctx, finishes, fixtures) {
       ctx.camera,
     )
     const p = ray.ray.intersectPlane(plane, new T.Vector3())
-    if (!p || !draft) return
+    if (!p || !draft) return false
     const unit = snap ? 4 : 100
     draft.x = Math.round(p.x * unit) / unit
     draft.z = Math.round(p.z * unit) / unit
     move()
+    return true
   }
-  const valid = () =>
-    fits(
-      draft,
-      local.furniture
-        .filter((_, i) => i !== index)
-        .concat(local.layout.filter((f) => f.kind !== draft.kind)),
-      ctx.people?.(),
-    )
   function move() {
     ghost.position.set(draft.x, 0.05, draft.z)
     ghost.rotation.y = (draft.rot * Math.PI) / 2
-    stamp.material.color.set(valid() ? 0x207953 : 0xca3526)
+    reason = check(draft, ctx.people?.())
+    stamp.material.color.set(reason ? 0xca3526 : 0x207953)
+    feedback()
+  }
+  function feedback() {
+    const tip = kit.querySelector('[data-placement]')
+    if (!tip) return
+    const text = reason || 'Tippe zum Platzieren auf die freie Stelle.'
+    if (tip.textContent !== text) tip.textContent = text
+    tip.dataset.placement = reason ? 'blocked' : 'free'
   }
   function preview() {
     drop(ghost)
+    const items = local.furniture
+      .filter((_, i) => i !== index)
+      .concat(local.layout.filter((f) => f.kind !== draft.kind))
+    check = placementCheck(items, draft.kind)
     if (draft.kind >= 12) {
       const g = fixtures.get(draft.kind).g
       ghost = g.clone(true)
@@ -279,8 +288,10 @@ export function furnish(ctx, finishes, fixtures) {
           controls()
         })
       const tip = document.createElement('p')
-      tip.textContent = 'Tippe zum Platzieren auf eine freie Stelle. Rot markiert belegte Flächen.'
+      tip.dataset.placement = ''
+      tip.setAttribute('role', 'status')
       kit.append(tip)
+      feedback()
     } else {
       const input = document.createElement('input')
       input.type = 'search'
@@ -353,9 +364,9 @@ export function furnish(ctx, finishes, fixtures) {
       toggle(true)
     }
     if (draft) {
-      center(e)
-      if (!valid()) {
-        toast('Hier ist kein Platz.')
+      if (!center(e)) return true
+      if (reason) {
+        toast(reason)
         return true
       }
       if (draft.kind >= 12) {

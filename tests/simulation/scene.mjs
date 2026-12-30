@@ -215,6 +215,16 @@ if (id === 'zuhause') {
   assert.equal(local.layout.length, 3)
   command('#builder', 'Wiederholen')
   assert.equal(local.layout.length, 0)
+  command('#builder', 'Raumteiler')
+  const entrance = new T.Vector3(1, 0, 0.5).project(ctx.camera)
+  ctx.interact(1, null, {
+    clientX: ((1 + entrance.x) * innerWidth) / 2,
+    clientY: ((1 - entrance.y) * innerHeight) / 2,
+  })
+  assert.equal(local.furniture.length, 0)
+  assert.match($('#builder [data-placement="blocked"]').textContent, /Wohnzimmer/)
+  assert.equal(parse(seen.get(prefix + 'auto')).worlds.traum.furniture.length, 0)
+  command('#builder', 'Abbrechen')
   command('#builder', 'Hocker')
   const v = new T.Vector3(0, 0, 2).project(ctx.camera)
   ctx.interact(1, null, {

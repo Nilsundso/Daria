@@ -1,5 +1,6 @@
 // Rectangles in the apartment's x,z axes. The two openings to the kitchen
 // and terrace, and the bedroom, bath and utility doors stay walkable.
+const scale = 5
 const zones = [
   [-5.91, 0.1, 1.97, 7.8],
   [1.8, 2.81, 6.18, 7.65],
@@ -112,18 +113,18 @@ export function fits(f, items, people = []) {
       !people.some((p) => inside(r, p[0], p[2], 0.25)),
   )
 }
-function floorCheck(items) {
-  // Allocate obstacle rectangles once for each route, outside the BFS loop.
-  const barriers = staticObstacles(items).concat(
-    items.filter((f) => f.kind !== 11).flatMap(footprint),
-  )
-  const doors = items.filter((f) => f.kind === 11).map((f) => ({ f, r: bounds(f) }))
+function blocksPassage(f, r, x, z) {
+  return f.kind === 11
+    ? inside(r, x, z, 0.18) && Math.abs(f.rot % 2 ? f.z - z : f.x - x) >= 0.59
+    : inside(r, x, z, 0.178)
+}
+function floorCheck(items, draft) {
+  const barriers = staticObstacles(items, draft)
+  const moving = items.flatMap((f) => footprint(f).map((r) => ({ f, r })))
   return (x, z) =>
     zones.some((r) => inside(r, x, z)) &&
     !barriers.some((r) => inside(r, x, z, 0.178)) &&
-    !doors.some(
-      ({ f, r }) => inside(r, x, z, 0.18) && Math.abs(f.rot % 2 ? f.z - z : f.x - x) >= 0.59,
-    )
+    !moving.some(({ f, r }) => blocksPassage(f, r, x, z))
 }
 export function walkable(x, z, items = []) {
   return floorCheck(items)(x, z)
@@ -152,8 +153,7 @@ export function clearSpot(x, z, items, other) {
 // Four neighbours prevent cutting through diagonal corners. Collapse straight runs.
 export function route(from, to, items = []) {
   const valid = floorCheck(items)
-  const scale = 5,
-    snap = (v) => Math.round(v * scale)
+  const snap = (v) => Math.round(v * scale)
   const [x, z] = from.map(snap),
     [tx, tz] = to.map(snap)
   if (![x, z, tx, tz].every(Number.isFinite) || !valid(tx / scale, tz / scale)) return null
@@ -280,22 +280,120 @@ export function activity(key, i, where, layout = []) {
 
 // Local +Z points away from the backrest. Approach from the front or an
 // accessible side so a seat next to a wall can still be used.
-export function seatAction(f, i, key, items, from) {
+function seating(f, i) {
   const yaw = (f.rot * Math.PI) / 2,
     c = Math.cos(yaw),
     s = Math.sin(yaw)
   const dest = (x, z) => [f.x + x * c + z * s, f.z - x * s + z * c]
   const [, w, d] = dimensions(f),
     offset = f.kind === 2 ? (i ? 0.39 : -0.39) : 0
-  for (const [dx, dz] of [
-    [offset, d * 0.5 + 0.4],
-    [w * 0.5 + 0.4, 0.2],
-    [-w * 0.5 - 0.4, 0.2],
-  ]) {
-    const target = dest(dx, dz)
-    if (!route(from, target, items)) continue
-    const [x, z] = dest(offset, 0.046)
-    return { key, at: [...target, yaw], finish: [x, 0.37, z, yaw] }
+  const approaches = [
+    dest(offset, d * 0.5 + 0.4),
+    dest(w * 0.5 + 0.4, 0.2),
+    dest(-w * 0.5 - 0.4, 0.2),
+  ]
+  const [x, z] = dest(offset, 0.046)
+  return { approaches, finish: [x, 0.37, z, yaw] }
+}
+export function seatAction(f, i, key, items, from) {
+  const { approaches, finish } = seating(f, i)
+  const target = approaches.find((pos) => route(from, pos, items))
+  return target ? { key, at: [...target, finish[3]], finish } : null
+}
+
+// One flood fill per preview position. Reuse the background grid throughout a
+// drag. The padded border outside the house prevents wrapping between rows.
+const entries = [
+  ['Wohnzimmer', 1, 0],
+  ['Wohnzimmer', 1, 0.6],
+  ['Wohnzimmer', 1, -0.6],
+  ['Schlafzimmer', 0, -4.2],
+  ['Schlafzimmer', -0.6, -4.2],
+  ['Schlafzimmer', 0.6, -4.2],
+  ['Bad', 1, -6],
+  ['Bad', 1, -5.4],
+  ['Bad', 1, -6.6],
+  ['Hauswirtschaft', 3, 0],
+  ['Hauswirtschaft', 3, 0.6],
+  ['Hauswirtschaft', 3, -0.6],
+  ['Flur', 2.4, -5.2],
+  ['Flur', 2.8, -5.2],
+  ['Flur', 1.8, -5.2],
+  ['Terrasse', -4, 7.8],
+  ['Terrasse', -1.4, 7.8],
+  ['Terrasse', 0.8, 7.8],
+]
+const x0 = Math.floor(Math.min(...zones.map((z) => z[0])) * scale) - 1
+const z0 = Math.floor(Math.min(...zones.map((z) => z[1])) * scale) - 1
+const stride = Math.ceil(Math.max(...zones.map((z) => z[2])) * scale) - x0 + 2
+const rows = Math.ceil(Math.max(...zones.map((z) => z[3])) * scale) - z0 + 2
+function tile(x, z) {
+  const col = Math.round(x * scale) - x0,
+    row = Math.round(z * scale) - z0
+  if (col <= 0 || col >= stride - 1 || row <= 0 || row >= rows - 1) return -1
+  return col + row * stride
+}
+const neighbours = [-1, 1, -stride, stride]
+export function placementCheck(items, kind) {
+  const size = stride * rows,
+    base = new Uint8Array(size),
+    seen = new Uint8Array(size),
+    queue = new Uint16Array(size)
+  const open = floorCheck(items, { kind })
+  for (let z = 1; z < rows - 1; z++)
+    for (let x = 1; x < stride - 1; x++)
+      if (open((x + x0) / scale, (z + z0) / scale)) base[z * stride + x] = 1
+
+  return (draft, people = []) => {
+    if (draft.kind !== kind || !fits(draft, items, people)) return 'Hier ist kein Platz.'
+    const layout = items.concat(draft)
+    seen.set(base)
+    for (const r of footprint(draft))
+      for (let z = Math.floor((r[1] - 0.18) * scale); z <= Math.ceil((r[3] + 0.18) * scale); z++)
+        for (let x = Math.floor((r[0] - 0.18) * scale); x <= Math.ceil((r[2] + 0.18) * scale); x++)
+          if (blocksPassage(draft, r, x / scale, z / scale)) seen[(z - z0) * stride + x - x0] = 0
+    const start = tile(1, 0)
+    if (!seen[start]) return 'Bitte den Durchgang zum Wohnzimmer frei lassen.'
+    seen[start] = 2
+    queue[0] = start
+    let tail = 1
+    for (let i = 0; i < tail; i++) {
+      const origin = queue[i]
+      for (const delta of neighbours) {
+        const next = origin + delta
+        if (seen[next] !== 1) continue
+        queue[tail++] = next
+        seen[next] = 2
+      }
+    }
+    const reachable = ([x, z]) => seen[tile(x, z)] === 2
+    for (const [name, x, z] of entries)
+      if (!reachable([x, z])) return 'Der Weg ist versperrt · ' + name
+    for (const p of people) {
+      const cell = tile(p[0], p[2])
+      // A person between two grid nodes can start from either adjacent spot,
+      // as in route(). A truly isolated start must remain reachable.
+      if (cell < 0 || (seen[cell] !== 2 && !neighbours.some((d) => seen[cell + d] === 2)))
+        return 'Hier wäre eine Figur eingeschlossen.'
+    }
+    for (const [key, name] of [
+      ['sleep', 'Bett'],
+      ['sit', 'Wohnsofa'],
+      ['cook', 'Herd'],
+      ['wash', 'Dusche'],
+      ['wc', 'Toilette'],
+      ['brush', 'Waschbecken'],
+    ]) {
+      for (let i = 0; i < 2; i++)
+        if (!reachable(activity(key, i, null, layout).at))
+          return 'Der Zugang ist versperrt · ' + name
+    }
+    for (const seat of layout)
+      if (seat.kind <= 2) {
+        for (let i = 0; i < (seat.kind === 2 ? 2 : 1); i++)
+          if (!seating(seat, i).approaches.some(reachable))
+            return 'Kein freier Zugang · ' + dimensions(seat)[0]
+      }
+    return ''
   }
-  return null
 }
