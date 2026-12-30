@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { armContact, stepPose } from './contacts.js'
+import { armContact, stepPose, solveSteps } from './contacts.js'
+import { seated } from './orders.js'
 import { ball, box, cyl, group, ring, rod, moving, batch, shadow, material } from '../model.js'
 const { sin, cos, PI } = Math
 // Y, half width, depth and forward offset of each horizontal cross-section.
@@ -584,18 +585,21 @@ export function avatar(person, style, marker = false) {
   const stride = Math.min(0.55 / root.scale.y, leg * 0.78)
   let phase = 0,
     motion = 0
-  function pose(t, dt, speed, act = 'idle', progress = 0) {
+  function pose(t, dt, speed, act = 'idle', progress = 0, frame = null) {
     const moving = speed > 0.00001
     phase = (phase + (dt * speed) / (stride * root.scale.y)) % 2
     const weight = dt > 0 ? Math.min(1, dt * 11) : 1
     motion = T.MathUtils.lerp(motion, moving ? 1 : 0, weight)
     const dance = act === 'dance',
-      sit = ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(act)
+      sit = seated(act)
     const sleep = act === 'sleep',
       wave = act === 'wave',
       reach = ['cook', 'water', 'wash', 'pet', 'drink', 'brush', 'eat'].includes(act)
-    const blend =
-      act === 'idle' ? 0 : T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19)
+    const blend = frame
+      ? frame.weight
+      : act === 'idle'
+      ? 0
+      : T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19)
     const swing = cos(phase * PI) * motion * 0.52
     book.visible = act === 'read' && blend > 0.45
     pad.visible = act === 'play' && blend > 0.45
@@ -660,6 +664,13 @@ export function avatar(person, style, marker = false) {
         fore.rotation.z *= blend
       }
     }
+    if (frame) {
+      torso.rotation.x += frame.lean
+      head.rotation.x -= frame.lean * 0.4
+      halo.visible = false
+      solveSteps(legs, root.scale.y, upper, lower, frame)
+      return
+    }
     if (!block) {
       stepPose(legs, body, upper, lower, phase, stride, motion, ankle)
     }
@@ -688,11 +699,16 @@ export function avatar(person, style, marker = false) {
     active,
     head,
     hands,
+    dimensions: {
+      scale: root.scale.y,
+      width: 0.107 * chest * root.scale.y,
+      upper: upper * root.scale.y,
+      lower: lower * root.scale.y,
+      ankle: ankle * root.scale.y,
+    },
     support(key) {
       if (key === 'sleep') return (hip - 0.15) * root.scale.y
-      return ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(key)
-        ? (hip - upper - 0.096) * root.scale.y
-        : 0
+      return seated(key) ? (hip - upper - 0.096) * root.scale.y : 0
     },
     dispose() {
       root.removeFromParent()

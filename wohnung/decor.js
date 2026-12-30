@@ -163,6 +163,7 @@ export function chair(p, x, z, a = 0, c = sage, game = false) {
     box(g, 0, 1.38, 0.18, 0.51, 0.22, 0.15, 0x846daf, 0.07)
     for (const i of [-1, 1]) box(g, i * 0.38, 0.7, 0, 0.1, 0.25, 0.49, ink, 0.05)
   }
+  return g
 }
 export function shelf(p, x, z, w = 1.38) {
   const g = group(p, x, 0, z)

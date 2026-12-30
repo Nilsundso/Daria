@@ -420,8 +420,12 @@ function salon(p) {
   lamp(p, -1.249, 0.577, 0, true)
   const dining = table(p, 0.723, 5.847, 2.269, 1.11, 0.963, honey)
   dining.userData.action = 'date'
+  rooms[1].chairs = []
   for (const a of [-1, 1])
-    for (const s of [-1, 1]) chair(dining, s * 0.536, a * 0.89, a === 1 ? 0 : pi, linen)
+    for (const s of [-1, 1]) {
+      const seat = chair(dining, s * 0.536, a * 0.89, a === 1 ? 0 : pi, linen)
+      if (s === -1) rooms[1].chairs.push(moving(seat))
+    }
   bouquet(dining, 0, 0.963, 0, 0.84)
   const on = { on: true, design: { level: 1, tint: '#ffbc65' } }
   lights.push(on)

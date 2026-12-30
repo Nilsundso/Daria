@@ -100,10 +100,41 @@ export function stepPose(legs, body, upper, lower, phase, stride, amount, ankle)
     const knee = Math.acos(
       clamp((drop ** 2 + z ** 2 - upper ** 2 - lower ** 2) / (2 * upper * lower), -1, 1),
     )
-    thigh.rotation.z = 0
+    thigh.rotation.set(0, 0, 0)
+    foot.quaternion.identity()
     thigh.rotation.x =
       -Math.atan2(z, drop) - Math.atan2(lower * Math.sin(knee), upper + lower * Math.cos(knee))
     shin.rotation.x = knee
     foot.rotation.x = -(thigh.rotation.x + knee)
+  }
+}
+
+const up = new V(0, 1, 0)
+const facing = new T.Quaternion()
+// First rotate the plane of the knee towards the lateral ankle offset.
+// Solve within that plane and counter-rotate the shoe to keep it level.
+export function solveSteps(legs, scale, upper, lower, frame) {
+  const c = Math.cos(frame.yaw),
+    s = Math.sin(frame.yaw)
+  for (const [i, { thigh, shin, foot }] of legs.entries()) {
+    const target = frame.feet[i]
+    const dx = target.x - frame.x,
+      dz = target.z - frame.z
+    const x = (c * dx - s * dz) / scale - thigh.position.x
+    const z = (s * dx + c * dz) / scale
+    const drop = (frame.height - target.y) / scale
+    const h = Math.hypot(x, drop)
+    const knee = Math.acos(
+      clamp((h * h + z * z - upper * upper - lower * lower) / (2 * upper * lower), -1, 1),
+    )
+    const angle =
+      -Math.atan2(z, h) - Math.atan2(lower * Math.sin(knee), upper + lower * Math.cos(knee))
+    thigh.rotation.set(angle, 0, Math.atan2(x, drop), 'ZXY')
+    shin.rotation.x = knee
+    foot.quaternion
+      .copy(thigh.quaternion)
+      .multiply(shin.quaternion)
+      .invert()
+      .multiply(facing.setFromAxisAngle(up, target.yaw - frame.yaw))
   }
 }

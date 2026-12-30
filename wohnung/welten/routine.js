@@ -1,5 +1,5 @@
 import { walkingGrid, activity, seatAction } from './plan.js'
-import { duration } from './orders.js'
+import { duration, seated } from './orders.js'
 import { planWalks } from './walking.js'
 
 const point = (path, i) => path[Math.min(path.length - 1, i)]
@@ -29,7 +29,9 @@ export function routine(actors, items, events = {}) {
         // Reverse the entry blend or finish the exit already in progress.
         // Leave the next action intact, even when stopping a shared activity.
         item.cancelled = true
-        item.elapsed = Math.max(item.elapsed, duration(item) - item.elapsed, duration(item) * 0.81)
+        const exit = seated(item.key) ? 0.72 : 0.81
+        item.elapsed = Math.max(item.elapsed, duration(item) - item.elapsed, duration(item) * exit)
+        item.progress = item.elapsed / duration(item)
         return true
       })
     }
@@ -140,7 +142,7 @@ export function routine(actors, items, events = {}) {
       }
       if (!q.started && (!ready[i] || (q.sync && !ready[1 - i]))) {
         a.status = enRoute ? (trip.targets[i] && trip.hold !== i ? 'walk' : 'yield') : 'wait'
-        if (ready[i]) a.p[3] = q.at[2]
+        if (ready[i] && !seated(q.key)) a.p[3] = q.at[2]
         continue
       }
       if (q.key === 'go') {
@@ -151,7 +153,7 @@ export function routine(actors, items, events = {}) {
       if (!q.started) {
         q.started = true
         q.elapsed = 0
-        a.p[3] = q.at[2]
+        if (!seated(q.key)) a.p[3] = q.at[2]
         events.begin?.(a, q)
       }
       a.status = q.cancelled ? 'stop' : 'active'

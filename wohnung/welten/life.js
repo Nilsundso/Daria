@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { game, local, world } from './save.js'
-import { scene, state, walls } from '../model.js'
+import { scene, state, walls, rooms } from '../model.js'
 import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
@@ -9,7 +9,8 @@ import { portrait } from './portrait.js'
 import { joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
-import { verbs, captureAgenda } from './orders.js'
+import { verbs, captureAgenda, seated } from './orders.js'
+import { approach } from './seating.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
@@ -180,8 +181,10 @@ export function initLife(ctx) {
   function clear() {
     flow.clear()
     actors.forEach((a) => {
+      moveChair(a.i)
       if (a.rig) {
         a.rig.root.position.fromArray(a.p)
+        a.rig.root.rotation.y = a.p[3]
         a.rig.pose(0, 0, 0)
       }
     })
@@ -437,12 +440,27 @@ export function initLife(ctx) {
     id === 'person0' || id === 'person1'
       ? game.avatars[+id.slice(-1)].name
       : targets[id]?.[0] || mode.label?.(id)
+  function moveChair(i, distance = 0) {
+    const chair = rooms[1].chairs?.[i]
+    if (chair) chair.position.z = (i ? 1 : -1) * (0.89 + distance)
+  }
   function animate(a, dt, t) {
     const q = a.queue[0],
       p = a.p,
       root = a.rig.root
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
+    if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
+    if (q?.started && q.finish && seated(action)) {
+      const m = a.rig.dimensions
+      const frame = approach(p, q.finish, progress, action === 'dine', m)
+      moveChair(a.i, frame.chair)
+      root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+      root.rotation.y = frame.yaw
+      a.rig.pose(t, dt, 0, action, progress, frame)
+      return
+    }
+    moveChair(a.i)
     const blend =
       q?.started && q.finish ? T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19) : 0
     const yaw = blend ? p[3] + turn(p[3], q.finish[3]) * blend : p[3]
@@ -454,7 +472,6 @@ export function initLife(ctx) {
     }
     if (dt) root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
     else root.rotation.y = yaw
-    if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     a.rig.pose(t, dt, dt ? a.distance / dt : 0, action, progress)
   }
   let elapsed = 0
@@ -467,7 +484,7 @@ export function initLife(ctx) {
       joinHands(
         actors[0].rig,
         actors[1].rig,
-        T.MathUtils.smoothstep(progress, 0.13, 0.29),
+        T.MathUtils.smoothstep(progress, shared.key === 'hug' ? 0.175 : 0.13, 0.29),
         shared.key === 'hug',
       )
     }

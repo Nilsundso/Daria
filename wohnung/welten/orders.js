@@ -19,6 +19,7 @@ export const verbs = {
   drink: ['Trinken', 0],
 }
 export const duration = (q) => (q.key === 'sleep' ? 14 : 7)
+export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(key)
 const pairs = new Set(['sit', 'cook', 'dine', 'dance', 'play', 'sleep', 'hold', 'hug'])
 const seats = new Set(['sit', 'read', 'play'])
 

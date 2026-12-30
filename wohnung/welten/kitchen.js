@@ -154,7 +154,7 @@ function table() {
   function animate(a, q) {
     const { pos, food, spoon } = bowls[a.i]
     const f = q?.progress || 0
-    const blend = mix(Math.min(f, 1 - f), 0.15, 0.25)
+    const blend = mix(Math.min(f, 1 - f), 0.19, 0.275)
     spoon.g.visible = blend > 0.65
     food.scale.setScalar(1 - 0.12 * mix(f, 0.2, 0.9))
     food.position.y = 0.106 - 0.003 * mix(f, 0.2, 0.9)

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 process.argv[2] ??= 'traum'
 const { ctx, command, render, game, local, dialog, $, all, id, T, scene, at, prefix, seen, parse } =
   await import('./setup.mjs')
+const { rooms } = await import('../../wohnung/model.js')
 const select = (name) => command('#life', name)
 const queue = () => select('Tagesablauf')
 const choose = (obj, label) => {
@@ -156,7 +157,11 @@ roots.forEach((root, i) =>
 game.needs.forEach((n) => (n[0] = 10))
 choose('supper', 'Zusammen essen')
 wait(() => phase() === 'active')
-render(20)
+const chairDistance = () => rooms[1].chairs.map((c) => Math.abs(c.position.z))
+render(8)
+assert.deepEqual(chairDistance(), [1.29, 1.29])
+render(12)
+assert.deepEqual(chairDistance(), [0.89, 0.89])
 utensils('Esslöffel', [0.187, 0.187])
 assert.ok(ctx.save())
 const saved = parse(seen.get(prefix + 'auto')).worlds[id]
@@ -166,7 +171,10 @@ queue()
 assert.ok(!$('main [aria-label="Zusammen essen"]'))
 command('.routine', '1. Essen abbrechen')
 dialog.close()
-render(20)
+render(8)
+assert.deepEqual(chairDistance(), [1.29, 1.29])
+render(12)
+assert.deepEqual(chairDistance(), [0.89, 0.89])
 assert.equal(local.dinners, 1)
 assert.equal(game.bond, 2)
 assert.ok(game.needs.every((n) => n[0] <= 10))
