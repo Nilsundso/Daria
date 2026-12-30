@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { plate, ingredients } from './dishes.js'
 import {
   ball,
   box,
@@ -62,7 +63,7 @@ function contents(parent, radius, y, salad = false) {
   }
   return food
 }
-function tool(parent, name, length, wood) {
+function tool(parent, name, length, wood, fork = false, spatula = false) {
   // The endpoint is the spoon bowl. The centre of the grip lies exactly
   // 'length' metres from that endpoint regardless of the character's scale.
   const g = moving(group(parent))
@@ -71,7 +72,14 @@ function tool(parent, name, length, wood) {
   rod(g, [0, 0, 0], [0, length + 0.062, 0], wood ? 0.014 : 0.009, color)
   cyl(g, 0, length, 0, wood ? 0.023 : 0.015, 0.131, wood ? walnut : teal, wood ? 0.018 : 0.012)
   ring(g, 0, length + 0.041, 0, wood ? 0.022 : 0.014, 0.003, gold)
-  ball(g, 0, 0, 0, wood ? 0.048 : 0.033, wood ? 0.066 : 0.044, wood ? 0.016 : 0.011, color)
+  if (spatula) {
+    box(g, 0, 0, 0, 0.091, 0.119, 0.012, 0x354948, 0.005)
+    for (let i = -1; i <= 1; i++) box(g, 0.02 * i, 0, 0, 0.008, 0.074, 0.014, 0x22302f, 0.003)
+  } else if (fork) {
+    box(g, 0, 0.022, 0, 0.046, 0.021, 0.009, color, 0.004)
+    for (let i = 0; i < 4; i++)
+      box(g, (i - 1.5) * 0.013, -0.009, 0, 0.006, 0.051, 0.007, color, 0.002)
+  } else ball(g, 0, 0, 0, wood ? 0.048 : 0.033, wood ? 0.066 : 0.044, wood ? 0.016 : 0.011, color)
   function place(palm, end) {
     const direction = near.subVectors(palm, end).normalize()
     g.position.copy(palm).addScaledVector(direction, -length)
@@ -79,17 +87,21 @@ function tool(parent, name, length, wood) {
   }
   return { g, place }
 }
-function worktop(i) {
+function worktop(i, recipe) {
   const salad = i === 1,
     pos = salad ? new V(3.77, 1.094, 3.54) : new V(5.565, 1.132, 5.336)
-  const root = layer(0, salad ? 'Salatschüssel' : 'Suppentopf', 'cooking')
+  const pan = !salad && recipe === 'pancakes'
+  const root = layer(0, salad ? 'Salatschüssel' : pan ? 'Pfanne' : 'Suppentopf', 'cooking')
   const bowl = group(root, ...pos.toArray())
-  const h = salad ? 0.157 : 0.241,
+  const h = salad ? 0.157 : pan ? 0.076 : 0.241,
     r = salad ? 0.203 : 0.238
   cyl(bowl, 0, h * 0.46, 0, r * (salad ? 0.54 : 0.85), h * 0.92, salad ? teal : copper, r, 40)
+  if (pan) discPan(bowl, r, h)
   ring(bowl, 0, h * 0.93, 0, r, 0.014, ivory)
   ring(bowl, 0, h * 0.76, 0, r * 0.97, 0.005, gold)
-  const food = contents(bowl, r * 0.965, h * 0.94, salad)
+  const food = recipe
+    ? ingredients(bowl, recipe, r * 0.965, h * 0.94, salad)
+    : contents(bowl, r * 0.965, h * 0.94, salad)
   if (salad) {
     box(bowl, 0, 0.009, 0, 0.788, 0.025, 0.411, honey, 0.012)
     for (let n = 0; n < 3; n++) {
@@ -105,14 +117,21 @@ function worktop(i) {
       )
       ball(bowl, 0.268 + n * 0.033, 0.12, 0.131 - n * 0.105, 0.022, 0.008, 0.024, pine)
     }
-  } else {
+  } else if (!pan) {
     for (const z of [-1, 1]) {
       rod(bowl, [0, h * 0.72, 0.216 * z], [0, h * 0.72, 0.33 * z], 0.029, walnut)
       cyl(bowl, 0, h * 0.72, 0.31 * z, 0.029, 0.064, gold)
     }
-    ring(bowl, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
+    if (recipe !== 'raspberry') ring(bowl, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
   }
-  const spoon = tool(root, 'Kochlöffel-' + i, salad ? 0.312 : 0.383, true)
+  const spoon = tool(
+    root,
+    pan ? 'Pfannenwender' : 'Kochlöffel-' + i,
+    salad ? 0.312 : 0.383,
+    true,
+    false,
+    pan,
+  )
   finish(root)
   function animate(rig, q) {
     const f = q.progress,
@@ -128,36 +147,68 @@ function worktop(i) {
       ? new V(3.605 + Math.cos(a) * 0.093, 1.376 + 0.055 * Math.sin(a), 3.832 + Math.sin(a) * 0.056)
       : new V(5.267 + 0.058 * Math.cos(a), 1.525 + 0.042 * Math.sin(a), 5.18 + 0.094 * Math.sin(a))
     const rest = salad ? new V(4.033, 1.152, 3.76) : new V(5.397, 1.323, 5.652)
+    if (pan) {
+      const lift = mix(f, 0.41, 0.49) * (1 - mix(f, 0.49, 0.59))
+      tip.set(pos.x - 0.146 + lift * 0.07, pos.y + h + 0.041 + lift * 0.137, pos.z - 0.066)
+      target.set(5.187, 1.42 + lift * 0.177, 5.17)
+      rest.set(5.391, 1.25, 5.619)
+    }
     rig.hands[0].reach(rest, blend)
     rig.hands[1].reach(target, blend)
     rig.head.rotation.x += 0.26 * blend
     spoon.g.visible = blend > 0.8
     if (spoon.g.visible) spoon.place(rig.hands[1].palm(), tip)
-    food.rotation.y = (salad ? 0.18 * Math.sin(a) : a * 0.23) * blend
-    food.position.y = h * 0.94 + (salad ? 0.01 : 0.003) * Math.sin(a) * blend
+    if (pan) {
+      // One half-turn on a 460 ms arc, evaluated from the shared clock.
+      const flight = T.MathUtils.clamp((t - 3.34) / 0.46, 0, 1)
+      food.rotation.z = -Math.PI * flight
+      food.position.y = h + 0.014 + 0.5 * 9.81 * 0.46 ** 2 * flight * (1 - flight)
+    } else {
+      food.rotation.y = (salad ? 0.18 * Math.sin(a) : a * 0.23) * blend
+      food.position.y = h * 0.94 + (salad ? 0.01 : 0.003) * Math.sin(a) * blend
+    }
   }
-  return { root, animate }
+  return { root, animate, recipe }
 }
-function table() {
+function discPan(g, r, h) {
+  cyl(g, 0, h - 0.006, 0, r * 0.98, 0.012, 0x354048, r * 0.98, 40)
+  rod(g, [-0.11, h, 0.163], [-0.208, h + 0.055, 0.318], 0.026, walnut)
+  ring(g, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
+}
+function table(recipe, surface) {
   const root = layer(1, 'Essen für zwei', 'supper')
   const bowls = [0, 1].map((i) => {
-    const pos = new V(0.183, 1.015, i ? 6.15 : 5.53)
+    const pos = new V(0.183, surface, i ? 6.15 : 5.53)
     const g = group(root, ...pos.toArray())
+    if (recipe) {
+      g.rotation.y = i ? 0 : Math.PI
+      const dish = plate(g, recipe)
+      const spoon = tool(
+        root,
+        (dish.fork ? 'Essgabel-' : 'Esslöffel-') + i,
+        0.187,
+        false,
+        dish.fork,
+      )
+      return { pos, spoon, ...dish }
+    }
     cyl(g, 0, 0.053, 0, 0.101, 0.1, teal, 0.155, 32)
     ring(g, 0, 0.105, 0, 0.154, 0.009, ivory)
     ring(g, 0, 0.031, 0, 0.119, 0.004, gold)
     const food = contents(g, 0.149, 0.106)
     const spoon = tool(root, 'Esslöffel-' + i, 0.187, false)
-    return { pos, food, spoon }
+    return { pos, food, spoon, y: 0.106, bite: 0.148 }
   })
   finish(root)
   function animate(a, q) {
-    const { pos, food, spoon } = bowls[a.i]
+    const { pos, food, spoon, y, bite: biteHeight } = bowls[a.i]
     const f = q?.progress || 0
     const blend = mix(Math.min(f, 1 - f), 0.19, 0.275)
     spoon.g.visible = blend > 0.65
-    food.scale.setScalar(1 - 0.12 * mix(f, 0.2, 0.9))
-    food.position.y = 0.106 - 0.003 * mix(f, 0.2, 0.9)
+    const eaten = mix(f, 0.28, 0.8)
+    const scale = 1 - (recipe === 'raspberry' ? 0.04 : 0.12) * eaten
+    food.scale.setScalar(scale)
+    food.position.y = y - 0.003 * eaten
     if (!blend) return
     const rig = a.rig,
       dir = a.i ? -1 : 1
@@ -166,23 +217,39 @@ function table() {
     const mouth = rig.head.localToWorld(new V(0, -0.134, 0.256))
     const tip = point
       .copy(pos)
-      .add(new V(0.042 * dir, 0.148, -0.052 * dir))
+      .add(new V(0.037 * dir, y + (biteHeight - y) * scale, -0.034 * dir))
       .lerp(mouth, bite)
     tip.y += 0.043 * Math.sin(bite * Math.PI)
     const target = tip
       .clone()
       .add(new V(0.125 * dir, 0.085 - 0.149 * bite, (-0.11 + 0.239 * bite) * dir))
     rig.hands[1].reach(target, blend)
-    rig.hands[0].reach(new V(pos.x - 0.19 * dir, 1.035, pos.z - 0.137 * dir), blend)
+    rig.hands[0].reach(new V(pos.x - 0.19 * dir, pos.y + 0.044, pos.z - 0.137 * dir), blend)
     spoon.place(rig.hands[1].palm(), tip)
   }
-  return { root, animate }
+  return { root, animate, recipe }
+}
+
+// Each finished batch owns its merged buffers. The source geometries
+// and the shared paint are kept by model.js for the next order.
+function station(previous, recipe, create) {
+  if (previous && previous.recipe === recipe) return previous
+  const next = create(recipe)
+  if (previous) {
+    previous.root.removeFromParent()
+    previous.root.traverse((m) => {
+      if (m.isMesh) m.geometry.dispose()
+    })
+  }
+  state.shadows = true
+  return next
 }
 
 // Allocate each station only on first use. While a menu, a paused game
 // or a different world owns the clock, no independent time source runs.
-export function kitchen(mode) {
+export function kitchen(mode, surface) {
   const stations = []
+  const serve = (id) => table(id, surface)
   let dinner
   function show(root, on) {
     if (root && root.visible !== on) {
@@ -190,15 +257,15 @@ export function kitchen(mode) {
       state.shadows = true
     }
   }
-  return (actors, served) => {
-    if (served && !dinner) dinner = table()
+  return (actors, served, recipe) => {
+    if (served) dinner = station(dinner, recipe, serve)
     show(dinner?.root, served)
     for (const a of actors) {
       const q = a.queue[0]
       const cooking = !!q?.started && q.key === 'cook' && q.progress > 0.03 && q.progress < 0.97
       if (a.i === 0) show(mode.pot, !cooking)
       if (cooking) {
-        stations[a.i] ??= worktop(a.i)
+        stations[a.i] = station(stations[a.i], q.recipe, (id) => worktop(a.i, id))
         stations[a.i].animate(a.rig, q)
       }
       show(stations[a.i]?.root, cooking)

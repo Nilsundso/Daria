@@ -41,7 +41,7 @@ export function initLife(ctx) {
     p: walkable(p[0], p[2], obstacles()) ? [p[0], 0, p[2], p[3]] : [-i, 0, 3.55, 0],
     rig: null,
   }))
-  const drawKitchen = kitchen(mode)
+  const drawKitchen = kitchen(mode, world === 'traum' ? 1.015 : 0.963)
   const reserved = () => actors[0].queue.filter((q) => q.key === 'dine').length
   const dinnersLeft = () => (local.dinners || 0) - reserved()
   function taskName(q, index = 0) {
@@ -79,7 +79,10 @@ export function initLife(ctx) {
       game.bond = Math.min(99999, game.bond + 1)
       if (q.key === 'cook') {
         if (!storeDinner(local, q.recipe)) return toast('Kein Platz für weitere Mahlzeiten.')
-        toast((recipeTitle(q.recipe) || 'Essen für zwei') + ' · Am Esstisch serviert')
+        toast(
+          (recipeTitle(q.recipe) || 'Essen für zwei') +
+            (local.dinners === 1 ? ' · Am Esstisch serviert' : ' · Fertig für später'),
+        )
       } else if (q.key === 'dine') {
         if (!eatDinner(local)) return
         for (const n of game.needs) n[0] = Math.min(100, n[0] + 56)

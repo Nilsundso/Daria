@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { recipeBook } from '../../wohnung/ideas.js'
 process.argv[2] ??= 'traum'
-const { ctx, command, game, local, dialog, $, all, id, scene, seen, prefix, parse } = await import(
-  './setup.mjs'
-)
+const { ctx, command, game, local, dialog, $, all, id, scene, seen, prefix, parse, T } =
+  await import('./setup.mjs')
+const { pick } = await import('../../wohnung/model.js')
 const state = () => {
   assert.ok(ctx.save())
   return parse(seen.get(prefix + 'auto')).worlds[id]
@@ -55,7 +55,22 @@ for (const [i, [key, { title }]] of entries.entries()) {
   assert.ok(agenda.every((queue) => queue[0].recipe === key))
   wait(() => $('#now').textContent === 'Kochen · ' + title)
   ctx.step(2.1)
+  for (const suffix of ['Zubereitung', 'Zutaten']) {
+    const food = scene.getObjectByName(title + ' · ' + suffix)
+    assert.ok(food?.children.some((o) => o.isMesh))
+  }
   assert.ok(state().agenda.every((queue) => queue[0].elapsed >= 2))
+  if (key === 'pancakes') {
+    const cake = scene.getObjectByName(title + ' · Zubereitung')
+    assert.ok(scene.getObjectByName('Pfannenwender').visible)
+    const start = cake.position.y
+    ctx.step(3.57 - state().agenda[0][0].elapsed)
+    assert.ok(Math.abs(cake.rotation.z + Math.PI / 2) < 0.00001)
+    assert.ok(cake.position.y > start + 0.25)
+    ctx.step(0.35)
+    assert.ok(Math.abs(cake.position.y - start) < 0.00001)
+    assert.equal(cake.rotation.z, -Math.PI)
+  }
   wait(() => game.bond === i + 1)
   assert.equal(state().dishes[i], key)
   assert.equal(local.dinners, i + 1)
@@ -67,16 +82,53 @@ assert.ok($('.routine').textContent.includes('Knusprige Bohnen-Wraps'))
 command('.routine', '1. Essen · Zitronen-Spaghetti abbrechen')
 assert.ok($('.routine').textContent.includes('Zitronen-Spaghetti'))
 dialog.close()
+const models = new Set()
+let released = 0
 for (const [i, [key, { title }]] of entries.entries()) {
   if (i) dine()
   wait(() => $('#now').textContent === 'Essen · ' + title)
   assert.equal(state().dishes[0], key)
-  assert.ok(scene.getObjectByName('Essen für zwei').visible)
+  const table = scene.getObjectByName('Essen für zwei')
+  assert.ok(table.visible)
+  const servings = table.getObjectsByProperty('name', title)
+  assert.equal(servings.length, 2)
+  table.updateWorldMatrix(true, true)
+  for (const meal of servings) {
+    const center = meal.parent.getWorldPosition(new T.Vector3())
+    assert.equal(center.y, id === 'traum' ? 1.015 : 0.963)
+    const ray = new T.Raycaster(center.add(new T.Vector3(0, 1, 0)), new T.Vector3(0, -1, 0))
+    const [hit] = ray.intersectObject(table, true)
+    assert.ok(hit)
+    assert.equal(pick(hit), 'supper')
+  }
+  const dish = servings[0].children.find((o) => o.isMesh)
+  const geometry = dish.geometry
+  assert.ok(geometry.attributes.position.array.every(Number.isFinite))
+  models.add([geometry.index.count, geometry.attributes.color.array.slice(0, 3)].join())
+  geometry.addEventListener('dispose', () => released++)
+  assert.equal(released, i)
   ctx.step(2.5)
+  const utensil = [
+    'lemon',
+    'wraps',
+    'peanut',
+    'gnocchi',
+    'flatbread',
+    'sweetPotato',
+    'pancakes',
+  ].includes(key)
+    ? 'Essgabel'
+    : 'Esslöffel'
+  for (const n of [0, 1]) assert.ok(table.getObjectByName(utensil + '-' + n)?.visible)
   wait(() => game.bond === entries.length + i + 1)
   assert.equal(local.dinners, entries.length - i - 1)
 }
 assert.equal(state().dishes, undefined)
+assert.equal(models.size, 12)
+assert.equal(released, 11)
 assert.equal(state().agenda, undefined)
 assert.ok(!scene.getObjectByName('Essen für zwei').visible)
-console.log(id, '12 filtered recipes, paired queues, cooking, cancellation and FIFO serving OK')
+console.log(
+  id,
+  '12 recipes, both stations, 24 servings, disposal, cancellation and FIFO serving OK',
+)
