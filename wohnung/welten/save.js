@@ -56,7 +56,7 @@ function validRoom(r) {
     && int(r.walls,0,3) && int(r.floor,0,3) && int(r.wallpaper,0,3) && int(r.selected,1,24)
     && [r.people,r.lamps,r.flight].every(bool)
     && [r.doors,r.lighting].every(a=>Array.isArray(a)&&a.length<=100&&a.every(bool))
-    && (!r.view || (numbers(r.view,8,4096) && int(r.view[0],-1,8) && r.view[7]>.01 && r.view[7]<=20))
+    && (r.view===null || (numbers(r.view,8,4096) && int(r.view[0],-1,8) && r.view[7]>.01 && r.view[7]<=20))
     && list(r.positions,2) && r.positions.every(p=>numbers(p,4,4096))
     && Array.isArray(r.furniture) && r.furniture.length<=100 && r.furniture.every(f=>
       int(f.kind,0,11) && numbers([f.x,f.z],2,20) && int(f.rot,0,3) && color(f.tint))
@@ -67,7 +67,7 @@ function validRoom(r) {
 }
 export function parse(raw){
   const s=JSON.parse(raw)
-  if (s?.version!==1 || !Object.hasOwn(worlds,s.preferred) || !Object.hasOwn(worlds,s.last)
+  if (s?.version!==1 || typeof s.preferred!=='string' || typeof s.last!=='string' || !Object.hasOwn(worlds,s.preferred) || !Object.hasOwn(worlds,s.last)
     || !list(s.avatars,2) || !s.avatars.every(validAvatar) || !int(s.active,0,1) ||
     !list(s.needs,2) || !s.needs.every(a=>numbers(a,6,100)&&a.every(n=>n>=0)) ||
     !bool(s.energy) || !bool(s.autonomy) || ![0,1,2,4].includes(s.speed) ||

@@ -33,6 +33,7 @@ import {
 } from './model.js'
 import { floor, plant, lamp, rug, table, chair, cup, heart, picture, pattern } from './decor.js'
 
+let design
 const wood = floor('#bd916e'),
   tile = floor('#62616a', true)
 const wallpaper = pattern('#3a3b6b', (c, n) => {
@@ -112,7 +113,7 @@ function chunk(id, x1, z1, x2, z2, surface = wood) {
     z = (z1 + z2) / 2
   const base = group(scene, x, 0, z, 0, id)
   box(base, 0, -0.39, 0, w + 0.09, 0.68, d + 0.09, walnut, 0.064)
-  box(base, 0, -0.072, 0, w, 0.144, d, surface)
+  box(base, 0, -0.072, 0, w, 0.144, d, design?.floor?.(id) || surface)
   if (rooms[id].furniture) return rooms[id].furniture
   const g = moving(group(scene, 0, 0, 0, 0, id))
   rooms[id].furniture = g
@@ -149,7 +150,7 @@ function wall(axis, line, from, to, side, openings = [], color = cream, interior
     cursor = at + w / 2
     const m = u(at)
     if (type === 'door' || type === 'glass') {
-      const key = { door: true, on: false }
+      const key = { door: true, on: false, x: vertical ? line : at, z: vertical ? at : line }
       box(g, m, 2.84, 0, w, 0.56, 0.17, color)
       box(g, m, 2.543, 0, w + 0.1, 0.098, 0.195, ash)
       for (const s of [-1, 1]) box(g, m + s * (w / 2 - 0.025), 1.26, 0, 0.07, 2.53, 0.21, ash)
@@ -188,6 +189,7 @@ function wall(axis, line, from, to, side, openings = [], color = cream, interior
     }
   }
   panel(cursor, to)
+  design?.wall?.(g,axis,line,from,to,openings,interior)
   return g
 }
 function shell() {
@@ -275,7 +277,7 @@ function flame(p, x, y, z) {
   })
 }
 function foliage(p, x, z) {
-  const g = group(p, x, 0, z)
+  const g = group(p, x, 0, z, 0, design ? "plant":undefined)
   cyl(g, 0, 0.277, 0, 0.274, 0.556, milk, 0.336)
   cyl(g, 0, 0.553, 0, 0.308, 0.018, walnut)
   cyl(g, 0, 1.31, 0, 0.048, 1.82, oak)
@@ -371,7 +373,9 @@ function salon(p) {
   box(speaker, 0, 0.16, 0.17, 0.363, 0.248, 0.021, oak)
   for (const s of [-1, 1]) ball(speaker, 0.092 * s, 0.163, 0.185, 0.077, 0.077, 0.023, ink)
   rug(p, -4, 2.24, 2.53, 3.68, '#839885', '#aeae83')
-  const sofa = group(p, -2.389, 0, 2.296, pi / 2, 'tv')
+  const sofa = group(p, -2.389, 0, 2.296, pi / 2, design ? 'sofa':'tv')
+  if(design) design.sofa(sofa)
+  else {
   shadow(sofa, 0, 0, 4.78, 2.27, 0.05)
   box(sofa, 0, 0.36, 0, 3.91, 0.488, 1.405, linen, 0.168)
   box(sofa, 0, 0.818, 0.51, 3.92, 1.197, 0.351, linen, 0.152)
@@ -392,6 +396,7 @@ function salon(p) {
       s === 1 ? sage : mauve,
       0.149,
     ).rotation.set(-0.19, s * 0.359, s * 0.31)
+  }
   }
   const coffee = table(p, -3.996, 2.243, 0.926, 1.789, 0.621, 0x473431)
   coffee.userData.action = 'games'
@@ -446,7 +451,7 @@ function salon(p) {
   rod(deck, [0.367, 0.956, -0.157], [0.204, 0.956, 0.139], 0.023, brass)
 }
 function bedroom(p) {
-  const bed = group(p, -3.18, 0, -1.799, pi, 'anniversary')
+  const bed = group(p, -3.18, 0, -1.799, pi, design ? 'bed':'anniversary')
   shadow(bed, 0, 0, 4.323, 4.665)
   box(bed, 0, 0.4, 0, 2.964, 0.56, 3.193, linen, 0.132)
   box(bed, 0, 0.87, -1.527, 3.093, 1.546, 0.294, 0xe1cfba, 0.115)
@@ -462,6 +467,7 @@ function bedroom(p) {
     ball(bed, i * 0.356, 1.128, 0.423, 0.437, 0.093 + random() * 0.046, 1.157, cream).rotation.y =
       0.063 * i
   box(bed, 0, 1.16, -0.579, 3.033, 0.237, 0.446, milk, 0.116)
+  design?.bedding(bed)
   const album = group(bed, 0.573, 1.272, 0.41, 0.18, 'album')
   box(album, 0, 0.049, 0, 0.664, 0.103, 0.75, walnut, 0.035)
   box(album, 0, 0.108, 0, 0.57, 0.02, 0.624, ivory)
@@ -512,7 +518,7 @@ function kitchen(p) {
     box(u, w * 0.198, 0.862, 0.512, w * 0.368, 0.03, 0.041, ash)
     return u
   }
-  const fridge = group(p, 2.74, 0, 3.339, 0, 'date')
+  const fridge = group(p, 2.74, 0, 3.339, 0, design ? 'fridge':'date')
   box(fridge, 0, 1.209, 0, 1.097, 2.395, 1.064, ash, 0.083)
   for (const [h, y] of [
     [0.701, 0.385],
@@ -590,12 +596,12 @@ function bathroom(p) {
       drop.position.y = 2.24 - ((t * 3 + i * 0.374) % 2.11)
     })
   }
-  const wc = group(p, 3.549, 0, -8.738, -pi / 2)
+  const wc = group(p, 3.549, 0, -8.738, -pi / 2, design ? "wc":undefined)
   box(wc, 0, 0.799, 0, 0.771, 1.578, 0.352, ash, 0.048)
   box(wc, 0, 1.089, 0.191, 0.47, 0.222, 0.056, milk, 0.025)
   box(wc, 0, 0.458, 0.617, 0.705, 0.465, 0.966, cream, 0.2)
   box(wc, 0, 0.688, 0.633, 0.721, 0.147, 0.989, milk, 0.072)
-  const sink = group(p, 0.282, 0, -9.202, pi / 2)
+  const sink = group(p, 0.282, 0, -9.202, pi / 2, design ? "sink":undefined)
   box(sink, 0, 0.998, 0.257, 1.461, 0.273, 0.754, cream, 0.13)
   box(sink, 0, 1.132, 0.296, 1.153, 0.019, 0.448, 0xafd0cb)
   cyl(sink, 0, 1.267, 0.046, 0.045, 0.285, ash)
@@ -823,7 +829,8 @@ function terrace() {
     if (i % 2 === 1) ball(p, x, h - 0.049, 10.761, 0.065, 0.09, 0.065, lit)
   }
 }
-export function build() {
+export function build(options) {
+  design=options
   shell()
   const parts = [
     [1, -6, 0, 2, 7.8, wood, salon],

@@ -5,3 +5,5 @@
 - Sicherung von ea027d1f und separater Arbeitsbranch. V2-Anleitung als WOHNUNG_V2.md erhalten.
 - Bestand erfasst, Abhängigkeiten, Entwurfsziele und Prüfungen festgehalten.
 - Versionierte lokale Speicherstände, getrennte Weltdaten, mobile Weltenauswahl und synthetischer Ton als eigenständige Module vorbereitet.
+- Traumleben als eigene Einrichtung auf dem vorhandenen Grundriss vorbereitet. Stoffsofa, Küche, Terrasse und Wand- und Bodenmaterialien nutzen wählbare Varianten.
+- Zwei editierbare Figuren, Bewegungsabläufe, gemeinsame Aktionen, Tageszeit und Möbelkatalog mit Platzierungsprüfung ergänzt. Die Anbindung der neuen Welten an die Startseite folgt separat.
