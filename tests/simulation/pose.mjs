@@ -1,0 +1,110 @@
+// Exercise Three.js world transforms rather than a screenshot of a single frame.
+import assert from 'node:assert/strict'
+import { registerHooks, createRequire } from 'node:module'
+import { activity, seatAction } from '../../wohnung/welten/plan.js'
+const { createCanvas } = createRequire(import.meta.url)('@napi-rs/canvas')
+globalThis.document = {
+  createElement: (tag) => {
+    assert.equal(tag, 'canvas')
+    return createCanvas(1, 1)
+  },
+}
+registerHooks({
+  resolve(id, context, next) {
+    return id === 'three'
+      ? {
+          shortCircuit: true,
+          url: new URL('../../wohnung/vendor/three.module.min.js', import.meta.url).href,
+        }
+      : next(id, context)
+  },
+})
+const { avatar } = await import('../../wohnung/welten/avatar.js')
+const { joinHands } = await import('../../wohnung/welten/contacts.js')
+const { game } = await import('../../wohnung/welten/save.js')
+const T = await import('three')
+const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, x + ' ≠ ' + y)
+const vec = () => new T.Vector3()
+const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
+let holds = 0,
+  steps = 0
+for (const style of ['traum', 'zuhause']) {
+  for (const shapes of [
+    [{}, {}],
+    [
+      { height: 0.93, shoulder: 0.91, build: 0.94, legs: 0.9 },
+      { height: 1.13, shoulder: 1.09, build: 1.12, legs: 1.07 },
+    ],
+    [
+      { height: 1.12, build: 1.17, legs: 1.09 },
+      { height: 0.9, build: 0.93, legs: 0.89 },
+    ],
+  ]) {
+    const rigs = game.avatars.map((person, i) => avatar({ ...person, ...shapes[i] }, style))
+    const prepare = (key, layout = []) => {
+      for (const [i, rig] of rigs.entries()) {
+        const { at, finish } = activity(key, i, null, layout)
+        const [x, y, z, angle] = finish ?? [at[0], 0, at[1], at[2]]
+        rig.root.position.set(x, y - rig.support(key), z)
+        rig.root.rotation.y = angle
+        rig.pose(2.4, 0.15, 0, key, 0.5)
+      }
+    }
+    for (const rot of [null, 0, 1, 2, 3]) {
+      const sitting = rot !== null,
+        key = sitting ? 'hug' : 'hold'
+      const layout = sitting ? [{ kind: 12, rot, x: -2.75, z: 9.25 }] : []
+      prepare(key, layout)
+      const free = palms(rigs)
+      const separation = 0.072 * Math.min(...rigs.map((r) => r.root.scale.y))
+      for (let frame = 0; frame < 24; frame++) {
+        for (const rig of rigs) rig.pose(2.4 + frame * 0.1, 0.1, 0, key, 0.5)
+        joinHands(...rigs, 1, sitting)
+        const [a, b] = palms(rigs)
+        near(a.distanceTo(b), separation, 0.003)
+        near(a.y, b.y, 0.003)
+        holds++
+      }
+      // Regenerate the same free pose after sustained IK. No previous
+      // elbow twist, grip or head rotation may leak into the next action.
+      prepare(key, layout)
+      palms(rigs).forEach((p, i) => near(p.distanceTo(free[i]), 0))
+    }
+    for (const rig of rigs) {
+      const root = rig.root
+      const foot = root.getObjectByName('ankle-positive')
+      const free = root.getObjectByName('ankle-negative')
+      const ankle = style === 'traum' ? 0.0745 : 0.0785
+      const lower = -foot.position.y
+      const leg = lower - foot.parent.position.y
+      const step = Math.min(0.55, leg * 0.78 * root.scale.y)
+      root.rotation.y = 0.628
+      root.position.set(1, 0, 2)
+      const forward = new T.Vector3(0, 0, 1).applyQuaternion(root.quaternion)
+      const speed = 1.5
+      const dt = step / (speed * 50)
+      rig.pose(0, 0, speed)
+      const plant = foot.getWorldPosition(vec())
+      let lift = 0
+      for (let i = 1; i < 50; i++) {
+        root.position.addScaledVector(forward, dt * speed)
+        rig.pose(i * dt, dt, speed)
+        const p = foot.getWorldPosition(vec())
+        near(p.distanceTo(plant), 0)
+        near(p.y, ankle * root.scale.y)
+        near(foot.getWorldDirection(vec()).y, 0)
+        lift = Math.max(lift, free.getWorldPosition(vec()).y - p.y)
+        steps++
+      }
+      assert.ok(lift > 0.07)
+      const chair = { kind: 1, x: 0, z: 2, rot: 3 }
+      const { finish } = seatAction(chair, 0, 'sit', [chair], [0, 3.55])
+      rig.pose(8, 0.15, 0, 'sit', 0.5)
+      root.position.y = finish[1] - rig.support('sit')
+      const hip = foot.parent.parent.getWorldPosition(vec())
+      near(hip.y - 0.096 * root.scale.y, 0.736)
+      rig.dispose()
+    }
+  }
+}
+console.log({ holds, steps }, 'Hand positions, release, level planted soles and seat contacts OK')

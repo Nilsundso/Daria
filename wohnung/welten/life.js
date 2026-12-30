@@ -5,6 +5,7 @@ import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
+import { joinHands } from './contacts.js'
 import { routine, turn } from './routine.js'
 import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
@@ -13,6 +14,7 @@ const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
   hug: ['Kuscheln', 4],
+  hold: ['Händchen halten', 4],
   sleep: ['Schlafen', 1],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
@@ -27,12 +29,12 @@ const verbs = {
   drink: ['Trinken', 0],
 }
 const targets = {
-  sofa: ['Sofa', 'sit', 'read', '+hug', 'tv'],
+  sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', 'tv'],
   bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
   fridge: ['Kühlschrank', 'eat', 'drink', 'cooking'],
   cooking: ['Küche', 'cook', '+cook', 'cooking', 'date'],
   tv: ['Fernseher', 'tv', 'camp', '+sit'],
-  music: ['Plattenspieler', 'music', 'spotify', '+dance'],
+  music: ['Plattenspieler', 'music', 'spotify', '+dance', '+hold'],
   games: ['Spieletisch', 'games', 'boards', 'shelf', '+play'],
   plant: ['Gummibaum', 'water'],
   bath: ['Regendusche', 'wash', 'bath'],
@@ -41,6 +43,7 @@ const targets = {
   cow: ['Kühe', 'pet', 'cow', 'quiz'],
   hippo: ['Nilpferde', 'pet', 'hippo', 'quiz'],
 }
+const pairedLabel = (k) => (k === 'hold' ? verbs[k][0] : 'Zusammen ' + verbs[k][0].toLowerCase())
 export function initLife(ctx) {
   const { mode, view, orbit, camera } = ctx
   const obstacles = () => local.furniture.concat(local.layout || [])
@@ -281,9 +284,10 @@ export function initLife(ctx) {
       clear()
       dialog.close()
     })
-    for (const k of Object.keys(verbs)) button(main, verbs[k][0], () => push(k))
-    for (const k of ['dance', 'cook', 'hug', 'play', 'sleep'])
-      button(main, 'Zusammen ' + verbs[k][0].toLowerCase(), () => push(k, true))
+    for (const k of Object.keys(verbs))
+      if (k !== 'hold' && k !== 'hug') button(main, verbs[k][0], () => push(k))
+    for (const k of ['hold', 'dance', 'cook', 'hug', 'play', 'sleep'])
+      button(main, pairedLabel(k), () => push(k, true))
   }
   function seat(id) {
     const index = +id.slice(1),
@@ -384,9 +388,7 @@ export function initLife(ctx) {
         const both = k.startsWith('+'),
           key = both ? k.slice(1) : k
         if (verbs[key])
-          button(main, both ? 'Zusammen ' + verbs[key][0].toLowerCase() : verbs[key][0], () =>
-            push(key, both, id),
-          )
+          button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
       })
       return true
@@ -417,7 +419,7 @@ export function initLife(ctx) {
     root.position.fromArray(p)
     if (blend) {
       root.position.x += blend * (q.finish[0] - p[0])
-      root.position.y += blend * (q.finish[1] - p[1])
+      root.position.y += blend * (q.finish[1] - a.rig.support(q.key) - p[1])
       root.position.z += blend * (q.finish[2] - p[2])
     }
     root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
@@ -470,6 +472,16 @@ export function initLife(ctx) {
     }
     flow.advance(step)
     for (const a of actors) animate(a, step, elapsed)
+    const shared = actors[0].queue[0]
+    if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
+      const progress = Math.min(shared.progress, 1 - shared.progress)
+      joinHands(
+        actors[0].rig,
+        actors[1].rig,
+        T.MathUtils.smoothstep(progress, 0.13, 0.29),
+        shared.key === 'hug',
+      )
+    }
     if (idle < 0) idle = 25
     if (follow) {
       const d = new T.Vector3().copy(actors[game.active].rig.root.position)

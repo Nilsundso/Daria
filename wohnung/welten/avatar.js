@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { armContact, stepPose } from './contacts.js'
 import { ball, box, cyl, group, ring, rod, moving, batch, shadow, material } from '../model.js'
 const { sin, cos, PI } = Math
 // Y, half width, depth and forward offset of each horizontal cross-section.
@@ -51,7 +52,8 @@ export function avatar(person, style, marker = false) {
   const leg = (life ? 0.838 : 0.73) * person.legs,
     upper = leg * 0.51,
     lower = leg - upper
-  const hip = leg + 0.1,
+  const ankle = block ? 0.1 : life ? 0.0745 : 0.0785
+  const hip = leg + ankle,
     chest = person.build,
     width = (life ? 0.456 : 0.42) * person.shoulder
   const arms = [],
@@ -72,37 +74,74 @@ export function avatar(person, style, marker = false) {
     if (life) round(head, s * 0.229, -0.04, 0.028, 0.024, 0.038 * person.ears, 0.013, blush)
     if (suit.pendant) round(head, s * 0.235, -0.095, 0.019, 0.016, 0.028, 0.016, 0xfac25d)
     const x = s * 0.091
-    round(eyeRow, x, 0, 0.017, 0.041, 0.045 * person.eye, 0.017, 0xfffcf4)
-    round(eyeRow, x, 0.001, 0.031, 0.027, 0.035 * person.eye, 0.011, eyes)
-    round(eyeRow, x, 0.002, 0.04, 0.016, 0.024, 0.007, 0x211c28)
-    round(eyeRow, x + 0.007, 0.014, 0.047, 0.007, 0.008, 0.003, 0xffffff)
-    soft(
-      head,
-      x,
-      0.048,
-      block ? 0.228 : 0.207,
-      0.079,
-      0.014 * person.brow,
-      0.017,
-      hair,
-      0.006,
-    ).rotation.z = -s * 0.12
     if (life) {
-      for (let j = 0; j < 4; j++)
-        round(
-          eyeRow,
-          x + s * (0.011 + j * 0.01),
-          (0.043 - j * j * 0.0016) * person.eye,
-          0.029 - j * 0.001,
-          0.012,
-          0.005,
+      // A shared blink pivot, with both eyes resting on the curved face.
+      const orbit = group(eyeRow, x, 0, 0.005, s * 0.414)
+      const h = person.eye
+      round(orbit, 0, 0, -0.004, 0.055, 0.041 * h, 0.016, shade(skin, 0.84))
+      round(orbit, 0, 0, 0.004, 0.046, 0.032 * h, 0.013, 0xfffcf4)
+      round(orbit, -s * 0.005, 0.001, 0.012, 0.026, 0.029 * h, 0.008, eyes)
+      round(orbit, -s * 0.005, 0.002, 0.017, 0.016, 0.019 * h, 0.005, 0x211c28)
+      round(orbit, -s * 0.005 + 0.006, 0.011 * h, 0.022, 0.005, 0.006, 0.003, 0xffffff)
+      for (let j = -4; j <= 4; j++) {
+        const d = j / 4
+        const lid = round(
+          orbit,
+          s * d * 0.04,
+          (0.032 - 0.019 * d * d + 0.004 * d) * h,
+          0.012 - 0.006 * d * d,
+          0.011,
+          0.0045,
+          0.004,
+          hair,
+        )
+        lid.rotation.z = s * (-d * 0.53 + 0.08)
+      }
+      const brow = group(head, x, 0.042, 0.195, s * 0.415)
+      for (let j = 0; j < 3; j++) {
+        const d = j - 1
+        const stroke = round(
+          brow,
+          s * d * 0.025,
+          0.004 * (1 - d * d),
+          0,
+          0.022,
+          (0.008 - 0.0015 * d) * person.brow,
           0.006,
           hair,
         )
-      round(head, x, -0.036, 0.194, 0.058, 0.052, 0.018, shade(skin, 0.9))
+        stroke.rotation.z = -s * d * 0.29
+      }
+    } else {
+      round(eyeRow, x, 0, 0.017, 0.041, 0.045 * person.eye, 0.017, 0xfffcf4)
+      round(eyeRow, x, 0.001, 0.031, 0.027, 0.035 * person.eye, 0.011, eyes)
+      round(eyeRow, x, 0.002, 0.04, 0.016, 0.024, 0.007, 0x211c28)
+      round(eyeRow, x + 0.007, 0.014, 0.047, 0.007, 0.008, 0.003, 0xffffff)
+      soft(
+        head,
+        x,
+        0.048,
+        block ? 0.228 : 0.207,
+        0.079,
+        0.014 * person.brow,
+        0.017,
+        hair,
+        0.006,
+      ).rotation.z = -s * 0.12
     }
-    if (person.blush)
-      round(head, s * 0.128, -0.078, block ? 0.224 : 0.174, 0.039, 0.017, 0.009, 0xe68c7f)
+    if (person.blush) {
+      const cheek = round(
+        head,
+        s * 0.128,
+        -0.078,
+        block ? 0.224 : life ? 0.173 : 0.174,
+        0.039,
+        0.017,
+        0.009,
+        life ? new T.Color(skin).lerp(new T.Color(0xef7775), 0.44).getHex() : 0xe68c7f,
+      )
+      if (life) cheek.rotation.y = s * 0.62
+    }
     if (person.freckles)
       for (let j = 0; j < 4; j++)
         round(
@@ -126,7 +165,19 @@ export function avatar(person, style, marker = false) {
     }
   }
   if (person.glasses) soft(head, 0, -0.01, 0.25, 0.056, 0.014, 0.012, 0x38283c)
-  round(head, 0, -0.076, 0.22, 0.025 * person.nose, 0.025, 0.023 * person.nose, blush)
+  if (life) {
+    round(head, 0, -0.047, 0.212, 0.018 * person.nose, 0.047, 0.015, skin).rotation.x = -0.19
+    round(
+      head,
+      0,
+      -0.074,
+      0.224,
+      0.025 * person.nose,
+      0.019,
+      0.022 * person.nose,
+      shade(skin, 0.945),
+    )
+  } else round(head, 0, -0.076, 0.22, 0.025 * person.nose, 0.025, 0.023 * person.nose, blush)
   const smile = joint(head, 0, -0.136, block ? 0.225 : 0.206)
   for (const s of [-1, 1])
     soft(smile, s * 0.024, 0, 0, 0.054, 0.013 * person.lip, 0.014, 0x8e4243, 0.006).rotation.z =
@@ -245,7 +296,7 @@ export function avatar(person, style, marker = false) {
     tailored(
       torso,
       [
-        [-0.055, 0.214, 0.143],
+        [-0.055, 0.224, 0.151],
         [-0.021, 0.224, 0.149],
         [0.001, 0.212, 0.14],
       ],
@@ -287,7 +338,7 @@ export function avatar(person, style, marker = false) {
       torso,
       [
         [-0.092, 0.182, 0.123],
-        [-0.054, 0.211, 0.14],
+        [-0.054, 0.215, 0.143],
         [0.04, 0.192, 0.124],
       ],
       pants,
@@ -401,9 +452,12 @@ export function avatar(person, style, marker = false) {
       round(fore, 0, -0.284, 0, 0.067, 0.087, 0.07, skin)
     }
     if (suit.pendant) soft(fore, 0, -0.204, 0, 0.138, 0.034, 0.14, 0xd9a343)
+    fore.name = s === 1 ? 'forearm-positive' : 'forearm-negative'
     arms.push({ a, fore, s })
     const thigh = joint(body, s * 0.107 * chest, 0, 0),
-      shin = joint(thigh, 0, -upper, 0)
+      shin = joint(thigh, 0, -upper, 0),
+      foot = joint(shin, 0, -lower, 0)
+    foot.name = s === 1 ? 'ankle-positive' : 'ankle-negative'
     if (life) {
       const bare = cut === 1 || suit.skirt,
         denim = bare ? skin : pants
@@ -415,7 +469,8 @@ export function avatar(person, style, marker = false) {
           [-upper + 0.022, r * 0.86, 0.096],
           [-upper + 0.173, r, 0.108],
           [-0.116, r * 1.05, 0.126],
-          [-0.023, r, 0.121],
+          [-0.056, r, 0.116],
+          [-0.023, 0.84 * r, 0.105],
           [0.037, 0.066, 0.099],
         ],
         denim,
@@ -451,14 +506,14 @@ export function avatar(person, style, marker = false) {
         ],
         bare ? shoe : shade(pants, 1.33),
       )
-      soft(shin, 0, -lower + 0.009, 0.05, 0.172, 0.127, 0.292, shoe, 0.058)
-      soft(shin, 0, -lower - 0.051, 0.05, 0.186, 0.047, 0.301, sole, 0.021)
-      round(shin, 0, -lower + 0.008, 0.128, 0.089, 0.056, 0.081, shoe)
+      soft(foot, 0, 0.009, 0.05, 0.172, 0.127, 0.292, shoe, 0.058)
+      soft(foot, 0, -0.051, 0.05, 0.186, 0.047, 0.301, sole, 0.021)
+      round(foot, 0, 0.008, 0.128, 0.089, 0.056, 0.081, shoe)
       for (let j = 0; j < 3; j++)
         soft(
-          shin,
+          foot,
           0,
-          -lower + 0.076 - j * 0.004,
+          0.076 - j * 0.004,
           0.067 + j * 0.026,
           0.109,
           0.011,
@@ -491,10 +546,10 @@ export function avatar(person, style, marker = false) {
         cut === 1 || suit.skirt ? skin : pants,
         0.069,
       )
-      soft(shin, 0, -lower + 0.012, 0.044, 0.183, 0.137, 0.292, shoe, 0.059)
-      soft(shin, 0, -lower - 0.054, 0.044, 0.19, 0.049, 0.299, sole, 0.019)
+      soft(foot, 0, 0.012, 0.044, 0.183, 0.137, 0.292, shoe, 0.059)
+      soft(foot, 0, -0.054, 0.044, 0.19, 0.049, 0.299, sole, 0.019)
     }
-    legs.push({ thigh, shin, s })
+    legs.push({ thigh, shin, foot, s })
   }
   // Props follow a wrist or the chest and share their owner's pose.
   const book = joint(torso, 0, 0.305, 0.276),
@@ -525,38 +580,42 @@ export function avatar(person, style, marker = false) {
   }
   root.updateMatrixWorld(true)
   batch(root)
+  const hands = arms.map((arm) => armContact(torso, arm, life))
+  const stride = Math.min(0.55 / root.scale.y, leg * 0.78)
   let phase = 0,
     motion = 0
   function pose(t, dt, speed, act = 'idle', progress = 0) {
-    phase += dt * speed * 5.8
-    motion = T.MathUtils.lerp(motion, Math.min(speed * 0.7, 1), Math.min(1, dt * 14))
+    const moving = speed > 0.00001
+    phase = (phase + (dt * speed) / (stride * root.scale.y)) % 2
+    const weight = dt > 0 ? Math.min(1, dt * 11) : 1
+    motion = T.MathUtils.lerp(motion, moving ? 1 : 0, weight)
     const dance = act === 'dance',
       sit = ['sit', 'read', 'play', 'eat', 'hug'].includes(act)
     const sleep = act === 'sleep',
       wave = act === 'wave',
       reach = ['cook', 'water', 'wash', 'pet', 'drink', 'brush', 'eat'].includes(act)
-    book.visible = act === 'read'
-    pad.visible = act === 'play'
-    mug.visible = act === 'drink'
-    brush.visible = act === 'brush'
-    const swing = sin(phase) * motion * 0.57
-    const blend = act === 'idle' ? 0 : Math.min(1, progress * 7, (1 - progress) * 7)
-    body.position.y =
-      hip +
-      (dance ? 0.077 * Math.abs(sin(t * 5)) : 0.034 * Math.abs(swing)) -
-      (sit ? upper * blend : 0)
+    const blend =
+      act === 'idle' ? 0 : T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19)
+    const swing = cos(phase * PI) * motion * 0.52
+    book.visible = act === 'read' && blend > 0.45
+    pad.visible = act === 'play' && blend > 0.45
+    mug.visible = act === 'drink' && blend > 0.45
+    brush.visible = act === 'brush' && blend > 0.45
+    halo.visible = !(sit || sleep) || blend < 0.1
+    body.position.y = hip
     body.rotation.x = sleep ? -PI * 0.5 * blend : 0
-    torso.rotation.y = dance ? sin(t * 5) * 0.49 : -swing * 0.28
-    torso.rotation.z = dance ? cos(t * 6) * 0.17 : life ? 0.02 * sin(0.93 * t) : 0
+    torso.rotation.y = dance ? sin(t * 5) * 0.49 * blend : -swing * 0.28
+    torso.rotation.z = dance ? cos(t * 6) * 0.17 * blend : life ? 0.02 * sin(0.93 * t) : 0
     torso.rotation.x = ['water', 'pet'].includes(act) ? 0.43 * blend : 0
     head.rotation.y = 0.093 * sin(t * 1.44)
-    head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 : 0)
+    head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 * blend : 0)
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
-    eyeRow.scale.y = sleep ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
-    smile.scale.x = dance || wave ? 1.34 : 1
+    eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
+    smile.scale.x = dance || wave || act === 'hold' || act === 'hug' ? 1 + 0.34 * blend : 1
     for (const { a, fore, s } of arms) {
-      a.rotation.z =
-        s * (dance ? 1 + sin(t * 4 + s) * 0.67 : wave && s === 1 ? 2.54 + 0.32 * sin(t * 7) : 0.097)
+      // Reset all axes, including twist left by the previous frame's IK.
+      a.rotation.y = fore.rotation.y = 0
+      a.rotation.z = s * (dance ? 1 + sin(t * 4 + s) * 0.67 : 0.097)
       a.rotation.x = reach ? -0.88 - 0.22 * sin(t * 5 + s) : sit ? -0.82 : s * swing
       fore.rotation.x = reach ? -1 + 0.42 * sin(t * 4) : sit ? -0.66 : -0.15 - motion * 0.23
       fore.rotation.z = 0
@@ -570,9 +629,10 @@ export function avatar(person, style, marker = false) {
         fore.rotation.z = -s * 0.36
       }
       if (act === 'hug') {
-        a.rotation.x = -0.67
-        a.rotation.z = s * 0.62
-        fore.rotation.x = -0.5
+        a.rotation.x = -0.63
+        a.rotation.z = s * 0.18
+        fore.rotation.x = -0.57
+        fore.rotation.z = -s * 0.44
       }
       if (act === 'drink' || act === 'brush') {
         if (s === 1) {
@@ -584,27 +644,38 @@ export function avatar(person, style, marker = false) {
           fore.rotation.x = -0.164
         }
       }
-      if (act === 'idle' && life) {
-        a.rotation.x += 0.056 * sin(t * 1.38 + s)
-        fore.rotation.x -= 0.113
-      }
       if (act === 'jump') {
         a.rotation.z = s * 1.17
         fore.rotation.x = -0.45
       }
+      if (blend < 1) {
+        const idleArm = s * swing + (life ? 0.056 * sin(t * 1.38 + s) : 0)
+        a.rotation.x = T.MathUtils.lerp(idleArm, a.rotation.x, blend)
+        a.rotation.z = T.MathUtils.lerp(s * 0.097, a.rotation.z, blend)
+        fore.rotation.x = T.MathUtils.lerp(
+          -0.15 - motion * 0.23 - (life ? 0.113 : 0),
+          fore.rotation.x,
+          blend,
+        )
+        fore.rotation.z *= blend
+      }
     }
-    for (const { thigh, shin, s } of legs) {
-      thigh.rotation.x = sit
-        ? -PI * 0.5 * blend
-        : dance
-        ? -0.28 + 0.26 * sin(t * 5 + s)
-        : -s * swing
-      thigh.rotation.z = life ? s * 0.028 : 0
-      shin.rotation.x = sit
-        ? PI * 0.5 * blend
-        : dance
-        ? 0.36
-        : Math.max(0, cos(phase) * s) * motion * 0.57
+    if (!block) {
+      stepPose(legs, body, upper, lower, phase, stride, motion, ankle)
+    }
+    if (sit) body.position.y -= upper * blend
+    if (dance) body.position.y += 0.077 * Math.abs(sin(t * 5)) * blend
+    for (const { thigh, shin, foot, s } of legs) {
+      if (block) {
+        thigh.rotation.x = -s * swing
+        shin.rotation.x = Math.max(0, -sin(phase * PI) * s) * motion * 0.57
+      }
+      if (sit || dance) {
+        const angle = sit ? -PI * 0.5 : -0.28 + 0.26 * sin(t * 5 + s)
+        thigh.rotation.x = T.MathUtils.lerp(thigh.rotation.x, angle, blend)
+        shin.rotation.x = T.MathUtils.lerp(shin.rotation.x, sit ? PI * 0.5 : 0.36, blend)
+        foot.rotation.x *= 1 - blend
+      }
       if (act === 'jump') {
         thigh.rotation.x = -0.57 + s * 0.27
         shin.rotation.x = 0.87 + s * 0.17
@@ -616,6 +687,13 @@ export function avatar(person, style, marker = false) {
     pose,
     active,
     head,
+    hands,
+    support(key) {
+      if (key === 'sleep') return (hip - 0.15) * root.scale.y
+      return ['sit', 'read', 'play', 'eat', 'hug'].includes(key)
+        ? (hip - upper - 0.096) * root.scale.y
+        : 0
+    },
     dispose() {
       root.removeFromParent()
       // Batches are owned by this rig. Materials and source primitives are shared.

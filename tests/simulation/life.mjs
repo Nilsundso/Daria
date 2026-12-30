@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 process.argv[2] ??= 'traum'
-const { ctx, command, render, game, local, dialog, $, all, id } = await import('./setup.mjs')
+const { ctx, command, render, game, local, dialog, $, all, id, T, scene } = await import(
+  './setup.mjs'
+)
 const select = (name) => command('#life', name)
 const queue = () => select('Tagesablauf')
 const choose = (obj, label) => {
@@ -88,8 +90,42 @@ assert.equal(game.bond, 0)
 choose('cooking', 'Zusammen kochen')
 wait(() => game.bond === 1)
 assert.equal(phase(), 'idle')
+const roots = [0, 1].map((i) => scene.children.find((o) => o.userData.action === 'person' + i))
+function checkGrip() {
+  const palms = roots.map((root, i) => {
+    const fore = root.getObjectByName(i === 0 ? 'forearm-positive' : 'forearm-negative')
+    return fore.localToWorld(
+      id === 'traum' ? new T.Vector3(0, -0.325, 0.012) : new T.Vector3(0, -0.284, 0),
+    )
+  })
+  const gap = palms[0].distanceTo(palms[1])
+  assert.ok(Math.abs(gap - 0.072 * Math.min(...roots.map((root) => root.scale.y))) < 0.003, gap)
+}
+choose('music', 'Händchen halten')
+wait(() => phase() === 'active')
+assert.equal($('#now').textContent, 'Händchen halten')
+render(24)
+checkGrip()
+wait(() => game.bond === 2)
+queue()
+assert.ok(!all('main [aria-label="Kuscheln"]').length)
+command('main', 'Zusammen kuscheln')
+wait(() => phase() === 'active')
+render(25)
+checkGrip()
+assert.ok(roots.every((root) => Math.cos(root.rotation.y + Math.PI / 2) > 0.999))
+select('Nils')
+queue()
+command('.routine', '1. Kuscheln abbrechen')
+dialog.close()
+render(20)
+assert.equal(phase(), 'idle')
+assert.equal(game.bond, 2)
+roots.forEach((root, i) =>
+  assert.ok(root.position.distanceTo(new T.Vector3().fromArray(points[i])) < 1e-6),
+)
 console.log(
   id,
-  'Door swap, wait, individual cancellation, paused timer and shared cooking OK, min distance',
+  'Door swap, wait, cancellation, pause, cooking and both hand contacts OK, min distance',
   min,
 )

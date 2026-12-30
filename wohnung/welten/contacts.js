@@ -1,0 +1,109 @@
+import * as T from 'three'
+
+const V = T.Vector3
+const down = new V(0, -1, 0)
+const clamp = T.MathUtils.clamp
+
+// Work in the actor's chest coordinates, so a change to shoulder width,
+// stature or outfit doesn't require a new set of keyframes.
+export function armContact(torso, { a, fore, s }, life) {
+  const grip = life ? new V(0, -0.325, 0.012) : new V(0, -0.284, 0)
+  const upper = -fore.position.y,
+    lower = grip.length()
+  const direction = grip.clone().normalize()
+  const vector = new V(),
+    elbow = new V(),
+    pole = new V()
+  const upperAim = new T.Quaternion(),
+    lowerAim = new T.Quaternion()
+  const local = (point) => torso.worldToLocal(vector.copy(point)).sub(a.position)
+  const limit = upper + lower - 0.002
+  return {
+    shoulder: () => a.getWorldPosition(new V()),
+    palm: () => fore.localToWorld(grip.clone()),
+    constrain(point, offset) {
+      const delta = local(point.add(offset))
+      if (delta.lengthSq() > limit ** 2)
+        point.copy(torso.localToWorld(delta.setLength(limit).add(a.position)))
+      point.sub(offset)
+    },
+    reach(point, weight) {
+      const target = local(point)
+      const distance = clamp(target.length(), Math.abs(upper - lower) + 0.002, limit)
+      if (target.lengthSq() < 1e-10) return
+      target.normalize()
+      const along = (distance ** 2 + upper ** 2 - lower ** 2) / (2 * distance)
+      // The elbow bends behind and just outside the arm, even if the
+      // shoulder rotates while the other character is moving.
+      pole.set(0.21 * s, -0.55, -1)
+      pole.addScaledVector(target, -pole.dot(target))
+      if (pole.lengthSq() < 1e-7) pole.crossVectors(target, down)
+      elbow
+        .copy(target)
+        .multiplyScalar(along)
+        .addScaledVector(pole.normalize(), Math.sqrt(Math.max(0, upper ** 2 - along ** 2)))
+      upperAim.setFromUnitVectors(down, pole.copy(elbow).normalize())
+      a.quaternion.slerp(upperAim, weight)
+      const foreDirection = target
+        .multiplyScalar(distance)
+        .sub(elbow)
+        .normalize()
+        .applyQuaternion(upperAim.invert())
+      lowerAim.setFromUnitVectors(direction, foreDirection)
+      fore.quaternion.slerp(lowerAim, weight)
+    },
+  }
+}
+
+// Find one reachable point for the pair, with a small offset between
+// their palm centres. The forward axis follows a rotated sofa as well.
+export function joinHands(first, second, weight, seated = false) {
+  if (weight <= 0) return
+  const right = first.hands[1],
+    left = second.hands[0]
+  const a = right.shoulder(),
+    b = left.shoulder()
+  const span = second.root.position.clone().sub(first.root.position).setY(0).normalize()
+  const forward = new V().crossVectors(span, new V(0, 1, 0))
+  const scale = Math.min(first.root.scale.y, second.root.scale.y)
+  const target = a.lerp(b, 0.5)
+  target.y -= (seated ? 0.28 : 0.49) * scale
+  target.addScaledVector(forward, (seated ? 0.355 : 0.18) * scale)
+  const offset = span.multiplyScalar(-0.036 * scale),
+    other = offset.clone().negate()
+  for (let n = 0; n < 3; n++) {
+    right.constrain(target, offset)
+    left.constrain(target, other)
+  }
+  right.reach(target.clone().add(offset), weight)
+  left.reach(target.add(other), weight)
+  first.head.rotation.y += weight * (seated ? 0.23 : 0.49)
+  second.head.rotation.y -= weight * (seated ? 0.23 : 0.49)
+}
+
+// The planted foot moves opposite the root over one step. The other
+// foot returns on a raised arc. Solve hip and knee with fixed bone lengths.
+export function stepPose(legs, body, upper, lower, phase, stride, amount, ankle) {
+  const u = phase % 1
+  const supportZ = (0.5 - u) * stride * amount
+  const swingZ = -0.5 * stride * Math.cos(u * Math.PI) * amount
+  const lift = 0.115 * Math.sin(u * Math.PI) ** 2 * amount
+  const length = upper + lower
+  const height =
+    Math.min(Math.sqrt(length ** 2 - supportZ ** 2), Math.sqrt(length ** 2 - swingZ ** 2) + lift) -
+    0.006 * amount
+  body.position.y = height + ankle
+  for (const { thigh, shin, foot, s } of legs) {
+    const planted = phase % 2 < 1 === (s === 1)
+    const drop = planted ? height : height - lift
+    const z = planted ? supportZ : swingZ
+    const knee = Math.acos(
+      clamp((drop ** 2 + z ** 2 - upper ** 2 - lower ** 2) / (2 * upper * lower), -1, 1),
+    )
+    thigh.rotation.z = 0
+    thigh.rotation.x =
+      -Math.atan2(z, drop) - Math.atan2(lower * Math.sin(knee), upper + lower * Math.cos(knee))
+    shin.rotation.x = knee
+    foot.rotation.x = -(thigh.rotation.x + knee)
+  }
+}

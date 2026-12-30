@@ -227,11 +227,13 @@ export function activity(key, i, where, layout = []) {
     case 'play':
     case 'eat':
       at = pair(-3.4, 1, 0, 2.6, -Math.PI / 2)
-      finish = [-2.85, 0.3, key === 'hug' ? 2.03 + i * 0.58 : 1.55 + i * 1.35, -Math.PI / 2]
+      // Height is the cushion surface. The rig subtracts its own support
+      // offset so legs of different lengths don't move the seat.
+      finish = [-2.85, 0.836, key === 'hug' ? 2.03 + i * 0.58 : 1.55 + i * 1.35, -Math.PI / 2]
       break
     case 'sleep':
       at = pair(-3.2, -3.8, 1, 0, 0)
-      finish = [-3.85 + 1.35 * i, 0.62, -1.69, Math.PI]
+      finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
       break
     case 'cook':
     case 'drink':
@@ -239,6 +241,9 @@ export function activity(key, i, where, layout = []) {
       break
     case 'dance':
       at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
+      break
+    case 'hold':
+      at = pair(-2.6, 5.4, 1, 0, i ? -0.18 : 0.18)
       break
     case 'water':
       at = [-3.15, 6.43, 0]
@@ -274,7 +279,7 @@ export function activity(key, i, where, layout = []) {
         ...place((i ? -1 : 1) * (sleeping ? 0.51 : 1.26), sleeping ? 2.06 : -1.08),
         yaw - Math.PI,
       ]
-      finish = [x, sleeping ? 0.62 : 0.35, z, sleeping ? yaw : yaw - Math.PI]
+      finish = [x, sleeping ? 1.27 : 0.836, z, sleeping ? yaw : yaw - Math.PI]
     }
   }
   return { key, at, finish }
@@ -295,7 +300,7 @@ function seating(f, i) {
     dest(-w * 0.5 - 0.4, 0.2),
   ]
   const [x, z] = dest(offset, 0.046)
-  return { approaches, finish: [x, 0.37, z, yaw] }
+  return { approaches, finish: [x, 0.736, z, yaw] }
 }
 export function seatAction(f, i, key, items, from) {
   const { approaches, finish } = seating(f, i)
