@@ -1,3 +1,4 @@
+import { selectable, validChange } from './blocks.js'
 // The photo database and legacy favourites have their own storage and are never exported.
 export const worlds = {
   zuhause: [
@@ -82,6 +83,8 @@ function room() {
     selected: 1,
     flight: false,
     bag: {},
+    stash: {},
+    signs: {},
     pets: {},
     lamps: true,
     doors: [],
@@ -118,7 +121,6 @@ const numbers = (a, size, max) =>
   list(a, size) && a.every((n) => Number.isFinite(n) && Math.abs(n) <= max)
 const color = (c) => typeof c === 'string' && /^#[a-f0-9]{6}$/i.test(c)
 const bool = (v) => typeof v === 'boolean'
-const coord = /^-?\d{1,4},-?\d{1,2},-?\d{1,4}$/
 function validAvatar(c) {
   return (
     typeof c.name === 'string' &&
@@ -163,7 +165,14 @@ function validRoom(r) {
     int(r.walls, 0, 3) &&
     int(r.floor, 0, 3) &&
     int(r.wallpaper, 0, 3) &&
-    int(r.selected, 1, 24) &&
+    selectable(r.selected) &&
+    (r.hotbar === undefined ||
+      (list(r.hotbar, 8) &&
+        new Set(r.hotbar).size === 8 &&
+        r.hotbar.every(selectable) &&
+        r.hotbar.includes(r.selected))) &&
+    (r.third === undefined || bool(r.third)) &&
+    (r.pitch === undefined || (Number.isFinite(r.pitch) && Math.abs(r.pitch) <= 1.51)) &&
     [r.people, r.lamps, r.flight].every(bool) &&
     (r.lampDesign === undefined ||
       (Array.isArray(r.lampDesign) &&
@@ -192,7 +201,18 @@ function validRoom(r) {
     ) &&
     dict(r.changes) &&
     Object.keys(r.changes).length <= 30000 &&
-    Object.entries(r.changes).every(([k, n]) => coord.test(k) && int(n, 0, 24)) &&
+    Object.entries(r.changes).every(validChange) &&
+    (r.stash === undefined ||
+      (dict(r.stash) &&
+        Object.entries(r.stash).every(
+          ([k, v]) => String(+k) === k && selectable(+k) && int(v, 0, 9999),
+        ))) &&
+    (r.signs === undefined ||
+      (dict(r.signs) &&
+        Object.keys(r.signs).length <= 128 &&
+        Object.entries(r.signs).every(
+          ([k, v]) => r.changes[k] === 30 && typeof v === 'string' && v.length <= 64,
+        ))) &&
     dict(r.bag) &&
     Object.entries(r.bag).every(([k, n]) => /^\d{1,2}$/.test(k) && int(n, 0, 9999)) &&
     dict(r.pets) &&

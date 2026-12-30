@@ -86,12 +86,34 @@ try {
       a.log.some((e) => e.type === 'light' && !e.on) && b.log.some((e) => e.cells?.length === 2),
     'Tür und Licht',
   )
+  // The receiving client can use the same local actions after joining.
+  // Only ids are transmitted, never a caption or a personal stash.
+  const stations = Array.from({ length: 12 }, (_, i) => [i - 6, 2, 2, i + 26])
+  a.client.change(stations)
+  await expect(() => b.log.some((m) => m.cells?.length === stations.length), 'Einrichtung teilen')
+  assert.deepEqual(b.log.find((m) => m.cells?.length === stations.length).cells, stations)
+  b.client.change([[-6, 2, 2, 25]])
+  await expect(() => a.log.some((m) => m.cells?.[0][3] === 25), 'Luke öffnen')
+  a.client.change([[1, 2, 2, 38]])
+  a.client.change([[-11, 1, 10, 0]])
+  a.client.change([[-2, 1, 6, 0]])
+  a.client.change([[3, 2, 1, 27]])
+  await expect(
+    () => b.log.some((m) => m.cells?.[0][0] === 3),
+    'Nach ungültigen Änderungen weiterbauen',
+  )
   b.client.close()
   await expect(() => a.client.players === 1, 'Austritt')
   const d = await client({})
   await expect(() => d.client.players === 2, 'Wiedereintritt')
   assert.equal(d.log[0].tiles['1,0,0'], 22)
   assert.equal(d.log[0].lights, false)
+  assert.equal(d.log[0].tiles['-6,2,2'], 25)
+  assert.equal(d.log[0].tiles['1,2,2'], 33)
+  assert.equal(d.log[0].tiles['5,2,2'], 37)
+  assert.equal(d.log[0].tiles['-2,1,6'], undefined)
+  assert.equal(d.log[0].tiles['-11,1,10'], undefined)
+  assert.equal(d.log[0].tiles['3,2,1'], 27)
   d.client.close()
   a.client.close()
   await expect(() => a.client.status === 'lost' && d.client.status === 'lost', 'Raum leeren')
@@ -100,7 +122,7 @@ try {
   assert.deepEqual(fresh.log[0].tiles, {})
   fresh.client.close()
   console.log(
-    'Zwei WebSocket-Clients, Einladung, Raumgrenze, Bewegung, Bauen, Türen, Licht, Wiedereintritt und leerer Neustart OK',
+    'Zwei WebSocket-Clients, Einladung, Raumgrenze, Bewegung, Bauen, Türen, Licht, Funktionsblöcke, Schutzbereiche, Wiedereintritt und leerer Neustart OK',
   )
 } finally {
   proc.kill('SIGTERM')

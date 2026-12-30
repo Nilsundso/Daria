@@ -14,7 +14,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die vier Bilder auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die vier 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
@@ -46,6 +46,26 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 Am Touchscreen gibt es Richtungstasten. Die kreative Auswahl ist unbegrenzt. Beim Abbauen sammelst du zusätzlich Material für vier Werkbankrezepte. Das Originalregal und die Einstiegsfläche bleiben geschützt. Das Namensfeld wechselt zwischen den beiden Figuren im Einzelspiel.
 
 Ein Controller mit Standardbelegung steuert die Wohnungsansicht über beide Sticks und die beiden Auslöser. Die Schultertasten wechseln den Raum, die Starttaste öffnet die Weltenauswahl. Auf der Insel im Erkundungsmodus ist der linke Stick für die Bewegung und der rechte für die Blickrichtung zuständig. A springt, Y schaltet den Flug um, X öffnet den Vorrat und RT nutzt das Werkzeug. Die Belegung wurde simuliert. Ein Test mit echter Hardware steht aus.
+
+## Gegenstände auf der Insel
+
+![Die zwölf neuen Gegenstände mit den tatsächlich im Spiel verwendeten Pixelmotiven](gegenstaende.png)
+
+Öffne **Vorrat** mit **I** und suche nach einem Material oder Gegenstand. Unter **Schnellzugriff** kannst du vor der Auswahl einen festen Platz von 1 bis 8 vorgeben. Ist ein Gegenstand schon in der Leiste, tauscht er mit dem bisherigen Inhalt des gewählten Platzes. Bei **Automatisch** belegen neue Gegenstände Platz 8. Die Belegung und die gewählte Perspektive bleiben im Spielstand erhalten.
+
+**Ein Beispiel für eure eigene Spielecke** ist die Spielekiste. Wähle sie im Vorrat, ziele auf eine freie Seite eines Blocks und drücke **E** zum Bauen. Richte das Fadenkreuz auf die Kiste. Ihr Name erscheint unter dem Kreuz. Wechsle oben zu **Benutzen** und drücke erneut **E**. Jetzt kannst du eine der 58 fotografierten Hüllen herausnehmen. Du kannst Gegenstände auch in der Übersicht anklicken.
+
+| Gegenstand | Was du damit machen kannst |
+| --- | --- |
+| Fotokalender, Bilderrahmen, Jahrestagsherz | Das heutige Bild, euer Fotoalbum oder den Countdown zum 18. August öffnen |
+| Musikbox, Heimkino, Ideenbuch | Lokale Musik und Playlist aufrufen, einen Filmabend planen, Lagerfeuer-Videos öffnen oder Date-Ideen aussuchen |
+| Falltür | Die Luke auf- und zuklappen. Zum Schließen die hochgeklappte Seite anvisieren. Figuren im Durchgang verhindern das Schließen. |
+| Lichtschalter | Alle Laternen der Insel zusammen umschalten |
+| Wegweiser | Im Einzelspiel bis zu 64 Zeichen eintragen und beim Anvisieren lesen. Der Text bleibt lokal und wird beim Abbau entfernt. |
+| Vorratstruhe | Gesammeltes Material einlagern und an jeder Truhe wieder abholen. Auch nach dem Abbau der letzten Truhe bleibt der Vorrat erhalten. |
+| Backofen | Sand zu Glas schmelzen, Erde zu Backstein oder Schiefer zu Fliesen brennen. Jeder Durchgang verbraucht einen Rohstoff und ein Stück Eiche oder Kiefer. Außerdem kannst du Kochideen öffnen. |
+
+Im Kreativmodus ist das Bauen unbegrenzt. Für Ofen, Werkbank und Truhe zählen die beim Abbauen gesammelten Materialien. Im Bauraum erscheinen die Gegenstände bei beiden Personen. Gepäck und Truhenvorrat bleiben pro Spielstand lokal. Die Beschriftungen der Wegweiser erscheinen nur im Einzelspiel. Auch die neuen Blöcke öffnen eure bisherigen Medien direkt aus den bestehenden Funktionen.
 
 ## Sichern und übertragen
 

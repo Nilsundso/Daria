@@ -1,39 +1,7 @@
 // Grid coordinates are half metres. Each cell starts at its lower corner.
 // The seed and the recipe describe the initial island, only edits are persisted.
-export const unit = 0.5,
-  chunkSize = 16,
-  base = -9,
-  top = 45,
-  limit = 500
-export const blocks = [
-  ['Luft', 0],
-  ['Eiche', 0xcb8d59],
-  ['Schiefer', 0x737d85],
-  ['Erde', 0x92573e],
-  ['Wiese', 0x8dbd50],
-  ['Sand', 0xefd591],
-  ['Glas', 0xafe4df],
-  ['Kalkputz', 0xf3dbb3],
-  ['Samt', 0x266964],
-  ['Laub', 0x428354],
-  ['Laterne', 0xffce6d],
-  ['Wasser', 0x409faf],
-  ['Backstein', 0xb75944],
-  ['Kiefer', 0x805034],
-  ['Wolle', 0xfff8de],
-  ['Fliesen', 0x80baba],
-  ['Basalt', 0x293547],
-  ['Koralle', 0xe57551],
-  ['Lavendel', 0x8271aa],
-  ['Honig', 0xe8a637],
-  ['Marmor', 0xf8eade],
-  ['Blüten', 0xd0789d],
-  ['Tür', 0x8c4a36],
-  ['Offene Tür', 0x806747],
-  ['Werkbank', 0x986039],
-]
-export const key = (x, y, z) => x + ',' + y + ',' + z
-export const solid = (id) => !!id && id !== 11 && id !== 23
+import { unit, chunkSize, base, top, limit, blocks, key, solid, validCell } from './blocks.js'
+export { unit, chunkSize, base, top, limit, blocks, key, solid, reserved } from './blocks.js'
 export const cell = (n) => Math.floor(n / unit)
 export const chunk = (n) => Math.floor(n / chunkSize)
 export function hash(x, z, seed = 818) {
@@ -172,12 +140,6 @@ function house() {
   return { initial, actions }
 }
 const { initial, actions } = house()
-export function reserved(x, y, z) {
-  return (
-    (x === -11 && z >= 9 && z <= 12 && y >= 0 && y < 6) ||
-    (x >= -3 && x <= 0 && z >= 6 && z <= 7 && y >= -1 && y < 5)
-  )
-}
 export function landscape(changes = {}, seed = 818) {
   const terrain = new Map()
   function column(x, z) {
@@ -226,30 +188,30 @@ export function landscape(changes = {}, seed = 818) {
   function get(x, y, z) {
     return changes[key(x, y, z)] ?? generated(x, y, z)
   }
-  function write(x, y, z, id) {
-    if (
-      ![x, y, z, id].every(Number.isInteger) ||
-      Math.max(Math.abs(x), Math.abs(z)) > limit ||
-      y <= base ||
-      y >= top ||
-      id < 0 ||
-      id >= blocks.length ||
-      reserved(x, y, z)
-    )
-      return false
-    const k = key(x, y, z)
-    if (id === generated(x, y, z)) delete changes[k]
-    else {
-      if (!(k in changes) && Object.keys(changes).length >= 30000) return false
-      changes[k] = id
+  // Check the whole door before changing any of its cells. A full save or a
+  // protected cell must never leave part of the doorway behind.
+  function writeAll(rows) {
+    if (!rows.length || rows.length > 32) return false
+    const pending = new Map()
+    for (const [x, y, z, id] of rows) {
+      if (!validCell(x, y, z, id)) return false
+      pending.set(key(x, y, z), id === generated(x, y, z) ? null : id)
+    }
+    let size = Object.keys(changes).length
+    for (const [k, v] of pending) size += Number(v !== null) - Number(Object.hasOwn(changes, k))
+    if (size > 30000) return false
+    for (const [k, v] of pending) {
+      if (v === null) delete changes[k]
+      else changes[k] = v
     }
     return true
   }
+  function write(x, y, z, id) {
+    return writeAll([[x, y, z, id]])
+  }
   function action(x, y, z) {
     const id = get(x, y, z)
-    if (id === 22 || id === 23) return 'door'
-    if (id === 24) return 'craft'
-    if (id === 10) return 'lamp'
+    if (blocks[id][2]) return blocks[id][2]
     return changes[key(x, y, z)] === undefined ? actions.get(key(x, y, z)) : undefined
   }
   function obstructed(x, y, z, height = 1.86) {
@@ -261,7 +223,7 @@ export function landscape(changes = {}, seed = 818) {
             return true
     return false
   }
-  return { get, write, generated, action, obstructed, column }
+  return { get, write, writeAll, generated, action, obstructed, column }
 }
 export function overlaps([x, y, z], [a, b, c], height = 1.86) {
   return (

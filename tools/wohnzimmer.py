@@ -48,12 +48,12 @@ def cell_ok(row):
         return False
     if -3 <= x <= 0 and 6 <= z <= 7 and -1 <= y < 5:
         return False
-    return max(abs(x),abs(z)) <= 500 and -9 < y < 45 and 0 <= tile <= 24
+    return max(abs(x),abs(z)) <= 500 and -9 < y < 45 and 0 <= tile <= 37
 
 
 def valid_map(data):
     return isinstance(data,dict) and len(data)<=30000 and all(
-        COORD.fullmatch(k) and cell_ok([*map(int,k.split(',')),v]) for k,v in data.items())
+        COORD.fullmatch(k) and k == ','.join(str(int(v)) for v in k.split(',')) and cell_ok([*map(int,k.split(',')),v]) for k,v in data.items())
 
 
 def pose_ok(p):
@@ -112,7 +112,7 @@ class Room:
             pos=self.positions[seat]
             if any(math.dist([x*.5+.25,y*.5+.25,z*.5+.25],[pos[0],pos[1]+1.55,pos[2]])>6.5 for x,y,z,_ in cells):
                 return
-            if any(tile and tile!=23 and x*.5<p[0]+.19 and (x+1)*.5>p[0]-.19
+            if any(tile and tile not in (23,25) and x*.5<p[0]+.19 and (x+1)*.5>p[0]-.19
                    and z*.5<p[2]+.19 and (z+1)*.5>p[2]-.19 and y*.5<p[1]+2.1 and (y+1)*.5>p[1]
                    for p in self.positions.values() for x,y,z,tile in cells):
                 return

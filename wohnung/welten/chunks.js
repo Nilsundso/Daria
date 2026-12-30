@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { paint, decorated } from './pixels.js'
 import { scene, canvas, state } from '../model.js'
 import {
   unit,
@@ -19,12 +20,16 @@ function atlas() {
     for (let id = 1; id < blocks.length; id++) {
       const left = (id % 8) * 16,
         row = Math.floor(id / 8) * 16
+      if (decorated(id)) {
+        paint(c, id, left, row)
+        continue
+      }
       for (let y = 0; y < 16; y++)
         for (let x = 0; x < 16; x++) {
           const n = hash(x, y, id),
             edge = x === 0 || y === 0
           let v = 225 + Math.floor(n * 29)
-          if (id === 1 || id === 24)
+          if (id === 1)
             v =
               y % 8 === 0 || x === (y < 8 ? 4 : 12)
                 ? 144
@@ -36,10 +41,8 @@ function atlas() {
           if (id === 15 || id === 7 || id === 20) v = edge ? 205 : 237 + Math.floor(n * 16)
           if (id === 4 || id === 9 || id === 2)
             v = 180 + Math.floor(hash(x >> 1, y >> 1, id) * 50 + n * 25)
-          if (id === 10) v = edge || x === 15 || y === 15 ? 133 : 255
           if (id === 11) v = n > 0.97 || hash(x >> 2, y, 18) > 0.91 ? 255 : 220
           if (id === 21) v = x % 7 === 3 || y % 7 === 3 ? 255 : 203
-          if (id === 24 && (x === 3 || x === 12 || y === 3 || y === 12)) v = 105
           c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'
           c.fillRect(left + x, row + y, 1, 1)
         }
@@ -108,6 +111,7 @@ export function tiles(field, changes, lantern) {
   for (const key of Object.keys(changes)) index(...key.split(',').map(Number))
   let season = -1
   const colors = blocks.map((b) => new T.Color(b[1]))
+  for (const [id, color] of colors.entries()) if (decorated(id)) color.setHex(0xffffff)
   function palette() {
     season = state.season
     colors[4].set([0xa3ce61, 0x88bd59, 0xdaba62, 0xeff6f8][season])
@@ -126,12 +130,25 @@ export function tiles(field, changes, lantern) {
           oy = Math.max(normal[1], 0) + a * u[1] + b * v[1],
           oz = Math.max(normal[2], 0) + a * u[2] + b * v[2]
         if (id === 23) ox *= 0.105
+        if (id === 25) oz *= 0.105
+        if (id === 26) oy = 0.8 + 0.2 * oy
         position.push((x + ox) * unit, (y + oy * amount) * unit, (z + oz) * unit)
         ns.push(...normal)
         color.push(rgb.r * shade, rgb.g * shade, rgb.b * shade)
+        let s = a,
+          t = b
+        if (decorated(id)) {
+          // Keep motifs upright regardless of the face's winding.
+          const [nx, ny, nz] = normal
+          const x = a * u[0] + b * v[0],
+            y = a * u[1] + b * v[1],
+            z = a * u[2] + b * v[2]
+          s = nx > 0 ? 1 - z : nx < 0 ? z : nz < 0 ? 1 - x : x
+          t = ny > 0 ? z : ny < 0 ? 1 - z : 1 - y
+        }
         uv.push(
-          ((id % 8) * 16 + 0.5 + 15 * a) / 128,
-          1 - (Math.floor(id / 8) * 16 + 0.5 + 15 * b) / 128,
+          ((id % 8) * 16 + 0.5 + 15 * s) / 128,
+          1 - (Math.floor(id / 8) * 16 + 0.5 + 15 * t) / 128,
         )
       }
       indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3)
@@ -159,7 +176,11 @@ export function tiles(field, changes, lantern) {
               other = field.get(x + i, y + j, z + k)
             if (
               !other ||
-              (other !== id && (other === 6 || other === 23 || other === 11 || id === 23))
+              (other !== id && (other === 6 || other === 23 || other === 11 || id === 23)) ||
+              other === 25 ||
+              other === 26 ||
+              id === 25 ||
+              id === 26
             )
               face(x, y, z, id, f, short ? 0.85 : 1)
           }
@@ -198,9 +219,13 @@ export function tiles(field, changes, lantern) {
     }
     loaded.delete(k)
   }
-  function edit(x, y, z) {
-    index(x, y, z)
-    for (const k of adjacentChunks(x, z))
+  function edit(rows) {
+    const affected = new Set()
+    for (const [x, y, z] of rows) {
+      index(x, y, z)
+      for (const k of adjacentChunks(x, z)) affected.add(k)
+    }
+    for (const k of affected)
       if (loaded.has(k)) {
         remove(k)
         build(...k.split(',').map(Number))

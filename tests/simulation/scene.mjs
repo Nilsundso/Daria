@@ -241,7 +241,7 @@ if (id === 'zuhause') {
   key('KeyV')
   render(2)
   key('KeyI')
-  assert.equal(all('.cargo button').length, 23)
+  assert.equal(all('.cargo button').length, 35)
   command('.cargo', 'Schiefer')
   assert.equal(local.selected, 2)
   key('KeyV')

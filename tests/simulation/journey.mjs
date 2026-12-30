@@ -77,6 +77,8 @@ if (process.argv[2] !== '--journey') {
     if (step >= 3) {
       assert.deepEqual(Object.values(game.worlds.block.changes), [2])
       assert.equal(game.worlds.block.selected, 2)
+      assert.deepEqual(game.worlds.block.hotbar, [1, 7, 4, 6, 2, 10, 12, 8])
+      assert.equal(game.worlds.block.third, true)
       assert.equal(game.worlds.block.quality, 1)
     }
   }
@@ -114,10 +116,13 @@ if (process.argv[2] !== '--journey') {
     command('#coast', 'Erkunden')
     render(3)
     key('KeyI')
+    choose($('.stock select'), 5)
     command('.cargo', 'Schiefer')
     render(2)
     key('KeyE')
     render(3)
+    key('KeyV')
+    render(2)
     key('Escape')
     key('F2')
     command('main', 'Spielstände')
@@ -133,6 +138,10 @@ if (process.argv[2] !== '--journey') {
     assert.equal(local.layout.length, 1)
     command('#builder', 'Fertig')
   } else if (step === 4) {
+    command('#coast', 'Erkunden')
+    assert.equal(all('#hotbar button')[4].getAttribute('aria-label'), 'Schiefer')
+    assert.ok($('#coast [aria-label="Ich-Sicht"]'))
+    key('Escape')
     action('music')
     assert.ok($('main [aria-label="Lied 5 fortsetzen · 1:32"]'))
     dialog.close()

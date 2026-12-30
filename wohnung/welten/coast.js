@@ -2,11 +2,14 @@ import * as T from 'three'
 import { scene, state, lights, pick } from '../model.js'
 import { $, button, toast, main, dialog } from '../interface.js'
 import { local, game } from './save.js'
-import { panel } from './menu.js'
+import { panel, field as choice } from './menu.js'
 import { link } from './paired.js'
 import { avatar } from './avatar.js'
 import { farm, library } from './farm.js'
 import { tiles } from './chunks.js'
+import { swatch } from './pixels.js'
+import { selectable, collectable, assignSlot } from './blocks.js'
+import { workshop } from './workshop.js'
 import { blocks, unit, landscape, move, cell, overlaps, craft, recipes } from './voxel.js'
 
 const V = T.Vector3
@@ -16,14 +19,37 @@ const pointOf = (hit, side = -1) =>
     .addScaledVector(hit.face.normal, side * 0.002)
     .toArray()
     .map(cell)
-const hot = [1, 2, 4, 6, 7, 10, 12, 8]
 const home = (i) => [-i, 0, i ? 3.25 : 3.55, 0]
-const tints = { door: 'Tür bewegen', lamp: 'Laternen schalten', craft: 'Werkbank', sofa: 'Sofa' }
+const tints = {
+  door: 'Tür bewegen',
+  lamp: 'Laternen schalten',
+  craft: 'Werkbank',
+  sofa: 'Sofa',
+  anniversary: 'Bett',
+  cooking: 'Kochideen',
+  music: 'Plattenspieler',
+  album: 'Fotoalbum',
+  date: 'Date-Ideen',
+  games: 'Spiele',
+  tv: 'Heimkino',
+  calendar: 'Fotokalender',
+  bath: 'Dusche',
+  spotify: 'Spotify',
+  secret: 'Herz',
+  pc: 'PC',
+  ps5: 'PlayStation',
+  switch: 'Switch',
+  switch2: 'Switch 2',
+}
 export function createCoast() {
   const collaborative = new URLSearchParams(globalThis.location?.search).get('lokal') === '1'
   const edits = { ...local.changes },
     field = landscape(edits)
-  let session
+  const hot = (local.hotbar ??= [1, 2, 4, 6, 7, 10, 12, 8])
+  assignSlot(hot, local.selected)
+  local.stash ??= {}
+  local.signs ??= {}
+  let session, tools, targetName
   const playing = () => session?.seat >= 0
   const lantern = { on: local.lamps },
     chunks = tiles(field, edits, lantern)
@@ -40,8 +66,8 @@ export function createCoast() {
   const active = () => actors[index()]
   let pets,
     screen,
-    pitch = -0.11,
-    third = false,
+    pitch = local.pitch ?? -0.11,
+    third = local.third ?? false,
     mode = 'use',
     drag,
     renderUI,
@@ -87,6 +113,8 @@ export function createCoast() {
       camera.updateProjectionMatrix()
     },
     capture() {
+      local.pitch = pitch
+      local.third = third
       if (playing()) return
       local.changes = { ...edits }
       local.positions = actors.map((a) => [...a.p])
@@ -108,6 +136,7 @@ export function createCoast() {
     },
     mount(context) {
       ctx = context
+      tools = workshop(ctx, local)
       scene.add(outline)
       api.resize()
       chunks.center(0, 0, 1, true)
@@ -158,7 +187,18 @@ export function createCoast() {
         camera.updateMatrixWorld()
         const hit = aim()
         outline.visible = !!hit?.object.userData.voxel
-        if (outline.visible) outline.position.set(...pointOf(hit).map((c) => (c + 0.5) * unit))
+        let name = ''
+        if (outline.visible) {
+          const pos = pointOf(hit)
+          outline.position.set(...pos.map((c) => (c + 0.5) * unit))
+          const id = field.get(...pos),
+            action = field.action(...pos)
+          name =
+            (id === 30 && !playing() && local.signs[pos.join()]) ||
+            (action && !blocks[id][2] ? tints[action] : '') ||
+            blocks[id][0]
+        }
+        if (targetName.textContent !== name) targetName.textContent = name
         fog.color.set(0xd2ebe1).lerp(new T.Color(0x243650), state.night)
       }
       session?.update(a.p, t)
@@ -205,6 +245,7 @@ export function createCoast() {
       active().nextStep = 0
     } else {
       mode = 'use'
+      targetName.textContent = ''
       chunks.center(0, 0, 1, true)
     }
     renderUI()
@@ -222,8 +263,8 @@ export function createCoast() {
       .intersectObjects(list, false)
       .find((h) => pick(h) !== 'person' + index() && h.point.distanceTo(eye) < 5.25)
   }
-  function select(id) {
-    if (!hot.includes(id)) hot[hot.length - 1] = id
+  function select(id, slot = -1) {
+    if (!assignSlot(hot, id, slot)) return
     local.selected = id
     mode = 'place'
     renderUI()
@@ -279,19 +320,53 @@ export function createCoast() {
   function inventory() {
     panel('Kreativvorrat', 'inventory')
     main.innerHTML =
-      '<p>Wähle ein Material. Im Kreativmodus ist der Vorrat unbegrenzt. Die Zahlen zeigen deine gesammelten Steine.</p><div class="cargo"></div><h3>Werkbank</h3>'
+      '<p>Im Kreativmodus kannst du unbegrenzt bauen. Die Zahlen zeigen, was du für Werkbank, Truhe und Ofen gesammelt hast.</p><div class="stock"><label class="row">Suche<input type="search" placeholder="Material oder Gegenstand"></label></div><div class="cargo"></div><p class="missing" hidden>Kein Treffer im Vorrat.</p><h3>Werkbank</h3>'
+    const holder = $('.cargo')
+    let slot = -1
+    choice(
+      $('.stock'),
+      'Schnellzugriff',
+      ['Automatisch', ...hot.map((n, i) => i + 1 + ' · ' + blocks[n][0])],
+      0,
+      (v) => (slot = v - 1),
+    )
+    const search = $('.stock input')
+    const normalize = (text) =>
+      text
+        .toLocaleLowerCase('de-DE')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+    const matches = []
+    search.oninput = () => {
+      const q = normalize(search.value)
+      let count = 0,
+        items = false
+      for (const [id, b] of matches) {
+        const show = normalize(blocks[id][0]).includes(q)
+        b.hidden = !show
+        if (show) count++
+        if (show && id >= 22) items = true
+      }
+      holder.querySelector('h3').hidden = !items
+      $('.missing').hidden = !!count
+    }
     for (let i = 1; i < blocks.length; i++) {
-      if (i === 23) continue
-      const b = button(
-        $('.cargo'),
-        blocks[i][0] + (local.bag[i] ? ' · ' + local.bag[i] : ''),
-        () => {
-          select(i)
-          dialog.close()
-          if (!api.walking) walk(true)
-        },
-      )
+      if (!selectable(i)) continue
+      if (i === 22) {
+        const heading = document.createElement('h3')
+        heading.textContent = 'Einrichtung und persönliche Inhalte'
+        holder.append(heading)
+      }
+      const b = button(holder, blocks[i][0] + (local.bag[i] ? ' · ' + local.bag[i] : ''), () => {
+        select(i, slot)
+        dialog.close()
+        if (!api.walking) walk(true)
+        ctx.save()
+      })
+      matches.push([i, b])
       swatch(b, i)
+      b.setAttribute('aria-label', blocks[i][0])
       b.setAttribute('aria-pressed', String(local.selected === i))
     }
     recipes.forEach(([result, ingredient, qty, count], i) => {
@@ -314,6 +389,10 @@ export function createCoast() {
     panel('Auf der Insel', 'help')
     main.innerHTML =
       '<p>Wechsle zu „Erkunden“. Ziehe zum Umschauen und richte das Fadenkreuz auf dein Ziel. Tippe auf die Szene oder drücke E, um das gewählte Werkzeug zu verwenden.</p><p>WASD bewegt deine Figur. Halte R zum Rennen oder Umschalt zum Schleichen. Die Leertaste lässt dich springen. Im Flug geht es mit Leertaste aufwärts und mit Umschalt abwärts.</p><p>Mit 1 bis 8 wählst du Steine, I öffnet den Vorrat, F schaltet den Flug um, V die Perspektive. Rechtsklick baut einen Block ab. Esc kehrt zur Übersicht zurück.</p><p>Auf dem Touchscreen kannst du die Richtungstasten gedrückt halten. Der Bauplatz direkt am Einstieg und das Spieleregal sind geschützt.</p>'
+    const items = document.createElement('p')
+    items.textContent =
+      'Platziere Objektblöcke aus dem Vorrat. Wechsle dann zu Benutzen. Zum Beispiel öffnet die Spielekiste euer Regal, der Backofen verarbeitet Sand, Erde oder Schiefer. Der Lichtschalter steuert alle Laternen.'
+    main.append(items)
     const controller = document.createElement('p')
     controller.textContent =
       'Mit Standard-Controller bewegst du dich links und schaust rechts. A springt, Y schaltet den Flug um, X öffnet den Vorrat. RT nutzt dein Werkzeug, die Schultertasten wechseln den Stein. Mit B kommst du zurück.'
@@ -328,6 +407,10 @@ export function createCoast() {
     button(main, 'Vorrat', inventory)
     button(main, 'Spieleregal', () => ctx.launch('shelf'))
   }
+  function collect(id) {
+    const item = collectable(id)
+    local.bag[item] = Math.min(9999, (local.bag[item] || 0) + 1)
+  }
   function alter(pos, id) {
     if (id && actors.some((a) => overlaps(a.p, pos, a.height)))
       return toast('Hier steht eine Figur.')
@@ -338,8 +421,9 @@ export function createCoast() {
     const before = field.get(...pos)
     if (!field.write(...pos, id))
       return toast('Diese Stelle ist geschützt oder die Baugrenze ist erreicht.')
-    if (!id && before) local.bag[before] = Math.min(9999, (local.bag[before] || 0) + 1)
-    chunks.edit(...pos)
+    if (!id && before) collect(before)
+    if (before === 30) delete local.signs[pos.join()]
+    chunks.edit([pos])
     ctx.sound.play(id ? 'place' : 'dig')
     ctx.save()
   }
@@ -355,6 +439,25 @@ export function createCoast() {
       return alter(at, local.selected)
     }
     const key = field.action(...pos)
+    if (key === 'sign') return tools.sign(pos, playing())
+    if (key === 'chest') return tools.chest()
+    if (key === 'oven') return tools.oven()
+    if (key === 'countdown') return ctx.launch('anniversary')
+    if (key === 'hatch') {
+      const next = field.get(...pos) === 26 ? 25 : 26
+      if (next === 26 && actors.some((a) => overlaps(a.p, pos, a.height)))
+        return toast('Die Luke ist belegt.')
+      if (playing()) {
+        if (!api.walking) return toast('Wechsle zum Erkunden, um die Luke zu bewegen.')
+        if (!session.change([[...pos, next]])) toast('Bauraum getrennt.')
+        return
+      }
+      if (!field.write(...pos, next)) return toast('Die Baugrenze ist erreicht.')
+      chunks.edit([pos])
+      ctx.sound.play('door')
+      ctx.save()
+      return
+    }
     if (key === 'door') {
       const id = field.get(x, y, z),
         list = [],
@@ -383,8 +486,9 @@ export function createCoast() {
           toast('Bauraum getrennt.')
         return
       }
-      for (const p of list) field.write(...p, id === 22 ? 23 : 22)
-      chunks.edit(...pos)
+      if (!field.writeAll(list.map((p) => [...p, id === 22 ? 23 : 22])))
+        return toast('Der Durchgang kann hier nicht verändert werden.')
+      chunks.edit(list)
       ctx.sound.play('door')
       ctx.save()
     } else if (key === 'lamp') {
@@ -451,11 +555,6 @@ export function createCoast() {
     }
     return false
   }
-  function swatch(b, id) {
-    const icon = document.createElement('i')
-    icon.style.setProperty('--swatch', '#' + blocks[id][1].toString(16).padStart(6, '0'))
-    b.prepend(icon)
-  }
   function connect() {
     if (!ctx.save()) return
     dialog.close()
@@ -493,17 +592,10 @@ export function createCoast() {
         } else if (m.type === 'edit') {
           const [x, y, z, tile] = m.cells[0]
           const before = field.get(x, y, z)
-          if (!tile && before && m.seat === index())
-            local.bag[before] = Math.min(9999, (local.bag[before] || 0) + 1)
-          for (const p of m.cells) field.write(...p)
-          const affected = new Set()
-          for (const p of m.cells) {
-            const key = [Math.floor(p[0] / 16), Math.floor(p[2] / 16)].join(',')
-            if (!affected.has(key)) {
-              chunks.edit(...p)
-              affected.add(key)
-            }
-          }
+          if (!field.writeAll(m.cells))
+            return toast('Die gemeinsame Änderung konnte nicht übernommen werden.')
+          if (!tile && before && m.seat === index()) collect(before)
+          chunks.edit(m.cells)
           if (field.obstructed(...active().p.slice(0, 3), active().height))
             active().p = home(index())
           ctx.sound.play(tile ? 'place' : 'dig')
@@ -537,9 +629,12 @@ export function createCoast() {
         if (!confirm('Den lokalen Inselbau durch die gemeinsame Version ersetzen?')) return
         const previous = local.changes,
           old = local.lamps
+        const signs = local.signs
         local.changes = { ...edits }
+        local.signs = Object.fromEntries(Object.entries(signs).filter(([k]) => edits[k] === 30))
         local.lamps = lantern.on
         if (!ctx.save()) {
+          local.signs = signs
           local.changes = previous
           local.lamps = old
           return
@@ -571,6 +666,7 @@ export function createCoast() {
       hotbar = make('hotbar'),
       pad = make('pad'),
       sight = make('sight')
+    targetName = make('targetName')
     sight.textContent = '+'
     const directions = [
       ['↑', 'KeyW'],
@@ -589,10 +685,9 @@ export function createCoast() {
       }
       b.onlostpointercapture = b.onpointercancel = b.onpointerup = () => keys.delete(key)
     }
-    if (!hot.includes(local.selected)) hot[hot.length - 1] = local.selected
     renderUI = () => {
       const on = api.walking
-      hotbar.hidden = pad.hidden = sight.hidden = !on
+      hotbar.hidden = pad.hidden = sight.hidden = targetName.hidden = !on
       hotbar.replaceChildren()
       bar.replaceChildren()
       button(bar, on ? 'Übersicht' : 'Erkunden', () => walk(!on), 'compass')
