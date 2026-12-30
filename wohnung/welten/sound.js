@@ -1,0 +1,81 @@
+import { main, button } from '../interface.js'
+import { game } from './save.js'
+import { panel } from './menu.js'
+import { state } from '../model.js'
+
+export function audioKit(ctx){
+  let ac, noise, wind, windLevel, next=0
+  const music=document.querySelector('audio')
+  music.volume=game.sound[0]
+  function unlock(){
+    const AC=window.AudioContext||window.webkitAudioContext
+    if(!AC)return
+    if(!ac) {
+      ac=new AC()
+      noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
+      const data=noise.getChannelData(0)
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+      wind=ac.createBufferSource()
+      wind.buffer=noise
+      wind.loop=true
+      const filter=ac.createBiquadFilter()
+      filter.frequency.value=670
+      windLevel=ac.createGain()
+      windLevel.gain.value=0
+      wind.connect(filter).connect(windLevel).connect(ac.destination)
+      wind.start()
+    }
+    if(ac.state==='suspended')ac.resume().catch(()=>{})
+  }
+  function play(type='click'){
+    if(!ac||ac.state!=='running')return
+    const [hz,end,duration,volume,channel]=({
+      click:[660,510,.065,.09,3], step:[140,50,.09,.13,2], door:[190,85,.22,.21,2],
+      place:[340,680,.13,.28,2], dig:[250,45,.14,.26,2], pet:[570,820,.2,.17,2],
+      bird:[1600,2440,.18,.13,1], water:[630,180,.35,.15,2], cook:[820,110,.25,.12,2],
+    })[type]||[]
+    if(!game.sound[channel])return
+    const oscillator=ac.createOscillator(), gain=ac.createGain(),t=ac.currentTime
+    oscillator.type=type==='place'?'triangle':'sine'
+    oscillator.frequency.setValueAtTime(hz,t)
+    oscillator.frequency.exponentialRampToValueAtTime(end,t+duration)
+    gain.gain.setValueAtTime(0,t)
+    gain.gain.linearRampToValueAtTime(volume*game.sound[channel],t+.009)
+    gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+    oscillator.connect(gain).connect(ac.destination)
+    oscillator.start(t)
+    oscillator.stop(t+duration+.01)
+  }
+  document.addEventListener('pointerdown',unlock,{once:true})
+  document.addEventListener('keydown',unlock,{once:true})
+  document.addEventListener('click',e=>{if(e.target.closest('button'))play()})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)ac?.suspend()
+    else if(ac)unlock()
+  })
+  function update(t){
+    if(!ac)return
+    const rain=state.weather===1||state.bath
+    windLevel.gain.setTargetAtTime(rain?game.sound[1]*.19:0,ac.currentTime,.25)
+    if(t>next&&ctx.room()===7&&!rain&&state.night<.5){play('bird');next=t+6+Math.random()*8}
+  }
+  function settings(){
+    panel('Klang')
+    ;['Lokale Musik','Umgebung','Effekte','Menü'].forEach((label,i)=>{
+      const row=document.createElement('label'), slider=document.createElement('input')
+      row.className='row'
+      row.textContent=label
+      slider.type='range'
+      slider.value=game.sound[i]*100
+      slider.oninput=()=>{
+        game.sound[i]=slider.valueAsNumber/100
+        music.volume=game.sound[0]
+      }
+      slider.onchange=()=>{ctx.save();play(['click','bird','place','click'][i])}
+      row.append(slider)
+      main.append(row)
+    })
+    button(main,'Zur Weltenauswahl',ctx.chooser)
+  }
+  return {play,update,settings}
+}
