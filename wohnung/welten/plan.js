@@ -5,8 +5,10 @@ const zones = [
   [-5.91, 0.1, 1.97, 7.8],
   [1.8, 2.81, 6.18, 7.65],
   [-5.9, -5.88, -0.08, -0.08],
-  [0.08, -5.95, 3.88, 0],
-  [0.1, -9.9, 3.88, -6],
+  // Keep the grid nodes on the two wall axes (-6 and 0) closed.
+  // Only the explicit door rectangles below may bridge those rooms.
+  [0.08, -5.9, 3.88, -0.1],
+  [0.1, -9.9, 3.88, -6.1],
   [0.1, -10.9, 3.28, -9.7],
   [2.12, 0.1, 6.15, 2.59],
   [-5.88, 7.8, 1.88, 10.96],
@@ -131,7 +133,7 @@ export function walkable(x, z, items = []) {
 }
 export function clearSpot(x, z, items, other) {
   const valid = floorCheck(items)
-  const free = (x, z) => valid(x, z) && (!other || Math.hypot(x - other[0], z - other[2]) > 0.52)
+  const free = (x, z) => valid(x, z) && (!other || Math.hypot(x - other[0], z - other[2]) >= 0.56)
   if (free(x, z)) return [x, z]
   const startX = Math.round(x * 5),
     startZ = Math.round(z * 5)
@@ -396,4 +398,41 @@ export function placementCheck(items, kind) {
       }
     return ''
   }
+}
+
+// Cache the walkable nodes per layout. Time reservations use the very same
+// 20 cm grid as the placement preview, including the opening in each arch.
+export function walkingGrid(items = []) {
+  const size = stride * rows,
+    points = new Array(size),
+    links = new Array(size)
+  const open = floorCheck(items)
+  for (let row = 1; row < rows - 1; row++) {
+    for (let col = 1; col < stride - 1; col++) {
+      const x = (col + x0) / scale,
+        z = (row + z0) / scale,
+        id = col + row * stride
+      if (open(x, z)) points[id] = [x, z]
+    }
+  }
+  for (const [id, p] of points.entries())
+    if (p) {
+      links[id] = neighbours.map((d) => id + d).filter((n) => points[n])
+    }
+  function entry([x, z]) {
+    const id = tile(x, z)
+    if (id === -1) return -1
+    // A diagonal entry segment may not cut a furniture corner.
+    const accessible = (n) => open(x, points[n][1]) && open(points[n][0], z)
+    if (points[id] && accessible(id)) return id
+    // An interpolated position may round onto the edge of a chair.
+    const options = neighbours.map((d) => id + d).filter((n) => points[n])
+    const distance = (n) => Math.hypot(points[n][0] - x, points[n][1] - z)
+    return (
+      options
+        .sort((a, b) => distance(a) - distance(b))
+        .find((n) => distance(n) < 0.27 && accessible(n)) ?? -1
+    )
+  }
+  return { points, links, entry, index: ([x, z]) => tile(x, z) }
 }

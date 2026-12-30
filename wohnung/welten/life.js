@@ -5,7 +5,8 @@ import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
 import { perspective } from './perspective.js'
 import { avatar } from './avatar.js'
-import { activity, route, walkable, seatAction, catalog, clearSpot } from './plan.js'
+import { routine, turn } from './routine.js'
+import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const verbs = {
@@ -55,6 +56,27 @@ export function initLife(ctx) {
       if (m.userData.action?.door) doors.push(m.userData.action)
     }),
   )
+  const flow = routine(actors, obstacles, {
+    walk(a) {
+      for (const door of doors)
+        if (!door.on && Math.hypot(door.x - a.p[0], door.z - a.p[2]) < 1.16) door.on = true
+    },
+    step: () => ctx.sound.play('step'),
+    blocked: () => toast('Der Weg ist versperrt.'),
+    begin(a, q) {
+      if (q.key === 'wash') state.bath = true
+      if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
+    },
+    perform(a, q, dt) {
+      const need = verbs[q.key][1]
+      game.needs[a.i][need] = Math.min(100, game.needs[a.i][need] + dt * 8)
+    },
+    end(a, q) {
+      if (q.key === 'wash') state.bath = false
+      state.shadows = true
+    },
+    moment: () => (game.bond = Math.min(99999, game.bond + 1)),
+  })
   let follow = false,
     idle = 15,
     groupId = 0
@@ -107,10 +129,17 @@ export function initLife(ctx) {
       .join('∶')
     const feeling =
       game.energy && Math.min(...game.needs[a.i]) < 28 ? 'Pause gefällig?' : 'Zufrieden'
-    const msg = first
-      ? (first.path?.length ? 'Unterwegs' : verbs[first.key]?.[0] || 'Gehen') +
-        (a.queue.length > 1 ? ' +' + (a.queue.length - 1) : '')
-      : feeling
+    const transient = {
+      walk: 'Unterwegs',
+      yield: 'Macht Platz',
+      wait: first?.sync ? 'Wartet auf ' + game.avatars[1 - a.i].name : 'Wartet kurz',
+      stop: 'Beendet Aktion',
+    }
+    const msg =
+      (transient[a.status] ||
+        (first ? (first.started ? verbs[first.key]?.[0] : 'Unterwegs') : feeling)) +
+      (a.queue.length > 1 ? ' +' + (a.queue.length - 1) : '')
+    status.dataset.phase = a.status
     if (status.textContent !== msg) status.textContent = msg
     if (clock.textContent !== time) clock.textContent = time
   }
@@ -128,8 +157,8 @@ export function initLife(ctx) {
     refreshBar()
   }
   function clear() {
+    flow.clear()
     actors.forEach((a) => {
-      a.queue = []
       if (a.rig) {
         a.rig.root.position.fromArray(a.p)
         a.rig.pose(0, 0, 0)
@@ -217,15 +246,41 @@ export function initLife(ctx) {
       dialog.close()
       mode.eyes(!mode.eye)
     })
+    const list = document.createElement('ol')
+    list.className = 'routine'
+    list.setAttribute('aria-label', 'Aktionen von ' + game.avatars[game.active].name)
+    main.append(list)
+    for (const [i, q] of who.queue.entries()) {
+      const row = document.createElement('li')
+      const label = document.createElement('span')
+      const verb = verbs[q.key]?.[0] || 'Gehen'
+      label.textContent = (q.sync ? 'Zu zweit · ' : '') + verb
+      if (q.started) {
+        const progress = document.createElement('progress')
+        progress.max = 1
+        progress.value = q.progress
+        progress.setAttribute('aria-label', verb)
+        label.append(progress)
+      }
+      row.append(label)
+      const stop = button(row, q.cancelled ? 'Wird beendet' : 'Abbrechen', () => {
+        flow.cancel(q)
+        settings()
+        report()
+      })
+      stop.setAttribute('aria-label', i + 1 + '. ' + verb + ' abbrechen')
+      stop.disabled = !!q.cancelled
+      list.append(row)
+    }
+    if (!who.queue.length) {
+      const hint = document.createElement('p')
+      hint.textContent = 'Wähle eine Aktion oder tippe auf einen freien Platz.'
+      main.append(hint)
+    }
     button(main, 'Aktionen beenden', () => {
       clear()
       dialog.close()
     })
-    const list = document.createElement('p')
-    list.textContent =
-      who.queue.map((q) => verbs[q.key]?.[0] || 'Gehen').join(' → ') ||
-      'Wähle eine Aktion oder tippe auf einen freien Platz.'
-    main.append(list)
     for (const k of Object.keys(verbs)) button(main, verbs[k][0], () => push(k))
     for (const k of ['dance', 'cook', 'hug', 'play', 'sleep'])
       button(main, 'Zusammen ' + verbs[k][0].toLowerCase(), () => push(k, true))
@@ -350,82 +405,28 @@ export function initLife(ctx) {
     id === 'person0' || id === 'person1'
       ? game.avatars[+id.slice(-1)].name
       : targets[id]?.[0] || mode.label?.(id)
-  function tick(a, dt, t) {
+  function animate(a, dt, t) {
     const q = a.queue[0],
       p = a.p,
       root = a.rig.root
-    let speed = 0,
-      pose = 'idle',
-      progress = 0,
-      loc = p
-    if (q) {
-      if (!q.path) {
-        q.path = route([p[0], p[2]], q.at, obstacles())
-        if (!q.path) {
-          if (q.sync) actors.forEach((b) => (b.queue = b.queue.filter((j) => j.sync !== q.sync)))
-          else a.queue.shift()
-          toast('Der Weg ist versperrt.')
-          return
-        }
-      }
-      if (q.path.length) {
-        speed = 1.85
-        const [x, z] = q.path[0],
-          dx = x - p[0],
-          dz = z - p[2]
-        const d = Math.hypot(dx, dz),
-          step = Math.min(speed * dt, d)
-        if (d > 0) {
-          p[0] += (dx * step) / d
-          p[2] += (dz * step) / d
-          p[3] = Math.atan2(dx, dz)
-          q.distance = (q.distance || 0) + step
-          if (q.distance > 0.68) {
-            ctx.sound.play('step')
-            q.distance = 0
-          }
-        }
-        if (d <= step + 0.0001) q.path.shift()
-        for (const door of doors)
-          if (Math.hypot(door.x - p[0], door.z - p[2]) < 1.16) door.on = true
-      } else if (q.key === 'go') a.queue.shift()
-      else {
-        const peer = actors[1 - a.i].queue[0]
-        if (!q.sync || q.started || (peer?.sync === q.sync && peer.path?.length === 0)) {
-          if (q.sync && !q.started) peer.started = true
-          q.started = true
-          p[3] = q.at[2]
-          const duration = q.key === 'sleep' ? 14 : 7
-          q.elapsed = (q.elapsed || 0) + dt
-          progress = Math.min(q.elapsed / duration, 1)
-          pose = q.key
-          if (q.finish) {
-            const blend = T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19)
-            loc = p.map((n, i) => T.MathUtils.lerp(n, q.finish[i], blend))
-          }
-          if (pose === 'wash') state.bath = progress < 1
-          if (!q.sound) {
-            q.sound = true
-            if (['cook', 'water', 'pet'].includes(pose)) ctx.sound.play(pose)
-          }
-          const need = verbs[pose][1]
-          game.needs[a.i][need] = Math.min(100, game.needs[a.i][need] + dt * 8)
-          if (progress === 1) {
-            if (q.sync && a.i === 0) game.bond = Math.min(99999, game.bond + 1)
-            a.queue.shift()
-          }
-        }
-      }
+    const action = q?.started ? q.key : 'idle'
+    const progress = q?.progress || 0
+    const blend =
+      q?.started && q.finish ? T.MathUtils.smoothstep(Math.min(progress, 1 - progress), 0, 0.19) : 0
+    const yaw = blend ? p[3] + turn(p[3], q.finish[3]) * blend : p[3]
+    root.position.fromArray(p)
+    if (blend) {
+      root.position.x += blend * (q.finish[0] - p[0])
+      root.position.y += blend * (q.finish[1] - p[1])
+      root.position.z += blend * (q.finish[2] - p[2])
     }
-    if (q && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
-    root.position.fromArray(loc)
-    root.rotation.y +=
-      Math.atan2(Math.sin(loc[3] - root.rotation.y), Math.cos(loc[3] - root.rotation.y)) *
-      Math.min(1, dt * 11)
-    a.rig.pose(t, dt, speed, pose, progress)
+    root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
+    if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
+    a.rig.pose(t, dt, dt ? a.distance / dt : 0, action, progress)
   }
   let elapsed = 0
   ctx.relocate = () => {
+    flow.invalidate()
     for (const a of actors) {
       const pos = clearSpot(a.p[0], a.p[2], obstacles(), actors[1 - a.i].p)
       if (!pos) continue
@@ -466,8 +467,9 @@ export function initLife(ctx) {
             : hobby
         a.queue.push(activity(key, a.i, null, local.layout))
       }
-      tick(a, step, elapsed)
     }
+    flow.advance(step)
+    for (const a of actors) animate(a, step, elapsed)
     if (idle < 0) idle = 25
     if (follow) {
       const d = new T.Vector3().copy(actors[game.active].rig.root.position)

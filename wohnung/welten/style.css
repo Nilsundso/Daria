@@ -716,3 +716,44 @@ body.eye #camera button[aria-label='Kamerawinkel'] {
   color: #983b2d;
   font-weight: 650;
 }
+.routine {
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+  counter-reset: tasks;
+}
+.routine li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  border-bottom: 1px solid #163b371a;
+  counter-increment: tasks;
+}
+.routine li:before {
+  content: counter(tasks);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #437365;
+}
+.routine li > span {
+  flex: 1;
+  font-size: 14px;
+}
+.routine progress {
+  display: block;
+  width: 90%;
+  height: 6px;
+  accent-color: #287063;
+  margin-top: 4px;
+}
+.routine button {
+  min-height: 36px;
+  font-size: 13px;
+}
+#now {
+  max-width: min(23vw, 216px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}

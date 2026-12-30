@@ -1,0 +1,179 @@
+import { walkingGrid } from './plan.js'
+import { planWalks } from './walking.js'
+
+const point = (path, i) => path[Math.min(path.length - 1, i)]
+const front = (a) => a.queue[0]
+const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const shared = (a, b) => !!a?.sync && a.sync === b?.sync
+const duration = (q) => (q.key === 'sleep' ? 14 : 7)
+export const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
+
+// Travel and the two action queues advance on the same simulation clock.
+// Only a new head or a changed floor plan triggers a new path search.
+export function routine(actors, items, events = {}) {
+  let grid, trip
+  for (const a of actors) {
+    a.status = 'idle'
+    a.distance = 0
+  }
+  function invalidate() {
+    trip = null
+    grid = null
+  }
+  function cancel(q) {
+    if (!q) return
+    for (const a of actors) {
+      a.queue = a.queue.filter((item) => {
+        if (item !== q && !shared(item, q)) return true
+        if (!item.started) return false
+        // Reverse the entry blend or finish the exit already in progress.
+        // Leave the next action intact, even when stopping a shared activity.
+        item.cancelled = true
+        item.elapsed = Math.max(item.elapsed, duration(item) - item.elapsed, duration(item) * 0.81)
+        return true
+      })
+    }
+  }
+  function clear() {
+    trip = null
+    for (const a of actors) {
+      a.queue = []
+      a.status = 'idle'
+      a.distance = 0
+      a.stride = 0
+    }
+  }
+  function schedule(heads) {
+    const starts = actors.map((a) => [a.p[0], a.p[2]])
+    const targets = heads.map((q, i) => {
+      if (!q || q.started || (q.sync && !shared(q, heads[1 - i]))) return null
+      return q.at
+    })
+    let plan = { paths: starts.map((p) => [p]) }
+    if (targets.some(Boolean)) {
+      grid ??= walkingGrid(items())
+      plan = planWalks(
+        grid,
+        starts,
+        targets,
+        heads.map((q) => !!q?.started),
+      )
+    }
+    const { paths, hold, failed } = plan
+    if (failed !== undefined || (hold !== undefined && shared(...heads))) {
+      const q = heads[failed ?? hold]
+      cancel(q)
+      events.blocked?.(q)
+      return null
+    }
+    const spans = []
+    for (let n = 1; n < Math.max(...paths.map((p) => p.length)); n++) {
+      spans.push(Math.max(0.001, ...paths.map((p) => length(point(p, n - 1), point(p, n)))))
+    }
+    return {
+      heads,
+      paths,
+      hold,
+      targets,
+      spans,
+      n: 0,
+      offset: 0,
+      v: 0,
+      remaining: spans.reduce((a, b) => a + b, 0),
+    }
+  }
+  function move(dt) {
+    const { paths, spans } = trip
+    if (trip.n >= spans.length) return
+    const accel = 8
+    trip.v = Math.min(1.75, trip.v + accel * dt, Math.sqrt(2 * accel * trip.remaining))
+    let step = trip.v * dt
+    while (step > 1e-8 && trip.n < spans.length) {
+      const n = trip.n,
+        len = spans[n],
+        distance = Math.min(step, len - trip.offset)
+      trip.offset += distance
+      trip.remaining = Math.max(0, trip.remaining - distance)
+      step -= distance
+      for (const a of actors) {
+        const path = paths[a.i],
+          start = point(path, n),
+          end = point(path, n + 1)
+        const dx = end[0] - start[0],
+          dz = end[1] - start[1]
+        if (!dx && !dz) continue
+        const part = trip.offset / len
+        const advance = (Math.hypot(dx, dz) * distance) / len
+        a.p[0] = start[0] + dx * part
+        a.p[2] = start[1] + dz * part
+        a.p[3] = Math.atan2(dx, dz)
+        a.distance += advance
+        a.stride = (a.stride || 0) + advance
+        events.walk?.(a)
+        if (a.stride >= 0.55) {
+          a.stride -= 0.55
+          events.step?.(a)
+        }
+      }
+      if (trip.offset >= len - 1e-9) {
+        trip.n++
+        trip.offset = 0
+      }
+    }
+  }
+  function substep(dt) {
+    const heads = actors.map(front)
+    if (!trip || heads.some((q, i) => trip.heads[i] !== q)) trip = schedule(heads)
+    if (!trip) return
+    move(dt)
+    const ready = actors.map(
+      ({ i }) => trip.hold !== i && !!trip.targets[i] && trip.n >= trip.paths[i].length - 1,
+    )
+    // Resolve both arrivals before starting either timer.
+    for (const a of actors) {
+      const i = a.i,
+        q = heads[i]
+      const enRoute = trip.n < trip.paths[i].length - 1
+      if (!q) {
+        a.status = enRoute ? 'yield' : 'idle'
+        continue
+      }
+      if (!q.started && (!ready[i] || (q.sync && !ready[1 - i]))) {
+        a.status = enRoute ? (trip.targets[i] && trip.hold !== i ? 'walk' : 'yield') : 'wait'
+        if (ready[i]) a.p[3] = q.at[2]
+        continue
+      }
+      if (q.key === 'go') {
+        a.queue.shift()
+        a.status = 'idle'
+        continue
+      }
+      if (!q.started) {
+        q.started = true
+        q.elapsed = 0
+        a.p[3] = q.at[2]
+        events.begin?.(a, q)
+      }
+      a.status = q.cancelled ? 'stop' : 'active'
+      q.elapsed = Math.min(duration(q), q.elapsed + dt)
+      q.progress = q.elapsed / duration(q)
+      if (!q.cancelled) events.perform?.(a, q, dt)
+    }
+    // Complete a pair in a single update. Account for the shared moment once.
+    for (const a of actors) {
+      const q = heads[a.i]
+      if (q?.progress !== 1) continue
+      a.queue.shift()
+      a.status = 'idle'
+      if (q.sync && !q.cancelled && a.i === 0) events.moment?.(q)
+      events.end?.(a, q)
+    }
+  }
+  function advance(dt) {
+    if (!Number.isFinite(dt) || dt <= 0) return
+    for (const a of actors) a.distance = 0
+    const steps = Math.ceil(dt * 30)
+    for (let n = 0; n < steps; n++) substep(dt / steps)
+  }
+  return { advance, clear, cancel, invalidate }
+}
