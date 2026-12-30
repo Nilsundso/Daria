@@ -1,7 +1,7 @@
 // Optional integration test. Real project modules and geometry, simulated
 // DOM, canvas drawing, no WebGL framebuffer or browser layout.
 import {createRequire, registerHooks} from 'node:module'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas')
@@ -44,7 +44,12 @@ const three=pathToFileURL(process.cwd()+'/wohnung/vendor/three.module.min.js').h
 const proxy='data:text/javascript,'+encodeURIComponent('export * from "'+three+'";export const WebGLRenderer=globalThis.Renderer')
 registerHooks({resolve(s,c,next){return s==='three'?{url:proxy,shortCircuit:true}:next(s,c)}})
 const T=await import('three')
-T.TextureLoader.prototype.load=function(){return new T.Texture()}
+T.TextureLoader.prototype.load=function(path,done){
+  assert.ok(existsSync(path),path)
+  const map=new T.Texture({src:path})
+  done?.(map)
+  return map
+}
 const {ctx,at}=await import('../../wohnung/main.js')
 const {game,local,parse,prefix}=await import('../../wohnung/welten/save.js')
 const {calendarPath,action}=await import('../../wohnung/interface.js')
@@ -101,6 +106,41 @@ action('tour');render(2);assert.ok(ctx.tour.active)
 click('[data-exit]');assert.ok(!ctx.tour.active)
 action('shelf');render(12)
 assert.ok(ctx.shelf.active)
+const {anchor}=await import('../../wohnung/regal/furniture.js')
+const {games}=await import('../../wohnung/regal/collection.js')
+const row=anchor.getObjectByName('Hüllen'), spines=anchor.getObjectByName('Rücken')
+const view=anchor.getObjectByName('Ausgewählte Hülle')
+const matrix=()=>[...row.instanceMatrix.array,...spines.instanceMatrix.array]
+const baseline=matrix()
+assert.equal(row.count,58)
+assert.equal(spines.count,58)
+for(const [platform,count] of Object.entries({'wii-u':10,wii:13,switch:30,'switch-2':5,'':58})){
+  click('[data-system="'+platform+'"]')
+  assert.equal(all('.shelf-list button').length,count)
+}
+for(const g of games){
+  const step=()=>ctx.shelf.update(.1)
+  all('.shelf-list button')[g.index].click()
+  step()
+  assert.ok(view.visible)
+  assert.equal(row.instanceMatrix.array[g.index*16],0)
+  for(const name of ['front','back']){
+    const part=view.getObjectByName(name)
+    assert.equal(part.material.map.image.src,g.textures[name])
+    assert.ok(part.visible)
+  }
+  click('[data-go=front]');step()
+  const front=view.quaternion.clone(), initialZoom=ctx.camera.zoom
+  click('[data-go=backside]');step()
+  assert.ok(front.angleTo(view.quaternion)>3.1)
+  click('[data-go=spine]');step()
+  assert.ok(Math.abs(front.angleTo(view.quaternion)-Math.PI/2)<.01)
+  click('[data-go=zoomIn]');step()
+  assert.ok(ctx.camera.zoom>initialZoom)
+  click('[data-go=back]');step()
+  assert.ok(!view.visible)
+  assert.deepEqual(matrix(),baseline)
+}
 const search=$('#shelf input')
 search.value='kart';search.oninput()
 assert.ok(all('.shelf-list button').length>=3)

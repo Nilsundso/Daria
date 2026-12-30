@@ -1,0 +1,73 @@
+# Unser Zuhause 3.0 ausprobieren
+
+Dieser Stand läuft auf dem Entwicklungsbranch. Die bisherige Website bleibt unverändert. Im entpackten Repository reicht ein lokaler Webserver, etwa mit Python 3 im Projektordner.
+
+```sh
+python3 -m http.server 8111 --bind 127.0.0.1
+```
+
+[Unser Zuhause](http://127.0.0.1:8111/?welt=zuhause) · [Traumleben](http://127.0.0.1:8111/?welt=traum) · [Blockabenteuer](http://127.0.0.1:8111/?welt=block)
+
+Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direkten Öffnen der index.html vom Datenträger können Browser Modulimporte sperren. Der Link „Klassische Website“ führt zur früheren 2D-Oberfläche. „Unser Zuhause“ ist die bisherige 3D-Wohnung.
+
+## Bedienung
+
+![Unser Zuhause, Software-Rendering](zuhause.jpg)
+
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Ein laufender Titel stoppt dabei. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die drei Bilder auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+
+**Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
+
+![Traumleben, Software-Rendering](traum.jpg)
+
+**Traumleben** startet im Wohnzimmer. Über die Namensschalter wählst du eine Figur. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
+
+Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz, Rot eine Überschneidung. Zum Umstellen ein hinzugefügtes Stück anklicken. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Die Grundausstattung ist fest eingebaut.
+
+![Blockabenteuer, Software-Rendering](block.jpg)
+
+**Blockabenteuer** öffnet die Inselübersicht. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
+
+| Eingabe | Funktion |
+| --- | --- |
+| W, A, S, D | Bewegen |
+| R halten, Umschalt halten | Rennen, schleichen |
+| Leertaste | Springen oder im Flug aufsteigen |
+| F, Umschalt im Flug | Flug umschalten, absteigen |
+| V | Zwischen Ich- und Verfolgerkamera wechseln |
+| I, 1 bis 8 | Vorrat und Materialwahl |
+| Rechte Maustaste | Abbau |
+| Esc | Inselübersicht |
+
+Am Touchscreen gibt es Richtungstasten. Die kreative Auswahl ist unbegrenzt. Beim Abbauen sammelst du zusätzlich Material für vier Werkbankrezepte. Das Originalregal und die Einstiegsfläche bleiben geschützt. Das Namensfeld wechselt zwischen den beiden Figuren im Einzelspiel.
+
+## Sichern und übertragen
+
+Unter **Welten → Spielstände** gibt es drei Plätze und den vorherigen automatisch gesicherten Stand. Vor einem Browser- oder Gerätewechsel eine Datei exportieren. Nur eigene Spielstände importieren. Speicherstände gelten pro Browser und Adresse einschließlich Port. Beispielsweise sind GitHub Pages und ein lokaler Server voneinander getrennt. Persönliche Bilder, eigene Album-Uploads, Musik und Anmeldedaten sind nicht Teil der JSON-Datei. Ein Wechsel des Servers überträgt diese Inhalte nicht. Beim Löschen der Browserdaten können lokale Spielstände und lokale Album-Uploads verloren gehen.
+
+## Optionaler gemeinsamer Bauraum
+
+Die statische Startseite baut keine Verbindung zum Bauraum auf. Für gemeinsames Bauen läuft ein eigener Python-Prozess. Er stellt die Spielseite einschließlich der vorhandenen Projektmedien für eingeladene Personen bereit. **Den Einladungslink nur direkt mit der zweiten Person teilen.** Er gewährt Zugriff auf die Projektmedien. Keine Portfreigabe im Router einrichten. Das Fenster mit dem Server zum Schluss mit Strg+C schließen.
+
+Für den lokalen Test auf einem Rechner Python 3.11 oder neuer und aiohttp verwenden. Das folgende Beispiel startet den Raum an der Adresse 127.0.0.1 auf Port 8112.
+
+```sh
+python3 -m pip install "aiohttp>=3.12,<4"
+python3 tools/wohnzimmer.py
+```
+
+Den ausgegebenen Link in zwei getrennten Browserprofilen öffnen. Zwei Tabs desselben Profils können sich beim automatischen Speichern in die Quere kommen.
+
+Für zwei Geräte im Heimnetz muss der Server an der privaten IPv4-Adresse des Rechners lauschen. Dafür benötigt er ein passendes HTTPS-Zertifikat, dem beide Geräte vertrauen. Schlüssel und Zertifikat außerhalb des Repositorys halten. Adresse und Pfade im Beispiel ersetzen.
+
+```sh
+python3 tools/wohnzimmer.py --host 192.168.1.25 --cert /pfad/zum/zertifikat.pem --key /pfad/zum/schluessel.pem
+```
+
+1. Den neu ausgegebenen Link auf beiden Geräten öffnen und zur Blockwelt gehen. Ein zuvor exportierter Stand lässt sich vor dem Beitritt importieren.
+2. Auf dem ersten Gerät **Zu zweit → Raum betreten** wählen. Dieses Gerät gibt den Bauzustand vor und spielt Figur 1.
+3. Auf dem zweiten Gerät ebenfalls beitreten. **Raum · 2/2** zeigt zwei verbundene Plätze. Jeder steuert seine Figur. Blöcke, Türen, Laternen und Positionen werden übertragen.
+4. Zum Behalten auf jedem gewünschten Gerät **Raum → Bauwerk übernehmen** wählen. Das ersetzt den jeweiligen lokalen Inselbau nach Rückfrage. Einen bisherigen Stand bei Bedarf zuerst separat sichern.
+5. Mit **Zum eigenen Spiel zurück** den Raum verlassen. Wenn beide den Raum verlassen, verwirft der Server den gemeinsamen Stand. Beim Neuladen oder Weltenwechsel wird die Verbindung getrennt.
+
+Die Figurenentwürfe, das Inventar, Tiernamen und persönliche Menüs bleiben je Gerät lokal. Der Raum sendet keine Fotoalben oder Musik über die Spielverbindung. Der Zugangscode gilt bis zum Ende des Serverprozesses. Kein Konto, keine Vermittlungsstelle und kein Internet-Spielserver. Der Test mit zwei lokalen Clients ist beschrieben in [TEST_REPORT.md](../../TEST_REPORT.md). Der Einsatz mit zwei physischen Geräten und die Browserdarstellung sind noch offen.

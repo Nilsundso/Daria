@@ -14,3 +14,9 @@ Acht Node-Tests bestanden. Der erste Probelauf erkannte einen vom Schreibtischst
 ## Erste Integration
 
 14 Node-Tests bestanden. Hinzu kamen drei erfolgreiche Integrationsläufe über tests/simulation/scene.mjs. DOM, WebGL-Ausgabe und Texturlader wurden für diese Tests simuliert, die Anwendungslogik, Three.js-Geometrie und Kameramatrizen ausgeführt. Die drei Bilder unter docs/welten/ sind CPU-Renderings der Szenen ohne Bedienoberfläche. Separat ließen sich alle 117 WebP-Dateien des Regals mit Pillow vollständig dekodieren.
+
+## Regal und Bauraum
+
+Alle 174 Entnahmen und Rückgaben mit simuliertem DOM bestanden. Jedes Mal wurden der zugeordnete Dateipfad, die Seitenwinkel, die Zoomänderung und die wiederhergestellten Instanzmatrizen geprüft. Das ist keine Prüfung der sichtbaren WebGL-Textur. Der neue Playwright-Test tests/worlds.py konnte wegen der fehlenden Chromium-Datei nicht starten.
+
+tests/simulation/room.mjs hat gegen den echten Python-Server auf der Loopback-Adresse zwei JS-Clients verbunden. Eintritt, Begrenzung auf zwei Plätze, Übernahme der ersten Insel, Bewegung, Setzen, Abbau, Mehrblocktür, Lichtschalter, Wiedereintritt und leerer Neustart bestanden. Browser, zwei physische Geräte und HTTPS im Heimnetz sind offen.

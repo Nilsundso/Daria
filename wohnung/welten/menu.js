@@ -70,6 +70,7 @@ export function initMenu(ctx) {
   }
   ctx.save=save
   function restore(data) {
+    if(mode.leave&&!mode.leave())return
     if(!confirm('Den laufenden Spielstand durch diese Sicherung ersetzen?'))return
     try{
       disk.save(data,'auto',true)
@@ -115,6 +116,7 @@ export function initMenu(ctx) {
     for(const [id,[name,tag,desc]] of Object.entries(worlds)){
       const b=button($('.landscapes'),name,()=>{
         if(world===id)return dialog.close()
+        if(mode.leave&&!mode.leave())return
         if(!save())return
         leaving=true
         navigate(id)

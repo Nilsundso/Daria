@@ -1,0 +1,117 @@
+"""Browser suite for V3. Serve the repository root on port 8111, SHOTS is optional."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+
+def smoke(page, width, height):
+    page.set_viewport_size(dict(width=width, height=height))
+    base = os.getenv('BASE_URL', 'http://127.0.0.1:8111/').rstrip('/') + '/'
+    page.goto(base + '?welt=zuhause')
+    ev = page.evaluate
+
+    def button(name, scope='body'):
+        page.locator(scope).get_by_role('button', name=name, exact=True).click()
+
+    def ready(world):
+        page.wait_for_selector('#loading[hidden]', state='attached', timeout=60000)
+        expect(page.locator('body')).to_have_attribute('data-world', world)
+        ev("""async()=>{window.home=await import('./wohnung/main.js')
+              window.data=await import('./wohnung/welten/save.js')
+              window.ui=await import('./wohnung/interface.js')
+              window.model=await import('./wohnung/model.js')}""")
+        assert ev('home.ctx.save()')
+        assert ev('document.querySelectorAll("body>canvas").length===1')
+
+    def switch(world, name):
+        button('Welten', '#tools')
+        expect(page.locator('.landscapes img')).to_have_count(3)
+        page.wait_for_function("[...document.querySelectorAll('.landscapes img')].every(i=>i.naturalWidth>0)")
+        screenshot('auswahl-' + world)
+        with page.expect_navigation(wait_until='domcontentloaded'):
+            button(name, '.landscapes')
+        ready(world)
+
+    def screenshot(name):
+        path = os.getenv('SHOTS')
+        if path:
+            Path(path).mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(Path(path) / f'{width}-{name}.jpg'),quality=92)
+
+    def shelf(world):
+        ev("ui.action('shelf')")
+        page.wait_for_function('home.shelf.active && home.camera.layers.mask===2')
+        expect(page.locator('.shelf-list button')).to_have_count(58)
+        page.locator('#shelf input').fill('Orbitals')
+        page.locator('.shelf-list button').first.click()
+        page.wait_for_function("""async()=>{
+          const {anchor}=await import('./wohnung/regal/furniture.js')
+          return ['front','back'].every(side=>anchor.getObjectByName('Ausgewählte Hülle')
+                       .getObjectByName(side)?.material.map?.image?.naturalWidth)
+        }""")
+        button('Rückseite', '#shelf')
+        screenshot('regal-' + world)
+        button('Zurück ins Regal', '#shelf')
+        button('Wohnung', '#shelf')
+        page.wait_for_function('!home.shelf.active')
+
+    ready('zuhause')
+    assert not ev('data.local.people')
+    screenshot('zuhause')
+    shelf('zuhause')
+    switch('traum', 'Traumleben')
+    screenshot('traum')
+    button('Welten', '#tools')
+    button('Figuren gestalten', 'main')
+    page.locator('.controls input[type=text]').fill('Testfigur')
+    button('Gesicht', '.sections')
+    button('Gesicht', '.studio-stage')
+    screenshot('gesicht')
+    button('Übernehmen', '.confirm')
+    assert ev("data.game.avatars[0].name==='Testfigur'")
+    button('Einrichten', '#camera')
+    button('Hocker', '#builder')
+    coords=ev("""()=>{const v=home.camera.position.clone().set(0,0,2).project(home.camera)
+        return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]}""")
+    page.mouse.click(*coords)
+    assert ev('data.local.furniture.length===1')
+    button('Rückgängig', '#builder')
+    assert ev('!data.local.furniture.length')
+    button('Wiederholen', '#builder')
+    button('Fertig', '#builder')
+    shelf('traum')
+    switch('block', 'Blockabenteuer')
+    assert ev("data.game.avatars[0].name==='Testfigur'")
+    assert ev('!data.local.furniture.length')
+    screenshot('block')
+    shelf('block')
+    button('Erkunden', '#coast')
+    page.keyboard.press('i')
+    button('Schiefer', '.cargo')
+    page.wait_for_function('home.ctx.mode.walking')
+    page.keyboard.press('e')
+    page.wait_for_function('Object.keys(data.local.changes).length===1')
+    screenshot('bauen')
+    page.keyboard.press('Escape')
+    switch('traum', 'Traumleben')
+    assert ev('data.local.furniture.length===1')
+    switch('block', 'Blockabenteuer')
+    assert ev('Object.values(data.local.changes)[0]===2')
+    switch('zuhause','Unser Zuhause')
+    assert ev('!data.local.people && !data.local.furniture.length')
+
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),
+                               args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    for size in [(1250,800),(390,844)]:
+        page=browser.new_page(reduced_motion='reduce',has_touch=size[0]<500)
+        errors=[]
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+        page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
+        smoke(page,*size)
+        assert not errors,errors
+        print('Welten, Regal, Figuren, Einrichtung und Blöcke',size,'OK')
+        page.close()
+    browser.close()

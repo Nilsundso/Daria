@@ -3,6 +3,7 @@ import {scene,state,lights,pick} from '../model.js'
 import {$,button,toast,main,dialog} from '../interface.js'
 import {local,game} from './save.js'
 import {panel} from './menu.js'
+import {link} from './paired.js'
 import {avatar} from './avatar.js'
 import {farm,library} from './farm.js'
 import {tiles} from './chunks.js'
@@ -14,12 +15,16 @@ const hot=[1,2,4,6,7,10,12,8]
 const home=i=>[-i,0,i?3.25:3.55,0]
 const tints={door:'Tür bewegen',lamp:'Laternen schalten',craft:'Werkbank',sofa:'Sofa'}
 export function createCoast(){
-  const field=landscape(local.changes)
-  const lantern={on:local.lamps},chunks=tiles(field,local.changes,lantern)
+  const collaborative=new URLSearchParams(globalThis.location?.search).get('lokal')==='1'
+  const edits={...local.changes}, field=landscape(edits)
+  let session
+  const playing=()=>session?.seat>=0
+  const lantern={on:local.lamps},chunks=tiles(field,edits,lantern)
   const camera=new T.PerspectiveCamera(68,1,.036,80)
   const fog=new T.Fog(0xcbe5dd,12,26)
   const actors=local.positions.map(p=>({p:[...p],v:0,moving:0,fly:local.flight,height:1.88}))
-  const active=()=>actors[game.active]
+  const index=()=>playing()?session.seat:game.active
+  const active=()=>actors[index()]
   let pets,screen,pitch=-.11,third=false,mode='use',drag,renderUI,ctx
   const keys=new Set()
   const outline=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.507,.507,.507)),new T.LineBasicMaterial({color:0xfff0a3}))
@@ -35,10 +40,13 @@ export function createCoast(){
     preview(){chunks.center(0,0,3,true)},
     resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()},
     capture(){
+      if(playing())return
+      local.changes={...edits}
       local.positions=actors.map(a=>[...a.p])
       local.lamps=lantern.on
     },
     release(){if(api.walking)walk(false)},
+    leave(){return !playing()||confirm('Bauraum verlassen? Sichere gewünschte Änderungen vorher über „Bauwerk übernehmen“.')},
     focus(){api.release()},
     mount(context){
       ctx=context
@@ -85,18 +93,19 @@ export function createCoast(){
         if(outline.visible)outline.position.set(...pointOf(hit).map(c=>(c+.5)*unit))
         fog.color.set(0xd2ebe1).lerp(new T.Color(0x243650),state.night)
       }
+      session?.update(a.p,t)
       const radius=[3,2,3,4,5][local.quality]
       chunks.center(api.walking?a.p[0]:0,api.walking?a.p[2]:0,radius)
       screen.color.set(state.tv?0x5ba8b7:0x303141)
       for(const b of actors){
         const {root,pose}=b.rig
-        root.visible=b!==a||!api.walking||third
+        root.visible=(!playing()||b===a||session.players===2)&&(b!==a||!api.walking||third)
         const p=restTime&&b.rest?b.rest:b.p
         root.position.fromArray(p)
         root.rotation.y=Math.PI+p[3]
         b.rig.active.visible=a===b
         const action=restTime&&b.rest?b.action:'idle'
-        if(root.visible)pose(t,dt,api.walking&&a===b?b.moving:0,action,.5)
+        if(root.visible)pose(t,dt,b===a?(api.walking?b.moving:0):playing()?b.moving:0,action,.5)
       }
     },
   }
@@ -117,7 +126,7 @@ export function createCoast(){
     const list=[]
     scene.traverseVisible(o=>{if(o.isMesh&&o.material.depthWrite)list.push(o)})
     const eye=new V().fromArray(active().p);eye.y+=1.55
-    return ray.intersectObjects(list,false).find(h=>pick(h)!=='person'+game.active&&h.point.distanceTo(eye)<5.25)
+    return ray.intersectObjects(list,false).find(h=>pick(h)!=='person'+index()&&h.point.distanceTo(eye)<5.25)
   }
   function select(id){
     if(!hot.includes(id))hot[hot.length-1]=id
@@ -126,6 +135,7 @@ export function createCoast(){
     renderUI()
   }
   function changePerson(i){
+    if(playing())return roomMenu()
     game.active=i
     actors.forEach(a=>{a.moving=0;a.nextStep=0})
     renderUI();ctx.save()
@@ -177,13 +187,17 @@ export function createCoast(){
     panel('Auf der Insel','help')
     main.innerHTML='<p>Wechsle zu „Erkunden“. Ziehe zum Umschauen und richte das Fadenkreuz auf dein Ziel. Tippe auf die Szene oder drücke E, um das gewählte Werkzeug zu verwenden.</p><p>WASD bewegt deine Figur. Halte R zum Rennen oder Umschalt zum Schleichen. Die Leertaste lässt dich springen. Im Flug geht es mit Leertaste aufwärts und mit Umschalt abwärts.</p><p>Mit 1 bis 8 wählst du Steine, I öffnet den Vorrat, F schaltet den Flug um, V die Perspektive. Rechtsklick baut einen Block ab. Esc kehrt zur Übersicht zurück.</p><p>Auf dem Touchscreen kannst du die Richtungstasten gedrückt halten. Der Bauplatz direkt am Einstieg und das Spieleregal sind geschützt.</p>'
     button(main,'Zum Eingang',()=>{
-      active().p=home(game.active);active().v=0;pitch=-.11;dialog.close();walk(true)
+      active().p=home(index());active().v=0;pitch=-.11;dialog.close();walk(true)
     })
     button(main,'Vorrat',inventory)
     button(main,'Spieleregal',()=>ctx.launch('shelf'))
   }
   function alter(pos,id){
     if(id&&actors.some(a=>overlaps(a.p,pos,a.height)))return toast('Hier steht eine Figur.')
+    if(playing()){
+      if(!session.change([[...pos,id]]))toast('Keine Verbindung zum Bauraum.')
+      return
+    }
     const before=field.get(...pos)
     if(!field.write(...pos,id))return toast('Diese Stelle ist geschützt oder die Baugrenze ist erreicht.')
     if(!id&&before)local.bag[before]=Math.min(9999,(local.bag[before]||0)+1)
@@ -213,15 +227,21 @@ export function createCoast(){
         queue.push([a,b+1,c],[a,b-1,c],[a+1,b,c],[a-1,b,c],[a,b,c+1],[a,b,c-1])
       }
       if(id===23&&list.some(p=>actors.some(a=>overlaps(a.p,p,a.height))))return toast('Der Durchgang ist belegt.')
+      if(playing()){
+        if(!api.walking)return toast('Wechsle zum Erkunden, um Türen zu bewegen.')
+        if(!session.change(list.map(p=>[...p,id===22?23:22])))toast('Bauraum getrennt.')
+        return
+      }
       for(const p of list)field.write(...p,id===22?23:22)
       chunks.edit(...pos);ctx.sound.play('door');ctx.save()
     }else if(key==='lamp'){
+      if(playing())return session.lights()
       lantern.on=!lantern.on
       ctx.save()
     }else if(key==='craft')inventory()
     else if(key==='sofa'||key==='anniversary'){
       panel(key==='sofa'?'Sofa':'Bett','actions')
-      button(main,key==='sofa'?'Zusammen entspannen':'Schlafen',()=>{
+      if(!playing())button(main,key==='sofa'?'Zusammen entspannen':'Schlafen',()=>{
         for(const [i,p] of actors.entries()){
           p.rest=null
           const at=key==='sofa'?[-2.56,.5,1.55+i*1.22,1.57]:[-3.9+i*1.4,.42,-1.7,Math.PI]
@@ -265,6 +285,73 @@ export function createCoast(){
     icon.style.setProperty('--swatch','#'+blocks[id][1].toString(16).padStart(6,'0'))
     b.prepend(icon)
   }
+  function connect(){
+    if(!ctx.save())return
+    dialog.close()
+    session=link({
+      url:location.href, world:{tiles:edits,lights:lantern.on},
+      onState({status,players}){
+        if(status==='joined'&&players)toast(players===2?'Beide Plätze belegt. Viel Spaß!':'Du bist allein im Raum.')
+        if(status==='full')toast('Beide Plätze sind bereits belegt.')
+        if(status==='lost'||status==='failed')toast('Keine Verbindung. Öffne den Bauraum, um fortzufahren.')
+        renderUI()
+      },
+      onChange(m){
+        if(m.type==='ready'){
+          for(const k of Object.keys(edits))delete edits[k]
+          Object.assign(edits,m.tiles)
+          chunks.reset()
+          lantern.on=m.lights
+          actors.forEach((a,i)=>{a.p=home(i);a.v=0;a.moving=0})
+          walk(true)
+        }else if(m.type==='players'){
+          for(const [i,p] of Object.entries(m.positions)){
+            if(+i!==index())actors[i].p=p
+          }
+        }else if(m.type==='pose'){
+          const b=actors[m.seat]
+          b.moving=Math.min(5,Math.hypot(m.p[0]-b.p[0],m.p[2]-b.p[2])*12)
+          b.p=m.p
+        }else if(m.type==='edit'){
+          const [x,y,z,tile]=m.cells[0]
+          const before=field.get(x,y,z)
+          if(!tile&&before&&m.seat===index())local.bag[before]=Math.min(9999,(local.bag[before]||0)+1)
+          for(const p of m.cells)field.write(...p)
+          const affected=new Set()
+          for(const p of m.cells){
+            const key=[Math.floor(p[0]/16),Math.floor(p[2]/16)].join(',')
+            if(!affected.has(key)){chunks.edit(...p);affected.add(key)}
+          }
+          if(field.obstructed(...active().p.slice(0,3),active().height))active().p=home(index())
+          ctx.sound.play(tile?'place':'dig')
+        }else if(m.type==='light')lantern.on=m.on
+      }
+    })
+    session.start()
+  }
+  function roomMenu(){
+    panel('Zu zweit auf der Insel','room')
+    if(!playing()){
+      main.innerHTML='<p>Die erste Person bringt ihren Inselstand mit und steuert Figur 1. Die zweite Person spielt Figur 2. Der lokale Server teilt Blöcke, Türen, Laternen und eure Positionen. Personenbezogene Einstellungen und Bilder bleiben außerhalb der Spielnachrichten.</p><p>Bevor beide gehen, sichert eure gemeinsame Insel über „Bauwerk übernehmen“. Der Raum selbst behält keine Kopie.</p>'
+      if(session?.status==='pending')button(main,'Verbindungsaufbau abbrechen',()=>{session.close();dialog.close()})
+      else button(main,'Raum betreten',connect)
+    }else{
+      const info=document.createElement('p')
+      info.textContent=(session.status==='lost'?'Verbindung verloren':session.players+' von 2 Plätzen belegt')+' · Du spielst Figur '+(index()+1)+'. Die gemeinsame Insel ersetzt deinen lokalen Baufortschritt nur auf Wunsch.'
+      main.append(info)
+      button(main,'Bauwerk übernehmen',()=>{
+        if(!confirm('Den lokalen Inselbau durch die gemeinsame Version ersetzen?'))return
+        const previous=local.changes,old=local.lamps
+        local.changes={...edits};local.lamps=lantern.on
+        if(!ctx.save()){local.changes=previous;local.lamps=old;return}
+        dialog.close();toast('Gemeinsames Bauwerk lokal gespeichert.')
+      })
+      button(main,'Zum eigenen Spiel zurück',()=>{
+        if(!confirm('Raum verlassen? Nicht übernommene gemeinsame Änderungen gehen für dich verloren.'))return
+        session.close();location.reload()
+      })
+    }
+  }
   function controls(){
     const make=id=>{
       const el=document.createElement('section')
@@ -297,8 +384,9 @@ export function createCoast(){
         })
       }
       button(bar,'Vorrat',inventory)
-      const who=button(bar,game.avatars[game.active].name,()=>changePerson(1-game.active))
-      who.title='Figur wechseln'
+      const who=button(bar,game.avatars[index()].name,()=>changePerson(1-index()))
+      who.title=playing()?'Platz im Raum':'Figur wechseln'
+      if(collaborative)button(bar,session?.status==='joined'?'Raum · '+session.players+'/2':playing()?'Getrennt':'Zu zweit',roomMenu)
       button(bar,'Hilfe',help)
       if(on){
         const text=document.createElement('small')

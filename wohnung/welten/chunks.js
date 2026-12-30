@@ -144,5 +144,12 @@ export function tiles(field,changes,lantern){
     }
     mats[3].color.setScalar(lantern.on?1:.26)
   }
-  return {center,edit,loaded}
+  function reset(){
+    for(const k of loaded.keys())remove(k)
+    extras.clear()
+    previous=''
+    for(const k of Object.keys(changes))index(...k.split(',').map(Number))
+    center(0,0,1,true)
+  }
+  return {center,edit,loaded,reset}
 }
