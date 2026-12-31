@@ -42,6 +42,7 @@ for id in zuhause traum
 do
   node tests/simulation/life.mjs "$id" || exit 1
   node tests/simulation/recipes.mjs "$id" || exit 1
+  node tests/simulation/cinema.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -198,3 +199,12 @@ Geprüfter Code `4ada7533` einschließlich `2543758b`. Alle 49 Node-Tests bestan
 | Umfang | 174 Entnahmen und Rückgaben am Regal, Kalender, Navigation, simulierte Musik, Porträts, Pixelmotive und Inselgegenstände bestanden. Szenenende mit ausgeblendeten Objekten in Klassik 231 Meshes und 270.096 Dreiecke, in Traumleben 266 und 340.412, auf der Insel 109 und 23.362. Keine Aussage über die Bildrate. |
 
 Die drei [Modellansichten](docs/welten/SPIELEN.md) zeigen Ausschnitte der Szenengeometrie per Software-Rendering. Vor dem Ofen wurde der verdeckende Vordergrund für die Ansicht ausgeblendet. Das Blech ist bereits belegt. Das Beladen und der Weg mit Tellern zum Esstisch fehlen noch. Der erweiterte Ablauf in `tests/worlds.py` für Gnocchi, Backwagen und Heizung konnte wegen der fehlenden Datei `/usr/lib/chromium/chromium` nicht starten. Exitcode 127. Für eine visuelle Abnahme fehlen Browserbilder beider Größen.
+
+## 31. Dezember 2026 · Kino zu zweit
+
+Stand `18001581`. 52 Logiktests bestanden, zusätzlich alle im Abschnitt „Wiederholung“ aufgeführten Prüfungen. Die drei neuen Tests in `tests/cinema.mjs` prüfen ungültige Paaraktionen, die vier Sofaausrichtungen und sieben Abbruchzeitpunkte. Eine Folgeaktion bleibt beim Abbruch erhalten.
+
+- In beiden Wohnwelten spielte `tests/simulation/cinema.mjs` über die Menüs auf dem normalen Fernseher. Die Bildpunkte auf dem Canvas ändern sich mit der Zeit und bleiben während der Pause gleich. Ein Strahl trifft den Fernseher. Der Test prüft Großbild, Abbruch, Abschluss, Ausblenden der Figuren, vorherigen TV-Zustand, Freigabe von Material und Textur sowie Zugriff auf Filmideen und den Lagerfeuer-Eintrag.
+- `tests/simulation/journey.mjs` wechselt während einer pausierten Vorstellung auf der Terrasse zur Insel und zurück. Die PNG-Daten des Zeichenbereichs vor und nach dem Wechsel stimmen bytegenau überein. Nach dem Ende wurde der Bildschirm entfernt und genau ein gemeinsamer Moment gezählt. Die Folge umfasst jetzt zwölf getrennte Programmstarts.
+- 174 Regalprüfungen, beide Tests des lokalen Bauraums und alle Küchenprüfungen bestanden. Mesh- und Dreieckszahlen am Ende der drei Szenenläufe blieben gleich. Das Bildschirmbild entsteht nur während der Projektion, mit 18 gezeichneten Bildern pro Spielsekunde. Die Sichtprüfung umfasste vier Zeitpunkte der Canvas-Zeichnung und eine per Software gerenderte Wohnzimmeransicht. Eine doppelte Mondkontur wurde korrigiert.
+- Alle sieben Python-Dateien bestanden die Syntaxprüfung. `tests/worlds.py` enthält neue Aufnahmepunkte. Der Chromium-Starter brach vor dem Seitenaufbau mit Exitcode 127 ab. Die Prüfung nativer Dialoge, der Bildausgabe auf dem Grafikprozessor und der Touchbedienung bleibt offen.

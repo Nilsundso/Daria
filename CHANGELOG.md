@@ -50,3 +50,8 @@
 - `2543758b` passt den Griffwinkel an die Reichweite der Arme an, ergänzt eine Küchenstufe für kleine Figuren und verbindet drei einzelne Bissen mit der Bewegung vom Teller zum Mund. Der Stand eines Bissens bleibt bei einer Pause mit Weltenwechsel erhalten. Die Tiefe der Kleidung der klassischen Miniaturfiguren wurde korrigiert.
 - `4ada7533` ergänzt einen ausziehbaren Backofen für Gnocchi, Flammkuchen, Süßkartoffeln und Crumble. Im Baumodus bleibt der Platz vor dem Ofen frei. Alte Einrichtungen werden beim Laden erhalten. Rückwärts laufende und ungültige Zeitschritte verändern keine Bedürfniswerte mehr.
 - Drei neue Modellansichten und Prüfungen von Griffen, Standfüßen, Spielständen und Abbruch ergänzt.
+
+## 31. Dezember 2026 · Kino zu zweit
+
+- `18001581` verbindet den Fernseher, das Wohnsofa und den Tagesablauf mit einem gemeinsamen Filmabend. Die beiden Figuren sitzen zusammen und sehen sich an, wenn sich das Herz bildet. Der eigene Kurzfilm „Abend am See“ läuft mit der Spielzeit und lässt sich vergrößern. Bei ungünstiger Sofa-Ausrichtung kommt ein Klappbildschirm zum Einsatz.
+- Hörbare Musik und fremde Videos sind für diese Sequenz nicht erforderlich. Die bisherigen Filmideen und der Zugang zum Lagerfeuer bleiben erhalten. Die [Modellansicht](docs/welten/filmabend.jpg) zeigt das Bild aus dem Spiel auf dem Fernseher.

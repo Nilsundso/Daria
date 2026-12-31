@@ -36,6 +36,14 @@ Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kusc
 
 ![Händchenhalten mit den fiktiven Startfiguren, Software-Rendering](haende.jpg)
 
+### Kino zu zweit
+
+Tippe bei eingeblendeten Figuren auf den Fernseher, das Wohnsofa oder die Uhr und wähle **Kino zu zweit**. Beide gehen zum Sofa und setzen sich. Im Kurzfilm **Abend am See** fährt ein kleines Papierboot in die Dämmerung. Eine Kuh und ein Nilpferd beobachten die Glühwürmchen.
+
+![Die beiden Figuren auf dem Sofa vor dem Fernsehbild, freigestellte Modellansicht](filmabend.jpg)
+
+Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn aus der Nähe sehen und pausieren. **Zurück zum Sofa** schließt die Vergrößerung. Wenn ihr das Sofa zum Beispiel auf die Terrasse gestellt habt, erscheint ein kleiner Klappbildschirm. Die Aktion lässt sich über die Uhr abbrechen. **Filmabend** öffnet weiterhin die bisherige Auswahl mit Filmideen und Lagerfeuer-Videos.
+
 ### Kochen und zusammen essen
 
 Tippe in **Traumleben** auf den Herd und dann auf **Rezept auswählen**. In der klassischen Wohnung blendest du vorher die Figuren ein. Wähle eine Kategorie, öffne das Rezept und tippe auf **Dieses Rezept zusammen kochen**. Du kannst auch über **Kochideen** oder **Überrasch uns** zur passenden Rezeptseite kommen. Auf der Insel und bei ausgeblendeten Figuren kannst du weiterhin alle Rezepte lesen.
