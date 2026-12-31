@@ -75,3 +75,7 @@
 
 - `3f9a6148` ergänzt in beiden Wohnungen das Anrichten für die zwölf Rezepte und die gemeinsame Suppe. Das Geschirr wird gefüllt, angehoben und bei freiem Tisch dorthin getragen. Die neue Aktion belegt dieselben Plätze im Tagesablauf und zählt vor ihrem Abschluss keine Mahlzeit.
 - `ecee7298` ergänzt Nahansichten am Herd, am Backofen und am Esstisch. Sie sind über **Kamerawinkel** erreichbar. Die bisherige Kameraführung bleibt die Vorgabe. Die [Anleitung](docs/welten/SPIELEN.md) zeigt das Schöpfen und Anrichten.
+
+## 31. Dezember 2026 · Klang in der Küche
+
+- `06bbfc7b` ergänzt neun selbst erzeugte Geräusche. Sie folgen der Spielzeit beim Kochen, Backen, Anrichten und Servieren. Beim Fortsetzen setzt ein laufender Ton an der gespeicherten Stelle ein. Es werden keine Audiodateien heruntergeladen. Die sechs persönlichen Musiktitel bleiben unverändert.

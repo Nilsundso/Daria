@@ -70,6 +70,8 @@ Wenn das Gericht gebräunt ist, holt die Figur das Blech zurück auf den Herd. D
 
 Beim Absenken und Herausheben kannst du pausieren und die Welt wechseln. Über **Tagesablauf** kannst du die Aktion abbrechen. Solange das Gericht noch nicht fertig ist, gibt es dann kein Essen am Tisch.
 
+Unter **Welten → Klang → Effekte** regelst du auch das Brutzeln, den Backwagen und die Geräusche beim Eingießen und Abstellen. Die Küchenklänge folgen dem Spieltempo.
+
 Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 
 ![Kleine Figur auf der Küchenstufe, freigestellte Modellansicht](stufe.jpg)

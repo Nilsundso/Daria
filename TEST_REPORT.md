@@ -45,6 +45,7 @@ do
   node tests/simulation/cinema.mjs "$id" || exit 1
   node tests/simulation/serving.mjs "$id" || exit 1
   node tests/simulation/closeups.mjs "$id" || exit 1
+  node tests/simulation/sounds.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -263,3 +264,11 @@ Geprüfter Code auf dem Entwicklungsbranch ist `ecee72987c1ff97d8dd1230bd5ad7bde
 | Bestand | Alle 640 Ausgangspfade sind vorhanden. Die Objektkennungen der 365 Kalenderbilder, 58 Vorderseiten, 58 Rückseiten, des Rückenatlas, der sieben Regalmodule und sechs lokalen Musikdateien stimmen mit dem Sicherungsbranch überein. Die drei Szenen prüften insgesamt 174 Entnahmen und Rückgaben. |
 
 [Schöpfen](docs/welten/schoepfen.jpg) und [Gnocchi](docs/welten/anrichten.jpg) sind freigestellte Software-Renderings der eigenen Modelle. Für das tatsächliche Browserbild wurden Prüfpunkte in `tests/worlds.py` ergänzt. Der erneut angestoßene Start scheiterte mit Code 127 vor dem Seitenaufruf. Der Chromium-Starter fand `/usr/lib/chromium/chromium` nicht. Die Syntaxprüfung der sieben Python-Dateien bestand. Sichtprüfung mit WebGL 2, Überlagerungen durch die Bedienelemente, Touch, Ton und Bildrate sind offen.
+
+## 31. Dezember 2026 · Küchenklänge
+
+Stand `06bbfc7b275d3330143f0c5be71d4d77b86c0bd3`. Alle 70 Logiktests, die 23 weiteren Aufrufe und die Syntaxprüfungen liefen durch. Die Playwright-Prüfung blieb mit Code 127 vor dem Browserstart stehen.
+
+- `tests/kitchen-sound.mjs` prüfte die neun tatsächlich berechneten Mono-Signale bei 24 kHz. Die maximalen absoluten Abtastwerte lagen unter 0,39. Die Klangpuffer benötigen zusammen weniger als 800.000 Byte. Die Prüfung umfasst die Zeitpunkte für Backformen, Rost, Rückweg, Gießen und Abstellen.
+- `tests/simulation/sounds.mjs` prüfte in beiden Wohnwelten die Wiedergabeaufrufe mit einer nachgebildeten Web-Audio-Schnittstelle. Pro gemeinsamer Aktion startete nur eine Tonspur. Pausieren, Fortsetzen im laufenden Ton, einfache, doppelte und vierfache Geschwindigkeit, Lautstärke, Stummschalten, Abbrechen und Wiederverwenden der Puffer bestanden.
+- Eine Hörprobe, das Zusammenspiel mit den Musikdateien und die Tonausgabe auf realen Geräten sind offen. Die Signalprüfung ersetzt keine Hörprobe.
