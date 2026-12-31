@@ -3,7 +3,7 @@ import { game, local, world } from './save.js'
 import { scene, state, walls, rooms } from '../model.js'
 import { $, button, main, dialog, toast, title } from '../interface.js'
 import { panel, field } from './menu.js'
-import { perspective } from './perspective.js'
+import { perspective, detailButton } from './perspective.js'
 import { avatar } from './avatar.js'
 import { portrait } from './portrait.js'
 import { joinHands } from './contacts.js'
@@ -492,6 +492,8 @@ export function initLife(ctx) {
           button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
       })
+      if (id === 'cooking' || id === 'supper') detailButton(view, id)
+      if (id === 'cooking') detailButton(view, 'oven')
       return true
     }
     if (typeof id === 'number' && hit?.point.y < 0.2) {

@@ -4,6 +4,45 @@ import { $, button, dialog, main, toast } from '../interface.js'
 import { state } from '../model.js'
 import { panel } from './menu.js'
 
+// Keep the line of sight alongside the worktop. Looking over the
+// characters' shoulders hides the bowls behind their heads.
+const closeups = {
+  cooking: {
+    label: 'Herd von oben',
+    room: 0,
+    center: [5.17, 1.22, 5.349],
+    yaw: 0,
+    elevation: 1.08,
+    width: 2.45,
+    height: 2.48,
+  },
+  oven: {
+    label: 'Backofen von der Seite',
+    room: 0,
+    center: [4.84, 0.99, 5.31],
+    yaw: -0.37,
+    elevation: 0.61,
+    width: 3.18,
+    height: 2.75,
+  },
+  supper: {
+    label: 'Esstisch aus der Nähe',
+    room: 1,
+    center: [0.17, 1.09, 5.84],
+    yaw: -1.42,
+    elevation: 0.63,
+    width: 3.64,
+    height: 2.5,
+  },
+}
+export function detailButton(view, name) {
+  const shot = closeups[name]
+  button(main, shot.label, () => {
+    dialog.close()
+    view.focus(shot.room, matchMedia('(prefers-reduced-motion: reduce)').matches, shot)
+  })
+}
+
 // The personal camera occupies the actor's eye position. Its own body is
 // hidden in this pass. Tours and the shelf own their cameras independently.
 export function perspective(ctx, actors) {
@@ -109,6 +148,7 @@ export function perspective(ctx, actors) {
           view.orient(yaw, polar)
         })
       }
+      if (!mode.editing) for (const name of Object.keys(closeups)) detailButton(view, name)
       if (local.people)
         button(main, 'Ich-Perspektive', () => {
           dialog.close()

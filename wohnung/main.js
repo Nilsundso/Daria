@@ -56,11 +56,27 @@ scene.add(hemisphere, sun)
 export const shelf = createShelf(camera, orbit, canvas)
 export const tour = createTour(orbit)
 let goal,
+  closeup,
   selected = -1,
   span,
   quality = local.quality
 const wide = () => innerWidth > 850
 function destination(id) {
+  if (closeup) {
+    const { center, yaw, elevation, height, width } = closeup
+    // Fit the action between the top controls and the bottom room menu,
+    // and leave horizontal space for the camera tools in portrait mode.
+    const visibleHeight = Math.max(
+      height,
+      (width * innerHeight) / innerWidth,
+      innerHeight < 560 ? height * 1.48 : 0,
+    )
+    return {
+      target: new V(...center),
+      offset: new V().setFromSphericalCoords(40, pi / 2 - elevation, yaw),
+      zoom: T.MathUtils.clamp(span / visibleHeight, orbit.minZoom, orbit.maxZoom),
+    }
+  }
   const r = rooms[id],
     portrait = innerWidth < innerHeight
   const target = r
@@ -89,9 +105,10 @@ function destination(id) {
     zoom: span / height,
   }
 }
-function focus(id, instant = false) {
+function focus(id, instant = false, composition = null) {
   if (id === 2 && world !== 'block') loadPhotos()
-  if (!instant) ctx.stopFollowing?.()
+  if (!instant || composition) ctx.stopFollowing?.()
+  closeup = composition
   mode.focus?.(id)
   if (rooms[selected]?.obstruction) rooms[selected].obstruction.visible = true
   if (rooms[id]?.obstruction) rooms[id].obstruction.visible = false
@@ -132,7 +149,7 @@ function resize() {
     camera.updateProjectionMatrix()
   } else if (shelf.active) shelf.resize(destination(selected))
   else if (mode.walking || mode.eye) camera.updateProjectionMatrix()
-  else focus(selected, true)
+  else focus(selected, true, closeup)
 }
 const view = {
   time: 1,
@@ -154,6 +171,7 @@ const view = {
   },
   focus,
   orient(yaw, polar) {
+    closeup = null
     ctx.stopFollowing?.()
     goal = {
       target: orbit.target.clone(),
@@ -162,6 +180,7 @@ const view = {
     }
   },
   zoom(f) {
+    closeup = null
     goal = null
     camera.zoom = T.MathUtils.clamp(camera.zoom * f, orbit.minZoom, orbit.maxZoom)
     camera.updateProjectionMatrix()
@@ -194,6 +213,7 @@ const ctx = {
     $('#tip').hidden = true
   },
   free: () => {
+    closeup = null
     goal = null
   },
   busy: () => dialog.open || shelf.active || tour.active,
@@ -220,7 +240,7 @@ ctx.refresh()
 export { ctx }
 addEventListener('resize', resize)
 orbit.addEventListener('start', () => {
-  goal = null
+  ctx.free()
   $('#tip').hidden = true
 })
 function aim(dt) {
@@ -374,13 +394,13 @@ addEventListener('keydown', (e) => {
   }[e.key]
   if (move) {
     e.preventDefault()
-    goal = null
+    ctx.free()
     const d = new V(move[0], 0, move[1]).applyAxisAngle(new V(0, 1, 0), orbit.getAzimuthalAngle())
     camera.position.add(d)
     orbit.target.add(d)
   }
   if (['a', 'd'].includes(e.key)) {
-    goal = null
+    ctx.free()
     camera.position
       .copy(orbit.target)
       .add(v.applyAxisAngle(new V(0, 1, 0), e.key === 'a' ? -0.11 : 0.11))

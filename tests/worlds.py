@@ -58,6 +58,22 @@ def smoke(page, width, height):
         ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
         screenshot(shot)
 
+    def closeup(label, shot, world_point, action):
+        button('Kamerawinkel', '#camera')
+        button(label, 'main')
+        page.wait_for_function("""([xyz,action])=>{
+          const point=home.camera.position.clone().fromArray(xyz).project(home.camera)
+          return data.game.speed===0 && home.camera.zoom>4.5 &&
+            Math.abs(point.x)<.8 && Math.abs(point.y)<.7 &&
+            home.at({clientX:(1+point.x)*innerWidth/2,clientY:(1-point.y)*innerHeight/2})===action
+        }""",arg=[world_point,action])
+        page.wait_for_function("""async()=>{
+          const p=home.camera.position.clone(), z=home.camera.zoom
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          return p.distanceTo(home.camera.position)<.001 && Math.abs(z-home.camera.zoom)<.001
+        }""")
+        screenshot(shot)
+
     def finish_activity():
         button('Weiter', '#life')
         ev("""()=>{
@@ -109,6 +125,7 @@ def smoke(page, width, height):
     pose_at('Kochen', 0, 'kochen', 2.2)
     pose_at('Anrichten', 0, 'schoepfen', 3.32)
     assert ev("[0,1].every(i=>model.scene.getObjectByName('Gießstrahl-'+i).visible) && !data.local.dinners")
+    closeup('Herd von oben', 'herd-nah', [5.565,1.37,5.336], 'cooking')
     finish_activity()
     assert ev('data.local.dinners===1')
     activity('Zusammen essen', 'Essen', 1, 'essen')
@@ -131,6 +148,7 @@ def smoke(page, width, height):
     pose_at('Essen · Bananen-Pancakes', 1, 'pancakes', 2.62)
     assert ev("model.rooms[1].chairs.every(c=>Math.abs(c.position.z)===.89)")
     assert ev("model.scene.getObjectByName('Essgabel-1').visible")
+    closeup('Esstisch aus der Nähe', 'essen-nah', [.183,1.043,5.53], 'supper')
     finish_activity()
     assert ev('!data.local.dishes && data.local.dinners===0 && data.game.bond===5')
     assert ev("home.ctx.interact('cooking')")
@@ -147,6 +165,8 @@ def smoke(page, width, height):
     assert ev('model.rooms[0].oven.coils.visible')
     pose_at('Backen · Gnocchi vom Blech', 0, 'herausheben', 10.28)
     assert ev("model.scene.getObjectByName('Blechheber-1').visible && !data.local.dinners")
+    tray = ev("model.scene.getObjectByName('Backblech').getWorldPosition(home.camera.position.clone()).toArray()")
+    closeup('Backofen von der Seite', 'ofen-nah', tray, 'cooking')
     pose_at('Backen · Gnocchi vom Blech', 0, 'abgestellt', 13.13)
     assert ev("Math.abs(model.scene.getObjectByName('Backblech').getWorldPosition(home.ctx.camera.position.clone()).y-1.15)<1e-6")
     pose_at('Anrichten · Gnocchi vom Blech', 0, 'anrichten', 2.52)
