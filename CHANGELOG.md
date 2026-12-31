@@ -84,3 +84,8 @@
 
 - `2f3daa0f` ergänzt im Kühlschrankmenü beider Wohnungen Obstspieße, Käsebrote und Gurkentaler. Jede Figur kann unabhängig auf dem Wohnsofa essen. Teller, Häppchen und Armbewegungen folgen der gespeicherten Aktionszeit. Die gemeinsame Mahlzeit wird dabei nicht verbraucht.
 - Bei ausgeblendeten Figuren öffnet der Kühlschrank weiterhin die Date-Ideen. Die Auswahl im Tagesablauf und ältere Spielstände ohne Snackangabe bleiben nutzbar.
+
+## 31. Dezember 2026 · Grafikstil und Knetmodus
+
+- [Masterprompt ergänzt](MASTER_PROMPT.md#grafikstil-und-knetmodus). Für Traumleben ist der Grafikstil von Die Sims 4 verbindlich. Die klassische Wohnung soll als eigener Knetmodus wählbar bleiben. Blockabenteuer bleibt die dritte Welt.
+- Die Anforderungen an den Bildvergleich sind in Arbeitsplan, Übergabe und Prüfbericht vermerkt. Diese Änderung betrifft ausschließlich die Dokumentation.

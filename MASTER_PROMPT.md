@@ -2,6 +2,35 @@ MASTER-PROMPT – UNSER ZUHAUSE 3.0
 
 Eine persönliche 3D-Lebenssimulation mit drei interaktiven Welten
 
+## Grafikstil und Knetmodus
+
+Verbindliche Ergänzung vom 31. Dezember 2026 zu den Phasen 3 bis 9, 21 und 25. Die bisherige Optik von Traumleben erfüllt das gewünschte Grafikziel noch nicht.
+
+### Traumleben
+
+**Traumleben soll im Grafikstil genauso aussehen wie Die Sims 4.** Diese Bildwirkung soll beim Spielen aus der üblichen schrägen Kameraperspektive, beim Heranzoomen und im Charaktereditor erkennbar sein. Daria und Nils wohnen dabei in ihrer eigenen Wohnung mit ihrem persönlichen Grundriss. Verwende eigene oder rechtmäßig lizenzierte Modelle, Texturen und Animationen und gestalte die Benutzeroberfläche eigenständig.
+
+- Modelliere die Figuren mit stimmigen menschlichen Proportionen, ausdrucksstarken Gesichtern, geformten Haarsträhnen, ausgearbeiteten Händen und natürlich fallender Kleidung. Achte beim Gehen, Sitzen und Kochen auf fließende Übergänge an Schultern, Ellbogen und Knien. Überdimensionierte Puppenköpfe und sichtbare Kugelgelenke passen nicht zu Traumleben.
+- Stimme Türen, Fenster, Möbel und Geräte auf die Körpergröße der Figuren ab. Arbeite Polsternähte, Stofffalten, Schrankfronten, Beschläge und Pflanzen so aus, dass auch in der Spielansicht die Formen klar lesbar bleiben.
+- Unterscheide Holz, Stoff, Glas und Metall durch Oberflächenstruktur, Glanz und Lichtreflexe. Prüfe Farben, Licht und weiche Kontaktschatten bei Tageslicht und bei eingeschalteten Lampen am Abend.
+- Entwickle für Traumleben eigene Figuren- und Möbelmodelle. Ein Farbwechsel, ein Filter oder eine andere Beleuchtung der Knetmodelle reicht für dieses Ziel nicht aus.
+
+### Unser Zuhause – Knetmodus (Klassik)
+
+Bewahre die ursprüngliche 3D-Wohnung als **separat wählbaren Knetmodus**. Maßgeblich sind die [Wohnungsübersicht](docs/wohnung/day.jpg) und das [Wohnzimmer](docs/wohnung/living.jpg) aus der ursprünglichen 3D-Wohnung (V2). Erhalte die weichen Formen, die warmen Farben und die Anmutung eines von Hand modellierten Miniaturhauses. Die optionalen Figuren sollen wie kleine, von Hand geformte Knetfiguren wirken. Die Wohnung bleibt auch ohne Figuren bedienbar.
+
+Zeige im Weltenmenü drei eigenständige Vorschauen für **Traumleben**, **Unser Zuhause – Knetmodus (Klassik)** und **Blockabenteuer**. Jede Welt ist direkt anwählbar und kann als Startwelt gespeichert werden. Erhalte den bisherigen Klassik-Direktlink `?welt=zuhause`, die Spielstände, die Kamerafahrten und alle persönlichen Inhalte einschließlich der 58 fotografierten Spielehüllen. Nutze gemeinsame Charakterdaten und stelle Frisuren und Outfits in der jeweiligen Formensprache dar. Blockabenteuer behält seinen eigenen Voxelstil.
+
+### Visuelle Abnahme
+
+1. Erstelle echte Browseraufnahmen von Traumleben und Knetmodus mit vergleichbarem Bildausschnitt und Licht. Zeige die Wohnungsübersicht, das Wohnzimmer mit Sofa, die Küche beim gemeinsamen Kochen sowie beide Figuren als Ganzkörperansicht und Porträt.
+2. Vergleiche Traumleben mit öffentlich verfügbaren Spielaufnahmen aus Die Sims 4 und den Knetmodus mit den ursprünglichen Wohnungsbildern. Prüfe auch ohne eingeblendete Menüs, ob sich die beiden Stile auf Anhieb unterscheiden lassen.
+3. Dokumentiere in [TEST_REPORT.md](TEST_REPORT.md) pro Ansicht die Referenz, die eigene Aufnahme, sichtbare Abweichungen und erforderliche Korrekturen. Überarbeite abweichende Modelle, Materialien, Licht oder Kamera und wiederhole den Vergleich. Die visuelle Abnahme bleibt bis zum belegten Ergebnis offen.
+
+---
+
+## Ursprünglicher Masterprompt mit allen 27 Phasen
+
 Übernimm ab sofort die Rolle eines professionellen, multidisziplinären Game-Development-Studios mit Expertise in:
 
 - Game Design und Spieleentwicklung

@@ -6,6 +6,8 @@
 - Ausgangspunkt von main und [vollständige Sicherung](https://github.com/Nilsundso/Daria/tree/backup/vor-multiverse-v3-ea027d1f) ist `ea027d1f7ad4f993618b571f06352516b14b1d00`. Zum Vergleich den Stand separat auschecken. Die ursprüngliche Anleitung ist als [WOHNUNG_V2.md](WOHNUNG_V2.md) erhalten.
 - Weiter auf `feature/multiverse-v3` arbeiten. Hauptbranch und veröffentlichte Website unverändert lassen. Keine Veröffentlichung, kein Merge, keine kostenpflichtigen Dienste und keine Weitergabe persönlicher Inhalte an neue Anbieter ohne Freigabe.
 
+**Grafikziel offen.** Nils hat die bisherige Darstellung von Traumleben als zu weit vom Grafikstil von Die Sims 4 entfernt bewertet. Die [Ergänzung zum Masterprompt](MASTER_PROMPT.md#grafikstil-und-knetmodus) legt die Bildvergleiche fest. Die ursprüngliche klassische Wohnung soll als eigener Knetmodus erkennbar bleiben. Die neuen Vorgaben sind dokumentiert. Modelle, Darstellung und Menübezeichnungen im Spiel sind in diesem Schritt unverändert geblieben.
+
 ## Was bereits funktioniert
 
 1. **Einstieg** über index.html, Welten oder F2. Klassik ist die Vorgabe. Eine Startwelt lässt sich auswählen. Ein Direktlink mit `?welt=zuhause`, `?welt=traum` oder `?welt=block` geht vor. Die bisherigen acht Bereiche, der Fotokalender, das Album, Spiele, Tiere, Musik, die Tour und das Regal bleiben über die gemeinsamen Module erreichbar.
@@ -38,10 +40,10 @@
 
 ### Bei „Weiter“
 
-1. Aktuellen Stand von `feature/multiverse-v3` abrufen und [Originalauftrag](MASTER_PROMPT.md), diese Datei, [Arbeitsplan](ROADMAP.md), [Änderungen](CHANGELOG.md) und [Prüfbericht](TEST_REPORT.md) abgleichen. Spätere Änderungen erhalten.
-2. Wenn WebGL 2 verfügbar ist, die sechs Browserprüfungen im vollständigen Checkout durchführen, Aufnahmen aus beiden Fenstergrößen mit der Vorgängerversion vergleichen und Fehler vor weiteren Erweiterungen beheben.
+1. Aktuellen Stand von `feature/multiverse-v3` abrufen und [Masterprompt einschließlich der Grafikvorgaben](MASTER_PROMPT.md#grafikstil-und-knetmodus), diese Datei, [Arbeitsplan](ROADMAP.md), [Änderungen](CHANGELOG.md) und [Prüfbericht](TEST_REPORT.md) abgleichen. Spätere Änderungen erhalten.
+2. Wenn WebGL 2 verfügbar ist, die sechs Browserprüfungen im vollständigen Checkout durchführen, Aufnahmen aus beiden Fenstergrößen mit der Vorgängerversion vergleichen und Fehler vor weiteren Erweiterungen beheben. Für die optische Überarbeitung mit dem direkten Vergleich der Figuren und derselben Küche in beiden Wohnwelten beginnen. Die vollständige Aufnahmeliste steht im Masterprompt.
 3. Ohne WebGL die Interaktion am Kühlschrank weiterentwickeln. Heute führt die Auswahl direkt zu `eat` auf dem Sofa. Als Nächstes Zutaten herausnehmen, Snack auf der Arbeitsfläche vorbereiten und den Teller zum Sitzplatz tragen. Am Kühlschrank in `wohnung/house.js` und am Menü in `wohnung/welten/life.js` anknüpfen. Beide Figuren müssen nacheinander an den engen Arbeitsplatz kommen können. Die Wege in `plan.js` prüfen. Laufende `eat`-Aufträge und die Date-Ideen bei ausgeblendeten Figuren erhalten. Mit dem Test `tests/simulation/snacks.mjs` beginnen.
-4. Nach jeder Etappe Testbericht, Arbeitsplan, Änderungen und diese Übergabe fortschreiben. Den Originalauftrag als unveränderte Referenz behalten.
+4. Nach jeder Etappe Testbericht, Arbeitsplan, Änderungen und diese Übergabe fortschreiben. Den Wortlaut des ursprünglichen Auftrags erhalten und ausdrückliche Ergänzungen im Masterprompt kenntlich machen.
 
 ### Erst beim Gesamtabschluss
 

@@ -282,3 +282,11 @@ Stand `2f3daa0ff9fa4b982e47e22389f2d39117b9c662`. Alle 72 Logiktests und die 25 
 - `tests/simulation/snacks.mjs` traf den Kühlschrank über die Kameraprojektion. In der klassischen Wohnung wurde ohne Figuren weiterhin `date` erkannt. Mit Figuren ließen sich in beiden Wohnungen alle drei Varianten auswählen. Ein neuer Prozess stellte beide Teller und die Häppchen an denselben Positionen wieder her. Beim Abbruch in der Pause behielt die andere Figur ihren Teller. Ein bereits serviertes Dal blieb nach dem Obstsnack in beiden Wohnungen erhalten. Die drei Häppchen wurden einzeln verzehrt, die Geometriepuffer nach dem Essen freigegeben.
 - `tests/simulation/pose.mjs` prüfte 432 Haltungen mit zwei Figuren, drei Kombinationen von Körpermaßen, zwei Wohnstilen und vier Drehungen des versetzten Wohnsofas. Neben beiden Handkontakten stimmte beim Abbeißen die Position relativ zum Mund.
 - Die [Modellansicht](docs/welten/snacks.jpg) ist ein freigestelltes Software-Rendering. Der neue Browserprüfpunkt mit Gurkentalern blieb wegen des fehlenden Chromium-Programms offen. Das Öffnen des Kühlschranks, das Vorbereiten des Snacks und der Transport zum Sofa sind noch nicht umgesetzt.
+
+## 31. Dezember 2026 · Offene Sichtprüfung für Traumleben und Knetmodus
+
+Die [neuen Grafikvorgaben](MASTER_PROMPT.md#grafikstil-und-knetmodus) sind noch nicht abgenommen. In diesem Dokumentationsschritt wurden weder die 3D-Szenen geändert noch neue Browseraufnahmen erstellt.
+
+- Für Traumleben fehlen Vergleiche mit Spielaufnahmen aus Die Sims 4. Für den Knetmodus dienen die frühere [Übersicht](docs/wohnung/day.jpg) und das [Wohnzimmer](docs/wohnung/living.jpg) als Referenzen.
+- Beide Wohnwelten in Übersicht, Wohnzimmer und Küche sowie die Figuren in Ganzkörperansicht und Porträt aufnehmen. Pro Ansicht Referenz, Browserbild, Abweichungen und Ergebnis nach der Überarbeitung festhalten.
+- Im Weltenmenü die getrennten Vorschauen und die Wahl der Startwelt prüfen. Nach dem Wechsel zur klassischen Wohnung den Direktlink, bestehende Spielstände, die Bedienung ohne Figuren und das Originalregal kontrollieren.
