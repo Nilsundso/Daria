@@ -14,7 +14,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die sieben 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die elf 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
@@ -38,13 +38,27 @@ Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kusc
 
 ### Kochen und zusammen essen
 
-Wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Nach dem gemeinsamen Kochen stehen zwei Schüsseln auf dem Esstisch. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
+Tippe in **Traumleben** auf den Herd und dann auf **Rezept auswählen**. In der klassischen Wohnung blendest du vorher die Figuren ein. Wähle eine Kategorie, öffne das Rezept und tippe auf **Dieses Rezept zusammen kochen**. Du kannst auch über **Kochideen** oder **Überrasch uns** zur passenden Rezeptseite kommen. Auf der Insel und bei ausgeblendeten Figuren kannst du weiterhin alle Rezepte lesen.
+
+![Die zwölf Gerichte in der Reihenfolge der Kochideen, Software-Rendering](rezepte.jpg)
+
+Für Bananen-Pancakes wählst du **Süßes**. Eine Figur wendet den Pancake in der Pfanne. Die zweite bereitet die Zutaten vor.
+
+![Bananen-Pancake beim Wenden, freigestellte Modellansicht](pfanne.jpg)
+
+Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Nach dem gemeinsamen Kochen stehen zwei Schüsseln auf dem Esstisch. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
 ![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
 
-Tippe auf eine Schüssel, den Herd oder die Uhr und wähle **Zusammen essen**. Beide setzen sich an den Tisch. Erst am Ende verbrauchen sie die Mahlzeit und werden satt. Bei einem Abbruch bleibt das Essen für später stehen. Ist die letzte Mahlzeit schon eingeplant, erscheint die Auswahl erst nach einem Abbruch oder der nächsten Zubereitung wieder.
+Tippe auf das angerichtete Essen, den Herd oder die Uhr und wähle **Zusammen essen**. Die beiden treten an ihre Plätze, setzen sich und rücken die Stühle heran.
+
+![Das Hinsetzen in drei Phasen, freigestellte Modellansichten](sitzen.jpg)
+
+Wenn ihr mehrere Gerichte vorbereitet, esst ihr sie in der Reihenfolge der Zubereitung. Die Uhr zeigt die geplanten Gerichte an. Das Essen bleibt in der Wohnung, in der ihr gekocht habt. Erst am Ende verbrauchen sie die Mahlzeit und werden satt. Bei einem Abbruch bleibt das Essen für später stehen. Ist die letzte Mahlzeit schon eingeplant, erscheint die Auswahl erst nach einem Abbruch oder der nächsten Zubereitung wieder.
 
 ![Gemeinsame Mahlzeit am Esstisch als freigestellte Modellansicht](essen.jpg)
+
+![Pancakes am Esstisch, freigestellte Modellansicht](pancakes.jpg)
 
 ### Kamera und Einrichtung
 

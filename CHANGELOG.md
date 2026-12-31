@@ -37,3 +37,10 @@
 - Beide Figuren können gemeinsam Suppe und Salat zubereiten. Die Schüsseln auf dem Esstisch lassen sich anklicken. Ein Essen wird pro Paar genau einmal verbraucht. Im Baumodus bleibt der seitliche Zugang zu beiden Stühlen frei.
 - Die Figurenleiste zeigt eigene gezeichnete Porträts aus den Editordaten. Auswahl und Fortschritt der laufenden Aktivität sind direkt erkennbar. Sieben Modellansichten und eine Übersicht der Porträts stehen in der [Spielanleitung](docs/welten/SPIELEN.md).
 - Zusätzliche Tests prüfen unter anderem fehlerhafte gespeicherte Paare, die Wiederaufnahme nach einem Inselbesuch, den Kontakt zu Koch- und Esslöffeln sowie das Auswählen der Schüsseln. Die Browserprüfung enthält zusätzliche Aufnahmepunkte. Der Browserstart ist in der aktuellen Umgebung weiterhin blockiert.
+
+## 31. Dezember 2026 · Rezepte und Bewegungen
+
+- `275bb7f5` teilt die Sitzbewegung in Schritte, Drehung, Absetzen und Heranrücken auf. Beim Abbrechen spielen die Figuren die Bewegung rückwärts ab.
+- `8c80d8fd` verbindet die zwölf bisherigen Kochideen mit dem Alltag der beiden Wohnungen. Die Warteschlange und der Vorrat speichern die Auswahl. Alte Mahlzeiten bleiben erhalten.
+- `d93b3713` ergänzt zwölf eigene Gerichte, Zutaten an beiden Arbeitsplätzen, unterschiedliche Gefäße, Besteck und das Wenden der Bananen-Pancakes. Der Esstisch in der klassischen Wohnung hat eine eigene Auflagehöhe.
+- `c38ac7b7` hält den Standfuß auch in Kurven fest und lässt die Figuren bei kurzen Ausweichmanövern rückwärts treten. Neue Prüfungen messen Fußkontakte, Stuhlpositionen und die Rückkehr mit einem gespeicherten Gericht. Vier zusätzliche Modellansichten stehen in der [Spielanleitung](docs/welten/SPIELEN.md).

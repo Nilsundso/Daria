@@ -40,6 +40,7 @@ node tests/simulation/pose.mjs
 for id in zuhause traum
 do
   node tests/simulation/life.mjs "$id" || exit 1
+  node tests/simulation/recipes.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -132,7 +133,7 @@ Der Stand `a5bb393f` koordiniert Wege und Aktionen. Der Folgestand `2e59275854c1
 
 Der erste Lauf zeigte einen unzulässigen Schritt bei x = 1,6 und z = −5,98 neben dem Baddurchgang. Die Rasterknoten auf den Wandachsen bei z = −6 und z = 0 sind jetzt außerhalb der Öffnungen geschlossen. Die Gehprüfung beschreibt die reservierten Wege am Boden. Sie schließt Überschneidungen von Kleidung oder Gliedmaßen beim Drehen und Hinsetzen nicht aus. Die IK hält die Knochenlängen ein. Bei extremen Größenunterschieden kann der Griff außerhalb der Reichweite bleiben. Beide neuen Figurenbilder sind Software-Renderings der aktuellen Geometrie. Ein Browserbild und eine Messung der Bildrate stehen aus.
 
-## Letzter Durchlauf · 30. Dezember 2026
+## Fortsetzung und Suppe · 30. Dezember 2026
 
 Geprüfter Code auf GitHub ist `b7428a644d410508a5b957ef7148c68c7e588310`. Alle Node-Befehle im Abschnitt zur Wiederholung liefen vollständig durch. Neu sind die Fortsetzung von Aktivitäten ab `1c1feca9`, das Essen für zwei ab `b1696938` und die Porträts in der Figurenleiste.
 
@@ -156,3 +157,29 @@ Der erneute Start von `python tests/worlds.py` scheiterte vor dem Seitenaufruf. 
 ### Bestand nach der Erweiterung
 
 Im Git-Baum von `b7428a64` sind alle 640 Ausgangspfade vorhanden. Die Objektkennungen für sämtliche 365 Kalenderbilder, alle 117 Texturen unter assets/games (58 Vorderseiten, 58 Rückseiten, eine gemeinsame Textur der Spielrücken), die sieben Regalmodule und sechs Musikdateien stimmen mit der Sicherung überein. Haupt- und Sicherungsbranch stehen auf `ea027d1f`. Der Originalauftrag ist unverändert. Die vier Verlaufsdateien und die Bedienungsanleitung werden nach dem geprüften Code in einem eigenen Commit aktualisiert.
+
+## 31. Dezember 2026 · Kurven, Sitzplätze und zwölf Gerichte
+
+Geprüfter Code auf dem Entwicklungsbranch ist `c38ac7b72b053caa01726c16625317e4ee738cb2`. Alle oben genannten Node-Befehle liefen durch. Die 46 Logiktests bestanden, alle Projektmodule unter wohnung und wohnung/welten sowie die JavaScript-Tests, sechs Python-Browserprüfungen und der lokale Raumserver bestanden die Syntaxprüfung.
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Wege | `tests/gait.mjs` prüfte 144 Wege in vier Größenkombinationen. In 455.040 Stichproben blieben die Fußgelenke getrennt und in Reichweite. An 17.412 Übergängen änderten sich die Fußpositionen um weniger als einen Mikrometer unmittelbar vor und nach dem Aufsetzen. Vom Herd zu beiden Tischplätzen folgten die Figuren bei vier Zeitschritten den reservierten Positionen. |
+| Hinsetzen | `tests/seating.mjs` prüfte die beiden Stühle und vier Sofarichtungen mit verschiedenen Ankunftswinkeln und Größen. Ein Abbruch an neun Zeitpunkten führte ohne Gutschrift zum Ausgangspunkt zurück. Beim Essen ziehen beide Stühle 40 cm aus und rücken wieder an den Tisch. |
+| Gelenke | `tests/simulation/pose.mjs` verglich die berechneten Ziele mit den Weltpositionen und Ausrichtungen an den Three.js-Gelenken in 6.024 Sitz- und 3.852 Kurvenposen. Zusätzlich bestanden die bisherigen 588 Standfuß- und 720 Handmessungen. |
+| Küche | In beiden Wohnwelten wurden alle zwölf Rezepte durch die Kategorieauswahl geöffnet, gemeinsam gekocht, gespeichert und gegessen. Der Strahltest traf die zugehörigen Portionen, insgesamt 48 Treffer. Der Test erkannte zwölf verschiedene Geometrie- und Farbkombinationen und die Freigabe der alten Puffer beim Wechsel. Die Wende in der Pfanne wurde während des Flugs und nach der Landung geprüft. |
+| Speichern | `tests/meals.mjs` prüft alte und neue Vorräte in einer Reihenfolge, die Schlüssel beider Figuren und ungültige Importe. `tests/simulation/journey.mjs` führt durch acht Programmstarts. Nach der Rückkehr über Insel und Klassik waren die Gnocchi in Traumleben noch vorhanden und wurden einmal verbraucht. |
+| Bestand und Verbindung | Drei Szenentests mit 174 Hüllenentnahmen samt Rückgabe, vier Kalenderjahren, Musik und Navigation bestanden. Der lokale WebSocket-Server bestand die Tests mit zwei Clients und zwei getrennten simulierten Spielansichten. Die Prüfungen der Porträts, Pixelmotive und Inselgegenstände bestanden ebenfalls. |
+
+Die Szenentests zählten zum Abschluss 228 Meshes und 267.504 Dreiecke in der klassischen Wohnung, 261 und 337.436 in Traumleben sowie 109 und 23.362 auf der Insel. Die vier zusätzlichen Gruppen in jeder Wohnung erlauben die Bewegung der Stühle. Die Werte enthalten auch ausgeblendete Objekte. Bildrate und Grafikspeicher bleiben offen.
+
+### Korrekturen und Sichtprüfung
+
+- Beim ersten Lauf kreuzten sich die Knöchel beim Betreten von hinten und in engen Wendungen. Die Figuren drehen sich jetzt vor dem Seitwärtsschritt und setzen in einer kurzen Ausweichbewegung zurück. Der Abstand der Knöchel schließt Kollisionen von Schuhspitzen oder Kleidung nicht aus.
+- Die klassische Tischplatte liegt bei 0,963 m. In Traumleben liegt das Geschirr auf den Gedecken bei 1,015 m. Die zuvor einheitliche Höhe wurde korrigiert und je Wohnung getestet.
+- Die vier neuen Ansichten in der [Spielanleitung](docs/welten/SPIELEN.md) wurden aus den eigenen Three.js-Modellen per Software gerendert. Die Übersicht zeigt alle zwölf Gerichte nebeneinander für den Vergleich. In der Spielsituation stehen zwei Portionen des ersten Vorrats auf dem Tisch. Die Küchenausschnitte zeigen die fiktiven Startfiguren ohne Benutzeroberfläche und ohne die übrigen Räume.
+- `python tests/worlds.py` scheiterte vor dem Laden der Seite. Das ausführbare Chromium-Programm hinter dem Starter fehlt weiterhin, Exitcode 127. Für WebKit fehlte ein nutzbarer virtueller Bildschirm. Die Prüfschritte für Rezeptwahl, Wenden, Hinsetzen und Essen sind für beide Fenstergrößen ergänzt. Browserbilder, echte WebGL-Ausgabe, Audiowiedergabe, Touch und Geräteleistung bleiben ausstehend.
+
+### Git-Abgleich
+
+Der rekursive Vergleich mit `ea027d1f` bestätigte alle 640 ursprünglichen Dateipfade. Unveränderte Objektkennungen für 365 Kalenderbilder, 58 Vorderseiten, 58 Rückseiten, die gemeinsame Rückentextur, sieben Regalmodule und sechs lokale Musikdateien. Hauptbranch und Sicherung blieben auf `ea027d1f`. Die vollständige Aufgabenstellung in MASTER_PROMPT.md blieb unverändert.
