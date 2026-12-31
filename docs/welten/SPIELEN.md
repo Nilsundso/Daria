@@ -14,7 +14,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ![Unser Zuhause, Software-Rendering](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die elf 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
@@ -62,9 +62,13 @@ Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 
 ![Kleine Figur auf der Küchenstufe, freigestellte Modellansicht](stufe.jpg)
 
-Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Nach dem gemeinsamen Kochen stehen zwei Schüsseln auf dem Esstisch. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
+Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
 ![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
+
+Ist der Esstisch frei, tragen beide Figuren je eine Portion dorthin und stellen sie ab. Du kannst unterwegs pausieren und später weiterspielen. Wenn du **Servieren** abbrichst, wartet das fertige Gericht auf dem Tisch. Steht dort schon eine Mahlzeit, reiht sich die neue im Vorrat dahinter ein.
+
+![Auf dem Weg zum Tisch und beim Abstellen der Teller, freigestellte Modellansichten](servieren.jpg)
 
 Tippe auf das angerichtete Essen, den Herd oder die Uhr und wähle **Zusammen essen**. Die beiden treten an ihre Plätze, setzen sich und rücken die Stühle heran.
 

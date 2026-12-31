@@ -43,6 +43,7 @@ do
   node tests/simulation/life.mjs "$id" || exit 1
   node tests/simulation/recipes.mjs "$id" || exit 1
   node tests/simulation/cinema.mjs "$id" || exit 1
+  node tests/simulation/serving.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -208,3 +209,12 @@ Stand `18001581`. 52 Logiktests bestanden, zusätzlich alle im Abschnitt „Wied
 - `tests/simulation/journey.mjs` wechselt während einer pausierten Vorstellung auf der Terrasse zur Insel und zurück. Die PNG-Daten des Zeichenbereichs vor und nach dem Wechsel stimmen bytegenau überein. Nach dem Ende wurde der Bildschirm entfernt und genau ein gemeinsamer Moment gezählt. Die Folge umfasst jetzt zwölf getrennte Programmstarts.
 - 174 Regalprüfungen, beide Tests des lokalen Bauraums und alle Küchenprüfungen bestanden. Mesh- und Dreieckszahlen am Ende der drei Szenenläufe blieben gleich. Das Bildschirmbild entsteht nur während der Projektion, mit 18 gezeichneten Bildern pro Spielsekunde. Die Sichtprüfung umfasste vier Zeitpunkte der Canvas-Zeichnung und eine per Software gerenderte Wohnzimmeransicht. Eine doppelte Mondkontur wurde korrigiert.
 - Alle sieben Python-Dateien bestanden die Syntaxprüfung. `tests/worlds.py` enthält neue Aufnahmepunkte. Der Chromium-Starter brach vor dem Seitenaufbau mit Exitcode 127 ab. Die Prüfung nativer Dialoge, der Bildausgabe auf dem Grafikprozessor und der Touchbedienung bleibt offen.
+
+## 31. Dezember 2026 · Vom Herd zum Esstisch
+
+Stand `ff9f661e`. Alle 55 Logiktests bestanden. Die drei neuen Tests in `tests/serving.mjs` prüfen unter anderem 7.220 Stellungen an zwei Tischhöhen mit fünf Körpervarianten, die beiden geschützten Servierplätze, ungültige Importe und zwei volle Warteschlangen mit je acht Aktionen.
+
+- `tests/simulation/serving.mjs` hat in Klassik und Traumleben je 552 Handkontakte an den Griffen geprüft. Ein neuer Prozess hat die Pausenstände auf dem Weg und beim Abstellen in beiden Wohnungen geladen. Verglichen wurden alle sechs Tellerkoordinaten, jeweils ohne Toleranz. Die erste Messung hatte beim Abbiegen eine Abweichung von knapp 1,6 cm ergeben. Seit dem Speichern der sichtbaren Richtung stimmen die Werte überein.
+- Abbruch beim Abstellen ergibt eine Mahlzeit und keinen Beziehungspunkt. Nach dem Essen ist die Mahlzeit verbraucht. Im regulären Ablauf erhalten beide zusammen einen Punkt für Kochen und Servieren. Bei belegtem Tisch gelangen weitere Gerichte direkt in den Vorrat. Alle zwölf Rezepttests mit geordnetem Verbrauch bestanden in jeder Wohnung.
+- Der bisherige Szenentest erwartete den Punkt noch nach 180 Bildern. Er prüft jetzt mit Zeitgrenzen beide Zustände getrennt. Der anschließende Lauf der Traumwohnung, Blockwelt und zwölf aufeinanderfolgenden Programmstarts war erfolgreich. Klassik, Raumtests und weitere Einzelprüfungen liefen bereits zuvor durch. Gemessene Netze und Dreiecke waren 231 / 270.096 in Klassik, 278 / 344.540 in Traumleben und 109 / 23.362 auf der Insel. Das sind Szenenzählungen, keine Bildraten.
+- Die [Modellansicht](docs/welten/servieren.jpg) zeigt Geometrien und Posen im Software-Rendering. Die Portionen erscheinen nach der Zubereitung in den Händen. Das Schöpfen aus dem Topf ist offen. `tests/worlds.py` enthält zwei zusätzliche Prüfpunkte. Der Browserstart scheiterte erneut vor der ersten Seite mit Code 127, weil `/usr/lib/chromium/chromium` fehlt. Keine Browserabnahme.

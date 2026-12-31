@@ -55,3 +55,8 @@
 
 - `18001581` verbindet den Fernseher, das Wohnsofa und den Tagesablauf mit einem gemeinsamen Filmabend. Die beiden Figuren sitzen zusammen und sehen sich an, wenn sich das Herz bildet. Der eigene Kurzfilm „Abend am See“ läuft mit der Spielzeit und lässt sich vergrößern. Bei ungünstiger Sofa-Ausrichtung kommt ein Klappbildschirm zum Einsatz.
 - Hörbare Musik und fremde Videos sind für diese Sequenz nicht erforderlich. Die bisherigen Filmideen und der Zugang zum Lagerfeuer bleiben erhalten. Die [Modellansicht](docs/welten/filmabend.jpg) zeigt das Bild aus dem Spiel auf dem Fernseher.
+
+## 31. Dezember 2026 · Gemeinsam servieren
+
+- `ff9f661e` ergänzt den [Weg zum Esstisch](docs/welten/servieren.jpg) in beiden Wohnungen. Die Figuren tragen die Portionen, stellen sie ab und ziehen die Servierhilfen zurück. Ein Abbruch lässt das fertige Gericht für später stehen.
+- Die gespeicherte Blickrichtung beim Abbiegen entspricht jetzt der sichtbaren Drehung. Der Einrichtungsmodus schützt die beiden Abstellplätze. Die Warteschlange bleibt auch bei acht Einträgen pro Person erhalten.
