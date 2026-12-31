@@ -73,11 +73,15 @@ export function audioKit(ctx) {
     if (e.target.closest('button')) play()
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) ac?.suspend()
-    else if (ac) unlock()
+    if (document.hidden) {
+      if (ac) ctx.kitchenAudio?.(ac, 0, 0)
+      ac?.suspend()
+    } else if (ac) unlock()
   })
   function update(t) {
     if (!ac) return
+    const paused = document.hidden || ctx.mode.editing || ctx.shelf.active || ctx.tour.active
+    ctx.kitchenAudio?.(ac, paused ? 0 : game.speed, game.sound[2])
     const rain = state.weather === 1 || state.bath
     windLevel.gain.setTargetAtTime(rain ? game.sound[1] * 0.19 : 0, ac.currentTime, 0.25)
     if (t > next && ctx.room() === 7 && !rain && state.night < 0.5) {

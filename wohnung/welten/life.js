@@ -8,6 +8,7 @@ import { avatar } from './avatar.js'
 import { portrait } from './portrait.js'
 import { joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
+import { kitchenAudio } from './kitchen-sound.js'
 import { routine, turn, restoreAgenda } from './routine.js'
 import { verbs, captureAgenda, seated, pairedOnly, duration } from './orders.js'
 import { cinema } from './cinema.js'
@@ -53,6 +54,7 @@ export function initLife(ctx) {
   }))
   const surface = world === 'traum' ? 1.015 : 0.963
   const drawKitchen = kitchen(mode, surface)
+  ctx.kitchenAudio = kitchenAudio(actors)
   const reserved = () => actors[0].queue.filter((q) => q.key === 'dine').length
   const dinnersLeft = () => (local.dinners || 0) - reserved()
   function taskName(q, index = 0) {
@@ -82,8 +84,7 @@ export function initLife(ctx) {
       ),
     begin(a, q) {
       if (q.key === 'wash') state.bath = true
-      if (!a.i && q.key === 'bake') ctx.sound.play('cook')
-      if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
+      if ((!q.sync || a.i === 0) && ['water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
     },
     perform(a, q, dt) {
       if (['dine', 'serve', 'prepare', 'portion'].includes(q.key)) return
