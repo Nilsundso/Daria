@@ -197,8 +197,13 @@ if (id === 'zuhause') {
   assert.equal(local.lampDesign[lights.indexOf(lamp)].tint, '#aa9922')
   ctx.interact('cooking')
   command('main', 'Zusammen kochen')
-  render(180)
+  for (let frame = 0; frame < 300 && !local.dinners; frame++) render()
+  assert.equal(local.dinners, 1)
+  assert.equal(game.bond, 0)
+  for (let frame = 0; frame < 150 && !game.bond; frame++) render()
   assert.equal(game.bond, 1)
+  assert.equal($('#now').dataset.phase, 'idle')
+  assert.equal(local.dinners, 1)
   command('#camera', 'Einrichten')
   for (const [name, x, z, kind] of [
     ['Wohnsofa', -2.75, 9.25, 12],

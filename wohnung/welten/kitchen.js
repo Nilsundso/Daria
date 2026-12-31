@@ -2,6 +2,7 @@ import * as T from 'three'
 import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
 import { baked } from './meals.js'
 import { baking } from './baking.js'
+import { carrying, setting, stepHeight } from './serving.js'
 import {
   ball,
   box,
@@ -10,6 +11,7 @@ import {
   ring,
   group,
   moving,
+  scene,
   rooms,
   batch,
   walnut,
@@ -257,11 +259,84 @@ function discPan(g, r, h) {
   rod(g, [-0.11, h, 0.163], [-0.208, h + 0.055, 0.318], 0.026, walnut)
   ring(g, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
 }
+// A pair of narrow, sliding tray handles. Keep the gripped wooden part
+// rigid and extend the metal rails towards the dish when setting it down.
+function server(root, i) {
+  const rack = moving(group(root))
+  rack.name = 'Servierhilfe-' + i
+  for (const s of [-1, 1]) {
+    box(rack, s * 0.082, -0.006, 0, 0.033, 0.011, 0.251, teal, 0.004)
+    box(rack, s * 0.12, -0.005, -0.098, 0.097, 0.012, 0.026, teal, 0.004)
+  }
+  const arms = [-1, 1].map((s, j) => {
+    const slide = moving(group(root))
+    cyl(slide, 0, 0.5, 0, 0.008, 1, 0xa5adbc)
+    const grip = moving(group(root))
+    grip.name = 'Serviergriff-' + i + '-' + j
+    cyl(grip, 0, 0, 0, 0.022, 0.119, walnut)
+    for (const dir of [-1, 1]) cyl(grip, 0, dir * 0.055, 0, 0.023, 0.012, gold)
+    return { s, slide, grip }
+  })
+  const origin = new V(),
+    direction = new V()
+  let step
+  function display(on) {
+    rack.visible = on
+    for (const { slide, grip } of arms) grip.visible = slide.visible = on
+    if (step) step.base.visible = false
+  }
+  function draw(rig, t, frame, surface) {
+    const { x, y, z, yaw, weight, advance } = frame
+    const lift = stepHeight(rig.dimensions, surface, t)
+    display(frame.withdraw < 1)
+    if (lift > 0.001) {
+      step ??= buildStep(root, i)
+      const { base, deck, legs } = step
+      base.visible = true
+      base.name = 'Servierstufe-' + i
+      base.position.set(-0.84, 0, setting(i) + (i ? 0.033 : -0.033))
+      base.rotation.y = Math.PI / 2
+      base.scale.set(0.74, 1, 1.26)
+      deck.position.y = lift
+      legs.scale.y = Math.max(0.001, lift - 0.035)
+    }
+    if (weight <= 0) return
+    const f = Math.sin(yaw),
+      g = Math.cos(yaw)
+    const withdraw = frame.withdraw * 0.31
+    rack.position.set(x - withdraw * f, y, z - withdraw * g)
+    rack.rotation.y = yaw
+    const length = 0.144 + 0.225 * advance + withdraw
+    for (const [j, { s, slide, grip }] of arms.entries()) {
+      const hand = rig.hands[j]
+      point.set(x - length * f + s * 0.172 * g, y + 0.026, z - length * g - s * 0.172 * f)
+      hand.reach(point, weight)
+      grip.position.copy(hand.palm())
+      origin.set(
+        x - (0.098 + withdraw) * f + s * 0.16 * g,
+        y - 0.004,
+        z - (0.098 + withdraw) * g - s * 0.16 * f,
+      )
+      direction.subVectors(grip.position, origin)
+      slide.scale.y = direction.length()
+      slide.position.copy(origin)
+      slide.quaternion.setFromUnitVectors(up, direction.normalize())
+      grip.quaternion.copy(slide.quaternion)
+    }
+  }
+  finish(rack)
+  for (const { slide, grip } of arms) {
+    finish(slide)
+    finish(grip)
+  }
+  return { draw, hide: () => display(false) }
+}
 function table(recipe, surface) {
   const root = layer(1, 'Essen für zwei', 'supper')
   const bowls = [0, 1].map((i) => {
-    const pos = new V(0.183, surface, i ? 6.15 : 5.53)
-    const g = group(root, ...pos.toArray())
+    const pos = new V(0.183, surface, setting(i))
+    const g = moving(group(root, ...pos.toArray()))
+    g.name = 'Portion-' + i
     if (recipe) {
       g.rotation.y = i ? 0 : Math.PI
       const dish = plate(g, recipe)
@@ -272,18 +347,40 @@ function table(recipe, surface) {
         false,
         dish.fork,
       )
-      return { pos, spoon, piece: morsel(spoon.g, recipe, i), ...dish }
+      return { pos, g, spoon, piece: morsel(spoon.g, recipe, i), ...dish }
     }
     cyl(g, 0, 0.053, 0, 0.101, 0.1, teal, 0.155, 32)
     ring(g, 0, 0.105, 0, 0.154, 0.009, ivory)
     ring(g, 0, 0.031, 0, 0.119, 0.004, gold)
     const food = contents(g, 0.149, 0.106)
     const spoon = tool(root, 'Esslöffel-' + i, 0.187, false)
-    return { pos, food, spoon, piece: morsel(spoon.g, recipe, i), y: 0.106, bite: 0.148 }
+    return { pos, g, food, spoon, piece: morsel(spoon.g, recipe, i), y: 0.106, bite: 0.148 }
   })
   finish(root)
   function animate(a, q) {
-    const { pos, food, spoon, piece, y, bite: biteHeight } = bowls[a.i]
+    const bowl = bowls[a.i]
+    const { pos, g, food, spoon, piece, y, bite: biteHeight } = bowl
+    const delivery = a.queue[0]?.key === 'serve'
+    if (a.i === 0) {
+      const parent = delivery ? scene : rooms[1].furniture
+      if (root.parent !== parent) parent.add(root)
+    }
+    if (delivery) {
+      const t = a.queue[0].progress || 0
+      const frame = carrying(a.rig, t, pos)
+      g.position.set(frame.x, frame.y, frame.z)
+      // Rotate the decoration gradually into its final table orientation.
+      g.rotation.y = frame.yaw + ((a.i ? 0 : Math.PI) - Math.PI / 2) * frame.advance
+      bowl.support ??= server(root, a.i)
+      bowl.support.draw(a.rig, t, frame, surface)
+      spoon.g.visible = piece.visible = false
+      food.scale.setScalar(1)
+      food.position.y = y
+      return
+    }
+    bowl.support?.hide()
+    g.position.copy(pos)
+    g.rotation.y = a.i ? 0 : Math.PI
     const f = q?.progress || 0
     const blend = mix(Math.min(f, 1 - f), 0.19, 0.275)
     // Both figures take three bites at a slight offset. Absolute action
@@ -355,6 +452,7 @@ export function kitchen(mode, surface) {
     }
   }
   return (actors, served, recipe) => {
+    show(mode.emptySettings, !served)
     if (served) dinner = station(dinner, recipe, serve)
     show(dinner?.root, served)
     for (const a of actors) {

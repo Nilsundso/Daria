@@ -239,15 +239,21 @@ export function createDream() {
   }
   function build() {
     const room = rooms[1].furniture
+    // The pair by the aisle is cleared for real meals. Keep the woven
+    // chargers in place and the cups on the far side of the serving path.
+    const empty = (mode.emptySettings = moving(group(room)))
+    empty.name = 'Leere Gedecke'
     box(room, -4, 0.06, 2.24, 2.57, 0.026, 3.7, medallion())
     for (const s of [-1, 1]) {
       const x = 0.723 + s * 0.54
       for (const z of [5.53, 6.15]) {
-        cyl(room, x, 0.984, z, 0.203, 0.021, jade)
-        cyl(room, x, 1.003, z, 0.173, 0.02, milk)
-        ring(room, x, 1.015, z, 0.136, 0.009, gold)
+        const plates = s === -1 ? empty : room
+        cyl(room, x, 0.989, z, 0.203, 0.052, jade)
+        ring(room, x, 1.015, z, 0.188, 0.003, gold)
+        cyl(plates, x, 1.025, z, 0.173, 0.02, milk)
+        ring(plates, x, 1.036, z, 0.136, 0.009, gold)
         rod(room, [x + 0.235, 0.996, z - 0.107], [x + 0.235, 0.996, z + 0.12], 0.013, ivory)
-        cup(room, x - 0.227, 0.978, z + 0.086)
+        cup(room, x + (s === -1 ? 0.332 : -0.304), 0.963, z + (z < 5.8 ? -0.062 : 0.062))
       }
     }
     const food = moving(group(rooms[0].furniture, 5.69, 1.147, 5.37, 0, 'cooking'))

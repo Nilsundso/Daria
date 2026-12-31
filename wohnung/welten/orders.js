@@ -9,6 +9,7 @@ export const verbs = {
   sleep: ['Schlafen', 1],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
+  serve: ['Servieren', 3],
   dine: ['Essen', 0],
   dance: ['Tanzen', 3],
   pet: ['Streicheln', 4],
@@ -22,10 +23,11 @@ export const verbs = {
 }
 // Leave two seconds at either end for sitting down and getting back up.
 export const filmLength = 20
-export const duration = (q) => (q.key === 'film' ? filmLength + 4 : q.key === 'sleep' ? 14 : 7)
+export const duration = (q) =>
+  q.key === 'film' ? filmLength + 4 : q.key === 'sleep' ? 14 : q.key === 'serve' ? 3.6 : 7
 export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
-export const pairedOnly = (key) => ['hold', 'hug', 'dine', 'film'].includes(key)
-const pairs = new Set(['sit', 'cook', 'dine', 'dance', 'play', 'sleep', 'hold', 'hug', 'film'])
+export const pairedOnly = (key) => ['hold', 'hug', 'dine', 'film', 'serve'].includes(key)
+const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep'])
 const seats = new Set(['sit', 'read', 'play'])
 
 function encode(q) {
@@ -60,8 +62,12 @@ function validTask(item, index, room) {
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
   if (item.recipe !== undefined && (!isRecipe(item.recipe) || !together || key !== 'cook'))
     return false
-  if (together !== undefined && (together !== true || !pairs.has(key))) return false
+  if (together !== undefined && (together !== true || !(pairs.has(key) || pairedOnly(key))))
+    return false
   if (pairedOnly(key) && !together) return false
+  // Only cooking can produce this intermediate state. The meal already
+  // exists in the stock, so interrupting the walk must never remove it.
+  if (key === 'serve' && (index !== 0 || room.dinners !== 1 || stopping !== undefined)) return false
   if (
     seat !== undefined &&
     (!seats.has(key) ||

@@ -27,6 +27,12 @@ export function routine(actors, items, events = {}) {
     for (const a of actors) {
       a.queue = a.queue.filter((item) => {
         if (item !== q && !shared(item, q)) return true
+        if (item.key === 'serve') {
+          a.status = 'idle'
+          a.track = null
+          a.distance = 0
+          return false
+        }
         if (!item.started) return false
         // Reverse the entry blend or finish the exit already in progress.
         // Leave the next action intact, even when stopping a shared activity.
@@ -173,7 +179,7 @@ export function routine(actors, items, events = {}) {
       }
       if (!q.started && (!ready[i] || (q.sync && !ready[1 - i]))) {
         a.status = enRoute ? (trip.targets[i] && trip.hold !== i ? 'walk' : 'yield') : 'wait'
-        if (ready[i] && !seated(q.key)) a.p[3] = q.at[2]
+        if (ready[i] && !seated(q.key) && q.key !== 'serve') a.p[3] = q.at[2]
         continue
       }
       if (q.key === 'go') {
@@ -184,13 +190,26 @@ export function routine(actors, items, events = {}) {
       if (!q.started) {
         q.started = true
         q.elapsed = 0
-        if (!seated(q.key)) a.p[3] = q.at[2]
+        if (!seated(q.key) && q.key !== 'serve') a.p[3] = q.at[2]
         events.begin?.(a, q)
       }
       a.status = q.cancelled ? 'stop' : 'active'
       q.elapsed = Math.min(duration(q), q.elapsed + dt)
       q.progress = q.elapsed / duration(q)
       if (!q.cancelled) events.perform?.(a, q, dt)
+    }
+    // A follow-up occupies the same two queue slots, even in a full agenda.
+    // Both actors start the next walk together, without a second reward.
+    if (heads[0]?.progress === 1 && shared(...heads) && !heads[0].cancelled) {
+      const next = events.followUp?.(heads[0])
+      if (next) {
+        for (const a of actors) {
+          events.end?.(a, heads[a.i])
+          a.queue[0] = { ...next[a.i], sync: heads[0].sync }
+          a.status = 'wait'
+        }
+        return
+      }
     }
     // Complete a pair in a single update. Account for the shared moment once.
     for (const a of actors) {

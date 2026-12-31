@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+process.argv[2] ??= 'traum'
+const {
+  ctx,
+  command,
+  game,
+  local,
+  dialog,
+  $,
+  id,
+  scene,
+  seen,
+  prefix,
+  parse,
+  render,
+  T,
+  url,
+  state,
+} = await import('./setup.mjs')
+const wait = (check) => {
+  for (let n = 0; n < 240 && !check(); n++) ctx.step(0.1)
+  assert.ok(check(), $('#now').textContent)
+}
+const phase = () => $('#now').dataset.phase
+const saved = () => {
+  assert.ok(ctx.save())
+  return parse(seen.get(prefix + 'auto')).worlds[id]
+}
+const positions = () =>
+  [0, 1].map((i) =>
+    scene
+      .getObjectByName('Portion-' + i)
+      .getWorldPosition(new T.Vector3())
+      .toArray(),
+  )
+const mat = scene.getObjectByName('Leere Gedecke')
+const tray = () => scene.getObjectByName('Essen für zwei')
+if (process.argv[2] === '--journey') {
+  assert.equal(game.speed, 0)
+  assert.equal(game.bond, 0)
+  assert.equal(saved().agenda[0][0].key, 'serve')
+  assert.deepEqual(positions(), state.observed)
+  render(6)
+  assert.deepEqual(positions(), state.observed)
+  command('#life', 'Weiter')
+  wait(() => phase() === 'idle')
+  assert.equal(game.bond, 1)
+  assert.equal(local.dinners, 1)
+  assert.equal(saved().agenda, undefined)
+  assert.notEqual(tray().parent, scene)
+  const height = id === 'traum' ? 1.015 : 0.963
+  assert.deepEqual(positions(), [
+    [0.183, height, 5.53],
+    [0.183, height, 6.15],
+  ])
+  process.exit(0)
+}
+if (!local.people) {
+  command('#camera', 'Figuren und Alltag')
+  command('main', 'Figuren einblenden')
+}
+if (id === 'zuhause') {
+  Object.assign(game.avatars[0], { height: 0.75, legs: 0.75, build: 1.04 })
+  Object.assign(game.avatars[1], { height: 1.18, legs: 0.99 })
+  ctx.refresh()
+}
+const reload = () => {
+  command('#life', 'Pause')
+  const observed = positions()
+  const before = saved()
+  ctx.step(7)
+  assert.deepEqual(positions(), observed)
+  assert.deepEqual(saved(), before)
+  assert.ok(before.agenda[0][0].key === 'serve')
+  assert.deepEqual(before.agenda[0], before.agenda[1])
+  const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--journey'], {
+    encoding: 'utf8',
+    input: JSON.stringify({ href: url.href, values: [...seen], observed }),
+    timeout: 60000,
+  })
+  assert.equal(child.status, 0, child.error?.message || child.stderr)
+  command('#life', 'Weiter')
+}
+const start = () => {
+  assert.ok(ctx.interact('cooking'))
+  command('main', 'Rezept auswählen')
+  const recipe = [...document.querySelectorAll('.idea-grid button')].find((x) =>
+    x.textContent.includes('Gnocchi vom Blech'),
+  )
+  recipe.click()
+  command('main', 'Dieses Rezept zusammen kochen')
+  wait(() => local.dinners === 1)
+  assert.equal(local.dishes[0], 'gnocchi')
+  assert.equal(game.bond, 0)
+  assert.equal(tray().parent, scene)
+  if (mat) assert.equal(mat.visible, false)
+}
+const cancel = () => {
+  command('#life', 'Tagesablauf')
+  command('.routine', '1. Servieren · Gnocchi vom Blech abbrechen')
+  dialog.close()
+  assert.equal(local.dinners, 1)
+  assert.equal(local.dishes[0], 'gnocchi')
+  assert.equal(game.bond, 0)
+  assert.equal(saved().agenda, undefined)
+  assert.notEqual(tray().parent, scene)
+  assert.equal(phase(), 'idle')
+}
+const roots = [0, 1].map((i) => scene.children.find((o) => o.userData.action === 'person' + i))
+let samples = 0
+function contacts() {
+  const at = positions()
+  assert.ok(Math.hypot(...at[1].map((x, i) => x - at[0][i])) > 0.39)
+  for (let i = 0; i < 2; i++) {
+    const dish = scene.getObjectByName('Portion-' + i)
+    assert.ok(dish.visible)
+    assert.ok(Math.abs(dish.getWorldQuaternion(new T.Quaternion()).x) < 1e-8)
+    for (const [j, label] of ['negative', 'positive'].entries()) {
+      const grip = scene.getObjectByName('Serviergriff-' + i + '-' + j)
+      assert.ok(grip.visible)
+      const palm = roots[i]
+        .getObjectByName('forearm-' + label)
+        .localToWorld(
+          id === 'traum' ? new T.Vector3(0, -0.325, 0.012) : new T.Vector3(0, -0.284, 0),
+        )
+      assert.ok(palm.distanceTo(grip.getWorldPosition(new T.Vector3())) < 1e-6)
+      samples++
+    }
+  }
+}
+if (mat) assert.ok(mat.visible)
+start()
+for (let n = 0; n < 48; n++) {
+  ctx.step(0.05)
+  contacts()
+}
+assert.equal(phase(), 'walk')
+assert.ok(positions().every((p) => p[0] < 3.2))
+reload()
+while (phase() !== 'active' && samples < 900) {
+  ctx.step(0.05)
+  contacts()
+}
+assert.equal(phase(), 'active')
+for (let n = 0; n < 34; n++) {
+  ctx.step(0.05)
+  contacts()
+}
+reload()
+cancel()
+const surface = id === 'traum' ? 1.015 : 0.963
+assert.deepEqual(positions(), [
+  [0.183, surface, 5.53],
+  [0.183, surface, 6.15],
+])
+assert.ok(ctx.interact('supper'))
+command('main', 'Zusammen essen')
+wait(() => game.bond === 1)
+assert.ok(!local.dinners && !tray().visible)
+if (mat) assert.equal(mat.visible, true)
+console.log(
+  id,
+  samples,
+  'palm contacts, reload on route and at the table, unique meal on cancellation and consumption OK',
+)

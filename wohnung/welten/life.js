@@ -14,6 +14,7 @@ import { cinema } from './cinema.js'
 import { approach } from './seating.js'
 import { walkingPose } from './gait.js'
 import { bakingPose } from './baking.js'
+import { servingPose } from './serving.js'
 import { storeDinner, eatDinner, atTable, recipeTitle, baked } from './meals.js'
 import { activity, walkable, seatAction, catalog, clearSpot, ovenClear } from './plan.js'
 
@@ -49,12 +50,15 @@ export function initLife(ctx) {
     p: walkable(p[0], p[2], obstacles()) ? [p[0], 0, p[2], p[3]] : [-i, 0, 3.55, 0],
     rig: null,
   }))
-  const drawKitchen = kitchen(mode, world === 'traum' ? 1.015 : 0.963)
+  const surface = world === 'traum' ? 1.015 : 0.963
+  const drawKitchen = kitchen(mode, surface)
   const reserved = () => actors[0].queue.filter((q) => q.key === 'dine').length
   const dinnersLeft = () => (local.dinners || 0) - reserved()
   function taskName(q, index = 0) {
     const verb = verbs[q.key]?.[0] || 'Gehen'
-    const title = recipeTitle(q.key === 'dine' ? atTable(local, index) : q.recipe)
+    const title = recipeTitle(
+      q.key === 'dine' || q.key === 'serve' ? atTable(local, index) : q.recipe,
+    )
     return title ? verb + ' · ' + title : verb
   }
   const doors = []
@@ -69,19 +73,32 @@ export function initLife(ctx) {
         if (!door.on && Math.hypot(door.x - a.p[0], door.z - a.p[2]) < 1.16) door.on = true
     },
     step: () => ctx.sound.play('step'),
-    blocked: () => toast('Der Weg ist versperrt.'),
+    blocked: (q) =>
+      toast(
+        q.key === 'serve'
+          ? 'Weg versperrt · Die Mahlzeit bleibt am Tisch bereit.'
+          : 'Der Weg ist versperrt.',
+      ),
     begin(a, q) {
       if (q.key === 'wash') state.bath = true
       if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
     },
     perform(a, q, dt) {
-      if (q.key === 'dine') return
+      if (q.key === 'dine' || q.key === 'serve') return
       const need = q.sync && q.key === 'cook' ? 3 : verbs[q.key][1]
       game.needs[a.i][need] = Math.min(100, game.needs[a.i][need] + dt * 8)
     },
     end(a, q) {
       if (q.key === 'wash') state.bath = false
       state.shadows = true
+    },
+    followUp(q) {
+      if (q.key !== 'cook' || local.dinners) return
+      const targets = actors.map((a) => activity('serve', a.i))
+      const items = obstacles()
+      // Older layouts may occupy the serving area. Keep their direct service.
+      if (!targets.every(({ at }) => walkable(at[0], at[1], items))) return
+      if (storeDinner(local, q.recipe)) return targets
     },
     moment(q) {
       game.bond = Math.min(99999, game.bond + 1)
@@ -91,6 +108,8 @@ export function initLife(ctx) {
           (recipeTitle(q.recipe) || 'Essen für zwei') +
             (local.dinners === 1 ? ' · Am Esstisch serviert' : ' · Fertig für später'),
         )
+      } else if (q.key === 'serve') {
+        toast((recipeTitle(atTable(local)) || 'Essen für zwei') + ' · Am Esstisch serviert')
       } else if (q.key === 'dine') {
         if (!eatDinner(local)) return
         for (const n of game.needs) n[0] = Math.min(100, n[0] + 56)
@@ -159,7 +178,7 @@ export function initLife(ctx) {
     const feeling =
       game.energy && Math.min(...game.needs[a.i]) < 28 ? 'Pause gefällig?' : 'Zufrieden'
     const transient = {
-      walk: 'Unterwegs',
+      walk: first?.key === 'serve' ? 'Zum Esstisch' : 'Unterwegs',
       yield: 'Macht Platz',
       wait: first?.sync ? 'Wartet auf ' + game.avatars[1 - a.i].name : 'Wartet kurz',
       stop: 'Beendet Aktion',
@@ -317,6 +336,7 @@ export function initLife(ctx) {
       row.append(label)
       const stop = button(row, q.cancelled ? 'Wird beendet' : 'Abbrechen', () => {
         flow.cancel(q)
+        if (q.key === 'serve') drawActors(0)
         if (q.key === 'film' && q.started) project()
         settings()
         report()
@@ -484,6 +504,14 @@ export function initLife(ctx) {
     const poseTime = action === 'dine' || action === 'cook' || action === 'film' ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = action === 'cook' && a.i === 0 && baked(q.recipe) && !q.hob
+    if (action === 'serve') {
+      const m = a.rig.dimensions
+      const frame = servingPose(p, a.i, progress, m, surface)
+      root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+      root.rotation.y = frame.yaw
+      a.rig.pose(q.elapsed, dt, 0, action, progress, frame)
+      return
+    }
     if (q?.started && q.finish && (oven || seated(action))) {
       const m = a.rig.dimensions
       const seatingTime =
@@ -599,7 +627,17 @@ export function initLife(ctx) {
   ctx.stopFollowing = () => (follow = false)
   perspective(ctx, actors)
   mode.capture = () => {
-    local.positions = actors.map((a) => [...a.p])
+    local.positions = actors.map((a) => {
+      const position = [...a.p]
+      // On bends the body already faces the next step, while the
+      // route still faces the current grid edge. Restore the visible
+      // heading so a paused tray doesn't rotate after a world switch.
+      // Started actions reconstruct their poses from the arrival angle.
+      if (a.rig && !a.queue[0]?.started && ['walk', 'yield', 'wait'].includes(a.status)) {
+        position[3] = a.rig.root.rotation.y
+      }
+      return position
+    })
     const agenda = captureAgenda(actors)
     if (agenda) local.agenda = agenda
     else delete local.agenda
