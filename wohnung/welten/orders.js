@@ -1,6 +1,7 @@
 // Compact save format. Runtime paths, rig transforms and reserved cells are always rebuilt.
 import { validDishes, isRecipe, baked } from './meals.js'
 import { bakeDuration, fullBake } from './baking.js'
+export const snacks = { fruit: 'Obstspieße', bread: 'Käsebrote', cucumber: 'Gurkentaler' }
 export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
@@ -48,6 +49,7 @@ function encode(q) {
   if (q.seat !== undefined) item.seat = q.seat
   if (q.animal) item.animal = q.animal
   if (q.recipe) item.recipe = q.recipe
+  if (q.snack) item.snack = q.snack
   if (q.unload) item.unload = true
   if (q.sync) item.together = true
   if (q.started) {
@@ -73,6 +75,11 @@ function validTask(item, index, room) {
     )
   if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
+  if (
+    item.snack !== undefined &&
+    (key !== 'eat' || typeof item.snack !== 'string' || !Object.hasOwn(snacks, item.snack))
+  )
+    return false
   if ((key === 'prepare' || key === 'bake') && !baked(item.recipe)) return false
   if ((key === 'bake' || key === 'portion') && index !== 0) return false
   if (item.unload !== undefined && (item.unload !== true || key !== 'bake')) return false
@@ -103,7 +110,17 @@ function validTask(item, index, room) {
     return false
   if (stopping !== undefined && (stopping !== true || elapsed === undefined)) return false
   return Object.keys(item).every((k) =>
-    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping', 'recipe', 'unload'].includes(k),
+    [
+      'key',
+      'seat',
+      'animal',
+      'together',
+      'elapsed',
+      'stopping',
+      'recipe',
+      'unload',
+      'snack',
+    ].includes(k),
   )
 }
 

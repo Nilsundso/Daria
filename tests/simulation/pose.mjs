@@ -6,12 +6,14 @@ import { approach } from '../../wohnung/welten/seating.js'
 import { route, walkingPose } from '../../wohnung/welten/gait.js'
 const { avatar } = await import('../../wohnung/welten/avatar.js')
 const { joinHands } = await import('../../wohnung/welten/contacts.js')
+const { snackPose } = await import('../../wohnung/welten/snack.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const T = await import('three')
 const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, x + ' ≠ ' + y)
 const vec = () => new T.Vector3()
 const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
 let holds = 0,
+  snackContacts = 0,
   steps = 0,
   seats = 0,
   curves = 0,
@@ -76,6 +78,35 @@ for (const style of ['traum', 'zuhause']) {
       // elbow twist, grip or head rotation may leak into the next action.
       prepare(key, layout)
       palms(rigs).forEach((p, i) => near(p.distanceTo(free[i]), 0))
+      if (sitting)
+        for (const [i, rig] of rigs.entries()) {
+          const { at, finish } = activity('eat', i, null, layout)
+          const m = rig.dimensions
+          for (const n of [0, 1, 2])
+            for (const phase of [0.05, 0.22, 0.46]) {
+              const progress = 0.29 + 0.139 * (n + phase)
+              const pose = approach([at[0], 0, at[1], at[2]], finish, progress, false, m)
+              rig.root.position.set(pose.x, pose.height - m.upper - m.lower - m.ankle, pose.z)
+              rig.root.rotation.y = pose.yaw
+              rig.pose(progress * 7, 0.06, 0, 'eat', progress, pose)
+              snackPose(rig, { key: 'eat', started: true, progress, snack: i ? 'bread' : 'fruit' })
+              const { dish, pieces } = rig.snack
+              const tray = dish.localToWorld(new T.Vector3(-0.097, -0.015, -0.034))
+              near(tray.distanceTo(rig.hands[0].palm()), 0)
+              const piece = pieces[n]
+              assert.ok(piece.visible)
+              const grip = piece.localToWorld(new T.Vector3(0.055, 0.021, 0.007))
+              near(grip.distanceTo(rig.hands[1].palm()), 0)
+              if (phase === 0.46) {
+                const p = piece.localToWorld(new T.Vector3(0, 0.02, 0))
+                near(p.distanceTo(rig.smile.getWorldPosition(vec())), 0.049 * m.scale)
+                assert.ok(rig.smile.scale.y > 2)
+              }
+              snackContacts++
+            }
+          snackPose(rig)
+          assert.ok(!rig.root.getObjectByName('Snackteller'))
+        }
     }
     for (const rig of rigs) {
       const root = rig.root
@@ -162,6 +193,6 @@ for (const style of ['traum', 'zuhause']) {
   }
 }
 console.log(
-  { holds, steps, seats, curves, garments },
+  { holds, steps, seats, curves, garments, snackContacts },
   'Hand positions, release, level planted soles and seat contacts OK',
 )

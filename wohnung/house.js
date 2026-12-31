@@ -548,7 +548,7 @@ function kitchen(p) {
     box(u, w * 0.198, 0.862, 0.512, w * 0.368, 0.03, 0.041, ash)
     return u
   }
-  const fridge = group(p, 2.74, 0, 3.339, 0, design ? 'fridge' : 'date')
+  const fridge = group(p, 2.74, 0, 3.339, 0, 'fridge')
   box(fridge, 0, 1.209, 0, 1.097, 2.395, 1.064, ash, 0.083)
   for (const [h, y] of [
     [0.701, 0.385],

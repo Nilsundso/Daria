@@ -10,7 +10,8 @@ import { joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { kitchenAudio } from './kitchen-sound.js'
 import { routine, turn, restoreAgenda } from './routine.js'
-import { verbs, captureAgenda, seated, pairedOnly, duration } from './orders.js'
+import { verbs, snacks, captureAgenda, seated, pairedOnly, duration } from './orders.js'
+import { snackPose } from './snack.js'
 import { cinema } from './cinema.js'
 import { approach } from './seating.js'
 import { walkingPose } from './gait.js'
@@ -24,7 +25,7 @@ const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const targets = {
   sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', '+film', 'tv'],
   bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
-  fridge: ['Kühlschrank', 'eat', 'drink', 'cooking'],
+  fridge: ['Kühlschrank', 'snack', 'drink', '+dine', 'cooking', 'date'],
   cooking: ['Küche', 'cook', '+cook', '+dine', 'cooking', 'date'],
   supper: ['Essen für zwei', '+dine', 'date', 'cooking'],
   tv: ['Fernseher', '+film', 'tv', 'camp', '+sit'],
@@ -59,6 +60,7 @@ export function initLife(ctx) {
   const dinnersLeft = () => (local.dinners || 0) - reserved()
   function taskName(q, index = 0) {
     const verb = verbs[q.key]?.[0] || 'Gehen'
+    if (q.snack) return verb + ' · ' + snacks[q.snack]
     const title = recipeTitle(
       q.key === 'dine' || q.key === 'serve' ? atTable(local, index) : q.recipe,
     )
@@ -239,6 +241,7 @@ export function initLife(ctx) {
         a.rig.root.position.fromArray(a.p)
         a.rig.root.rotation.y = a.p[3]
         a.rig.pose(0, 0, 0)
+        snackPose(a.rig)
       }
     })
     state.bath = false
@@ -248,9 +251,9 @@ export function initLife(ctx) {
   }
   view.prepareRecipe = () =>
     local.people && !mode.editing
-      ? (recipe) => push(baked(recipe) ? 'prepare' : 'cook', true, null, recipe)
+      ? (recipe) => push(baked(recipe) ? 'prepare' : 'cook', true, null, { recipe })
       : null
-  function push(key, both = false, where, recipe) {
+  function push(key, both = false, where, { recipe, snack } = {}) {
     if (baked(recipe) && !ovenClear(obstacles()))
       return toast('Bitte zuerst die Fläche vor dem Backofen freiräumen.')
     if (key === 'dine' && dinnersLeft() < 1) return toast('Das Essen ist schon eingeplant.')
@@ -258,9 +261,10 @@ export function initLife(ctx) {
     const chosen = both ? actors : [actors[game.active]]
     if (chosen.some((a) => a.queue.length >= 8)) return toast('Acht Aktionen warten bereits.')
     for (const a of chosen)
-      a.queue.push({ ...activity(key, a.i, where, local.layout), sync, recipe })
+      a.queue.push({ ...activity(key, a.i, where, local.layout), sync, recipe, snack })
     dialog.close()
     if (recipe) toast(recipeTitle(recipe) + ' · Zum Tagesablauf hinzugefügt')
+    if (snack) toast(snacks[snack] + ' · Zum Tagesablauf hinzugefügt')
     report()
   }
   function settings() {
@@ -355,7 +359,7 @@ export function initLife(ctx) {
       row.append(label)
       const stop = button(row, q.cancelled ? 'Wird beendet' : 'Abbrechen', () => {
         flow.cancel(q)
-        if (q.key === 'serve' || q.key === 'portion') drawActors(0)
+        if (q.key === 'serve' || q.key === 'portion' || q.key === 'eat') drawActors(0)
         if (q.key === 'film' && q.started) project()
         settings()
         report()
@@ -487,6 +491,13 @@ export function initLife(ctx) {
         const both = k.startsWith('+'),
           key = both ? k.slice(1) : k
         if (key === 'dine' && dinnersLeft() < 1) return
+        if (key === 'snack')
+          return button(main, 'Snack auswählen', () => {
+            panel('Snack für ' + game.avatars[game.active].name, 'actions')
+            for (const [snack, label] of Object.entries(snacks))
+              button(main, label, () => push('eat', false, null, { snack }))
+            button(main, 'Zurück zum Kühlschrank', () => interact('fridge'))
+          })
         if (key === 'cooking' && id === 'cooking')
           return button(main, 'Rezept auswählen', () => ctx.launch(key))
         if (verbs[key])
@@ -522,7 +533,9 @@ export function initLife(ctx) {
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
     // Breathing, gaze and hand contacts share the saved action clock.
-    const poseTime = ['dine', 'cook', 'prepare', 'bake', 'film'].includes(action) ? q.elapsed : t
+    const poseTime = ['eat', 'dine', 'cook', 'prepare', 'bake', 'film'].includes(action)
+      ? q.elapsed
+      : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = (action === 'cook' || action === 'bake') && a.i === 0 && baked(q.recipe) && !q.hob
     if (action === 'serve' || action === 'portion') {
@@ -572,7 +585,10 @@ export function initLife(ctx) {
   }
   let elapsed = 0
   function drawActors(step) {
-    for (const a of actors) animate(a, step, elapsed)
+    for (const a of actors) {
+      animate(a, step, elapsed)
+      snackPose(a.rig, a.queue[0])
+    }
     drawKitchen(actors, !!local.dinners, atTable(local))
     const shared = actors[0].queue[0]
     project(shared)

@@ -610,7 +610,6 @@ export function avatar(person, style, marker = false) {
         'pet',
         'drink',
         'brush',
-        'eat',
       ].includes(act)
     const blend = frame
       ? frame.weight

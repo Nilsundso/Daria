@@ -274,6 +274,7 @@ export function restoreAgenda(actors, room) {
       } else task = activity(item.key, a.i, item.animal, room.layout)
       if (item.together) task.sync = ++order
       if (item.recipe) task.recipe = item.recipe
+      if (item.snack) task.snack = item.snack
       if (item.unload) task.unload = true
       // Older kitchens could place furniture in front of the drawer.
       // Finish their queued meal with the original hob animation.
