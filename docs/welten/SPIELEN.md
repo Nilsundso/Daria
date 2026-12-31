@@ -54,9 +54,15 @@ Für Bananen-Pancakes wählst du **Süßes**. Eine Figur wendet den Pancake in d
 
 ![Bananen-Pancake beim Wenden, freigestellte Modellansicht](pfanne.jpg)
 
-Bei **Gnocchi vom Blech**, **Flammkuchen zu zweit**, **Süßkartoffeln mit Kräuterdip** und **Apfel-Zimt-Crumble** arbeiten die beiden am Backofen und an der Schüssel. Der Backwagen fährt zum Öffnen aus. Lass vor dem Ofen Platz für zwei Schritte. Bei älteren Spielständen mit einem Möbel im Weg kannst du das Stück unter **Einrichten** versetzen.
+Bei **Gnocchi vom Blech**, **Flammkuchen zu zweit**, **Süßkartoffeln mit Kräuterdip** und **Apfel-Zimt-Crumble** siehst du zuerst **Backblech belegen**. Eine Figur hebt die beiden Formen nacheinander auf das Blech. Die andere mischt die Zutaten.
 
-![Geöffneter Backwagen mit zwei Portionen Gnocchi, freigestellte Modellansicht](backofen.jpg)
+![Die beiden Backformen auf dem Weg zum Blech, freigestellte Modellansichten](belegen.jpg)
+
+Beim **Backen** zieht die Figur den Backwagen heraus, hebt das Blech vom Herd und senkt es auf den Rost. Lass vor dem Ofen Platz zum Zurücktreten. Im Menü **Einrichten** kannst du ein Möbelstück verschieben, falls es im Weg steht.
+
+![Vom Herd auf den Ofenrost in vier Schritten, freigestellte Modellansichten](einschieben.jpg)
+
+Auch beim Absenken kannst du pausieren und die Welt wechseln. Über **Tagesablauf** kannst du die Aktion abbrechen. Solange das Gericht noch nicht fertig ist, gibt es dann kein Essen am Tisch.
 
 Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 

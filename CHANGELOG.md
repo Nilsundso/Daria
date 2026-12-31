@@ -60,3 +60,8 @@
 
 - `ff9f661e` ergänzt den [Weg zum Esstisch](docs/welten/servieren.jpg) in beiden Wohnungen. Die Figuren tragen die Portionen, stellen sie ab und ziehen die Servierhilfen zurück. Ein Abbruch lässt das fertige Gericht für später stehen.
 - Die gespeicherte Blickrichtung beim Abbiegen entspricht jetzt der sichtbaren Drehung. Der Einrichtungsmodus schützt die beiden Abstellplätze. Die Warteschlange bleibt auch bei acht Einträgen pro Person erhalten.
+
+## 31. Dezember 2026 · Backblech und Ofenrost
+
+- `5e96663e` ergänzt [zwei Backformen](docs/welten/belegen.jpg) für Gnocchi, Flammkuchen, Süßkartoffeln und Crumble. Während eine Figur die Zutaten mischt, hebt die andere beide Formen nacheinander aufs Blech. Die Bewegungen passen sich der Größe und Reichweite an.
+- `6d9f4d7d` verbindet Herd und [ausziehbaren Ofenrost](docs/welten/einschieben.jpg). Die Figur öffnet den Backwagen, hebt das Blech an, tritt zurück und senkt es auf den Rost. Beim Pausieren und Abbrechen bleibt der Bewegungsablauf erhalten. Früher gespeicherte Backvorgänge können ohne erneutes Vorbereiten fortgesetzt werden.
