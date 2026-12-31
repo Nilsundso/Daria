@@ -62,7 +62,11 @@ Beim **Backen** zieht die Figur den Backwagen heraus, hebt das Blech vom Herd un
 
 ![Vom Herd auf den Ofenrost in vier Schritten, freigestellte Modellansichten](einschieben.jpg)
 
-Auch beim Absenken kannst du pausieren und die Welt wechseln. Über **Tagesablauf** kannst du die Aktion abbrechen. Solange das Gericht noch nicht fertig ist, gibt es dann kein Essen am Tisch.
+Wenn das Gericht gebräunt ist, holt die Figur das Blech zurück auf den Herd. Das siehst du zum Beispiel bei **Süßes** und **Apfel-Zimt-Crumble**.
+
+![Das heiße Blech mit zwei Portionen Apfel-Zimt-Crumble auf dem Rückweg zum Herd, freigestellte Modellansichten](crumble.jpg)
+
+Beim Absenken und Herausheben kannst du pausieren und die Welt wechseln. Über **Tagesablauf** kannst du die Aktion abbrechen. Solange das Gericht noch nicht fertig ist, gibt es dann kein Essen am Tisch.
 
 Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 

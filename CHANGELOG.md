@@ -65,3 +65,8 @@
 
 - `5e96663e` ergänzt [zwei Backformen](docs/welten/belegen.jpg) für Gnocchi, Flammkuchen, Süßkartoffeln und Crumble. Während eine Figur die Zutaten mischt, hebt die andere beide Formen nacheinander aufs Blech. Die Bewegungen passen sich der Größe und Reichweite an.
 - `6d9f4d7d` verbindet Herd und [ausziehbaren Ofenrost](docs/welten/einschieben.jpg). Die Figur öffnet den Backwagen, hebt das Blech an, tritt zurück und senkt es auf den Rost. Beim Pausieren und Abbrechen bleibt der Bewegungsablauf erhalten. Früher gespeicherte Backvorgänge können ohne erneutes Vorbereiten fortgesetzt werden.
+
+## 31. Dezember 2026 · Nach dem Backen
+
+- `68577353` ergänzt das Herausheben des gebräunten Gerichts und das Abstellen auf dem Herd in beiden Wohnungen. Nur die Oberseite der Speisen bekommt Farbe. Töpfe, Keramik und Metallgriffe behalten ihre Farben. Siehe [Apfel-Zimt-Crumble](docs/welten/crumble.jpg).
+- Der Rückweg wird aus der gespeicherten Spielzeit rekonstruiert. Laufende Backaufträge aus älteren Spielständen behalten ihren bisherigen Ablauf. Die Vorratsbuchung erfolgt auch nach mehreren Unterbrechungen nur einmal.
