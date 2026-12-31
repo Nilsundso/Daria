@@ -117,9 +117,10 @@ export function fits(f, items, people = []) {
 }
 // The cooking waypoint is at the hob. Pulling the drawer out also
 // requires room for a pair of steps behind it and the full tray width.
-export function ovenClear(items) {
+export function ovenClear(items, fullExtension = true) {
+  const left = fullExtension ? 3.53 : 3.81
   return !items.some((f) =>
-    footprint(f).some(([x, z, right, back]) => right > 3.81 && x < 5.16 && back > 4.84 && z < 5.87),
+    footprint(f).some(([x, z, right, back]) => right > left && x < 5.16 && back > 4.84 && z < 5.87),
   )
 }
 function blocksPassage(f, r, x, z) {
@@ -249,6 +250,7 @@ export function activity(key, i, where, layout = []) {
       finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
       break
     case 'prepare':
+    case 'bake':
     case 'cook':
       at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
       finish = i ? [3.8, 0, 4.047, Math.PI] : [4.951, 0, 5.4, Math.PI / 2]

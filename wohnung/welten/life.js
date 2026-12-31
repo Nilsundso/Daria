@@ -81,6 +81,7 @@ export function initLife(ctx) {
       ),
     begin(a, q) {
       if (q.key === 'wash') state.bath = true
+      if (!a.i && q.key === 'bake') ctx.sound.play('cook')
       if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
     },
     perform(a, q, dt) {
@@ -96,12 +97,12 @@ export function initLife(ctx) {
       if (q.key === 'prepare') {
         const blocked = !ovenClear(obstacles())
         return actors.map((a) => ({
-          ...activity('cook', a.i),
+          ...activity(blocked ? 'cook' : 'bake', a.i),
           recipe: q.recipe,
           hob: blocked && !a.i,
         }))
       }
-      if (q.key !== 'cook' || local.dinners) return
+      if (!['cook', 'bake'].includes(q.key) || local.dinners) return
       const targets = actors.map((a) => activity('serve', a.i))
       const items = obstacles()
       // Older layouts may occupy the serving area. Keep their direct service.
@@ -110,7 +111,7 @@ export function initLife(ctx) {
     },
     moment(q) {
       game.bond = Math.min(99999, game.bond + 1)
-      if (q.key === 'cook') {
+      if (q.key === 'cook' || q.key === 'bake') {
         if (!storeDinner(local, q.recipe)) return toast('Kein Platz für weitere Mahlzeiten.')
         toast(
           (recipeTitle(q.recipe) || 'Essen für zwei') +
@@ -511,9 +512,9 @@ export function initLife(ctx) {
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
     // Breathing, gaze and hand contacts share the saved action clock.
-    const poseTime = ['dine', 'cook', 'prepare', 'film'].includes(action) ? q.elapsed : t
+    const poseTime = ['dine', 'cook', 'prepare', 'bake', 'film'].includes(action) ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
-    const oven = action === 'cook' && a.i === 0 && baked(q.recipe) && !q.hob
+    const oven = (action === 'cook' || action === 'bake') && a.i === 0 && baked(q.recipe) && !q.hob
     if (action === 'serve') {
       const m = a.rig.dimensions
       const frame = servingPose(p, a.i, progress, m, surface)
@@ -527,7 +528,7 @@ export function initLife(ctx) {
       const seatingTime =
         action === 'film' ? Math.min(0.5, q.elapsed / 7, (duration(q) - q.elapsed) / 7) : progress
       const frame = oven
-        ? bakingPose(p, progress, m)
+        ? bakingPose(p, progress, m, action === 'bake')
         : approach(p, q.finish, seatingTime, action === 'dine', m)
       moveChair(a.i, frame.chair)
       root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)

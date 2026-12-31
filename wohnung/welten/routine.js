@@ -3,12 +3,15 @@ import { duration, seated } from './orders.js'
 import { planWalks } from './walking.js'
 import { route } from './gait.js'
 import { baked } from './meals.js'
+import { transferStart, transferDuration } from './baking.js'
 export { turn } from './gait.js'
 
 const point = (path, i) => path[Math.min(path.length - 1, i)]
 const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
+const rewind = (q) =>
+  q.key === 'prepare' || (q.key === 'bake' && q.elapsed < transferStart + transferDuration)
 
 // Travel and the two action queues advance on the same simulation clock.
 // Only a new head or a changed floor plan triggers a new path search.
@@ -39,7 +42,14 @@ export function routine(actors, items, events = {}) {
         item.cancelled = true
         // Rewind preparation from the visible pose. Reflecting the
         // clock halfway through would move a portion to the wrong side.
-        if (item.key === 'prepare') return true
+        if (rewind(item)) return true
+        if (item.key === 'bake') {
+          // After docking, map the original seven-second oven cycle to
+          // its matching closing pose without reloading the tray.
+          item.elapsed = Math.max(item.elapsed, duration(item) + transferDuration - item.elapsed)
+          item.progress = item.elapsed / duration(item)
+          return true
+        }
         const exit =
           item.key === 'film'
             ? 1 - 2 / duration(item)
@@ -197,7 +207,7 @@ export function routine(actors, items, events = {}) {
         events.begin?.(a, q)
       }
       a.status = q.cancelled ? 'stop' : 'active'
-      if (q.cancelled && q.key === 'prepare') {
+      if (q.cancelled && rewind(q)) {
         q.elapsed = Math.max(0, q.elapsed - 2 * dt)
         q.progress = q.elapsed / duration(q)
         if (!q.elapsed) {
@@ -263,7 +273,12 @@ export function restoreAgenda(actors, room) {
       if (item.recipe) task.recipe = item.recipe
       // Older kitchens could place furniture in front of the drawer.
       // Finish their queued meal with the original hob animation.
-      if (a.i === 0 && item.key === 'cook' && baked(item.recipe) && !ovenClear(items))
+      if (
+        a.i === 0 &&
+        ['cook', 'bake'].includes(item.key) &&
+        baked(item.recipe) &&
+        !ovenClear(items, item.key === 'bake')
+      )
         task.hob = true
       if (item.elapsed !== undefined) {
         task.started = true

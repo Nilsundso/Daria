@@ -215,7 +215,7 @@ if (process.argv[2] !== '--journey') {
       .find((b) => b.textContent.includes('Gnocchi vom Blech'))
       .click()
     command('main', 'Dieses Rezept zusammen kochen')
-    until(() => $('#now').textContent === 'Kochen · Gnocchi vom Blech')
+    until(() => $('#now').textContent === 'Backen · Gnocchi vom Blech')
     assert.ok(ctx.save())
     assert.equal(autosave().worlds.traum.agenda[1][0].recipe, 'gnocchi')
     until(() => game.bond === 2)

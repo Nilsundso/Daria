@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import './geometry.mjs'
 import { activity } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
-import { bakingPose } from '../../wohnung/welten/baking.js'
+import { bakingPose, transfer } from '../../wohnung/welten/baking.js'
 import { duration } from '../../wohnung/welten/orders.js'
 
 const { Vector3: V, MathUtils } = await import('three')
@@ -11,7 +11,19 @@ const { avatar } = await import('../../wohnung/welten/avatar.js')
 const { kitchen } = await import('../../wohnung/welten/kitchen.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const { sin, cos } = Math
-const counts = { stir: 0, mix: 0, turn: 0, plate: 0, mouth: 0, grip: 0, oven: 0, handle: 0, lug: 0 }
+const counts = {
+  stir: 0,
+  mix: 0,
+  turn: 0,
+  plate: 0,
+  mouth: 0,
+  grip: 0,
+  oven: 0,
+  handle: 0,
+  lug: 0,
+  tray: 0,
+  carrying: 0,
+}
 const worst = {}
 const location = (o) => o.getWorldPosition(new V())
 function contact(kind, actual, expected, context) {
@@ -56,8 +68,8 @@ for (const style of ['traum', 'zuhause']) {
         const frame =
           key === 'dine'
             ? approach(p, finish, progress, true, m)
-            : key === 'cook' && recipe === 'gnocchi' && i === 0
-            ? bakingPose(p, progress, m)
+            : (key === 'cook' || key === 'bake') && recipe === 'gnocchi' && i === 0
+            ? bakingPose(p, progress, m, key === 'bake')
             : null
         if (frame)
           rig.root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
@@ -137,6 +149,32 @@ for (const style of ['traum', 'zuhause']) {
         const grip = drawer.worldToLocal(palm.clone())
         assert.ok(Math.abs(grip.x) < 0.4)
         contact('oven', palm, drawer.localToWorld(new V(grip.x, 0.783, 0.566)), context)
+      }
+    }
+    for (let n = 0; n <= 100; n++) {
+      const time = 2.23 + 0.04 * n
+      pose('bake', time, 'gnocchi')
+      const { x, y, z, reach, opened } = transfer(time)
+      const tray = scene.getObjectByName('Backblech')
+      contact('tray', location(tray), new V(x, y, z), context)
+      assert.ok(Math.abs(drawer.position.z - opened) < 1e-8)
+      if (reach > 0.001) {
+        for (const [j, hand] of actors[0].rig.hands.entries()) {
+          const holder = scene.getObjectByName('Blechheber-' + j)
+          assert.ok(holder.visible)
+          const grip = scene.getObjectByName('Blechgriff-' + j)
+          contact('carrying', hand.palm(), location(grip), context)
+          const slide = holder.children.find((o) => o.isGroup && o.position.y > 0 && o !== grip)
+          assert.ok(slide.scale.y < 1.15 && slide.scale.y > 0.02)
+          if (reach === 1) {
+            const start = location(slide),
+              end = location(grip)
+            const face = 5.697 - opened - 0.497
+            const ratio = (start.x - face) / (start.x - end.x)
+            if (ratio >= 0 && ratio <= 1)
+              assert.ok(start.lerp(end, ratio).y > 0.822, context + ' ' + time)
+          }
+        }
       }
     }
     for (const recipe of [undefined, 'pancakes', 'raspberry', 'gnocchi']) {

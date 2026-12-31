@@ -588,6 +588,16 @@ function kitchen(p) {
   }
   const drawer = moving(group(oven))
   drawer.name = 'Backwagen'
+  // The moving wire shelf meets the lower face of the tray at 49.4 cm.
+  for (const s of [-1, 1]) {
+    box(drawer, s * 0.391, 0.47, 0.141, 0.023, 0.029, 0.694, ash, 0.006)
+    box(drawer, s * 0.364, 0.487, 0.216, 0.03, 0.014, 0.457, ash, 0.005)
+    box(drawer, s * 0.395, 0.472, 0.467, 0.09, 0.047, 0.051, ash, 0.007)
+  }
+  for (let n = 0; n < 7; n++) {
+    const z = 0.01 + 0.067 * n
+    rod(drawer, [-0.39, 0.478, z], [0.39, 0.478, z], 0.008, ash)
+  }
   for (const s of [-1, 1]) box(drawer, s * 0.438, 0.477, 0.497, 0.075, 0.697, 0.067, ink, 0.014)
   box(drawer, 0, 0.172, 0.497, 0.827, 0.089, 0.067, ink, 0.009)
   box(drawer, 0, 0.786, 0.497, 0.827, 0.069, 0.067, ink, 0.008)

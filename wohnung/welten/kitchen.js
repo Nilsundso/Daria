@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
 import { baked } from './meals.js'
-import { baking, loadDish, sheet } from './baking.js'
+import { baking, loadDish, sheet, transfer } from './baking.js'
 import { carrying, setting, stepHeight } from './serving.js'
 import {
   ball,
@@ -143,12 +143,12 @@ function kitchenStep(parent, i) {
   }
 }
 function bakingSheet(root, recipe, loose) {
-  box(root, 0, 0, 0, 0.787, 0.036, 0.524, 0x535666, 0.014)
-  box(root, 0, 0.018, 0, 0.726, 0.009, 0.465, 0xe4c49a, 0.004)
+  box(root, 0, 0, 0, 0.787, 0.036, 0.384, 0x535666, 0.014)
+  box(root, 0, 0.018, 0, 0.726, 0.009, 0.352, 0xe4c49a, 0.004)
   for (const s of [-1, 1]) {
-    box(root, 0, 0.021, s * 0.253, 0.776, 0.044, 0.022, 0x444757, 0.01)
-    box(root, s * 0.382, 0.021, 0, 0.022, 0.044, 0.5, 0x444757, 0.01)
-    rod(root, [s * 0.329, 0, 0.25], [s * 0.329, 0, 0.303], 0.016, 0x555361)
+    box(root, 0, 0.021, s * 0.185, 0.776, 0.044, 0.014, 0x444757, 0.007)
+    box(root, s * 0.382, 0.021, 0, 0.022, 0.044, 0.363, 0x444757, 0.01)
+    rod(root, [s * 0.331, 0.028, 0.143], [s * 0.331, 0.044, 0.185], 0.016, 0x555361)
   }
   return ovenPortions(root, recipe, sheet, loose)
 }
@@ -210,21 +210,68 @@ function preparation(recipe) {
   }
   return { root, recipe, animate }
 }
+// The two lifting handles telescope above the glazed front. The joint
+// at the rim stays on the tray, the wooden grip follows the actual palm.
+function trayHandle(root, i) {
+  const side = i ? -1 : 1
+  const base = moving(group(root, side * 0.331, 0.044, 0.178))
+  base.name = 'Blechheber-' + i
+  ball(base, 0, 0, 0, 0.023, 0.023, 0.023, teal)
+  const post = moving(group(base)),
+    slide = moving(group(base)),
+    grip = moving(group(base))
+  cyl(post, 0, 0.5, 0, 0.014, 1, 0x93989b)
+  cyl(slide, 0, 0.5, 0, 0.012, 1, 0x9b9fab)
+  grip.name = 'Blechgriff-' + i
+  cyl(grip, 0, 0, 0, 0.025, 0.134, walnut, 0.021)
+  for (const s of [-1, 1]) ring(grip, 0, 0.056 * s, 0, 0.024, 0.004, gold)
+  const goal = new V(),
+    line = new V()
+  return (hand, target, frame) => {
+    const weight = frame?.reach || 0
+    base.visible = weight > 0.001
+    if (!base.visible) return hand.reach(target, frame?.grip ?? 0)
+    const rise = 0.034 + 0.38 * frame.lower
+    post.scale.y = rise
+    slide.position.y = rise
+    // Keep the wrists above the glass while the pan is lowered.
+    const shoulder = hand.shoulder()
+    goal.set(
+      shoulder.x + 0.305,
+      Math.max(0.934, Math.min(1.285, shoulder.y - 0.034)),
+      sheet.z + side * 0.266,
+    )
+    hand.reach(target.lerp(goal, weight), 1)
+    grip.position.copy(base.worldToLocal(hand.palm()))
+    line.subVectors(grip.position, slide.position)
+    slide.scale.y = line.length()
+    slide.quaternion.setFromUnitVectors(up, line.normalize())
+    grip.quaternion.copy(slide.quaternion)
+  }
+}
 function ovenStation(recipe) {
   const oven = rooms[0].oven
-  const root = group(oven.drawer, 0, 0.512, 0.175, 0, 'cooking')
+  const root = group(oven.drawer, 0, 0.512, 0.21, 0, 'cooking')
   root.name = 'Backblech'
   const food = bakingSheet(root, recipe)
+  const lift = [0, 1].map((i) => trayHandle(root, i))
   finish(root)
   const target = new V()
   function animate(rig, q) {
-    const { grip, heat, distance, handleX } = baking(q.progress)
+    const frame = q.key === 'bake' ? transfer(q.elapsed) : baking(q.progress)
+    const { grip, heat, handleX } = frame
+    const distance = frame.opened ?? frame.distance
     oven.set(distance, true, heat)
-    food.scale.y = 0.8 + 0.2 * mix(q.progress, 0.436, 0.564)
+    root.position.set(
+      0,
+      frame.y ?? 0.512,
+      frame.x === undefined ? 0.21 : 5.697 - distance - frame.x,
+    )
+    food.scale.y = q.key === 'bake' ? 1 : 0.8 + 0.2 * mix(q.progress, 0.436, 0.564)
     rig.head.rotation.x -= 0.24 * grip
-    for (const hand of rig.hands) {
+    for (const [i, hand] of rig.hands.entries()) {
       target.set(handleX, 0.783, T.MathUtils.clamp(hand.shoulder().z, 5.013, 5.685))
-      hand.reach(target, grip)
+      lift[i](hand, target, frame)
     }
   }
   return { root, recipe, animate }
@@ -520,8 +567,13 @@ export function kitchen(mode, surface) {
     for (const a of actors) {
       const q = a.queue[0]
       const preparing = q?.key === 'prepare'
-      const cooking =
-        !!q?.started && (q.key === 'cook' || preparing) && q.progress > 0.03 && q.progress < 0.97
+      const onTray = q?.key === 'bake' && !a.i && !q.hob
+      const cooking = onTray
+        ? (q.progress ?? 0) < 0.981
+        : !!q?.started &&
+          (q.key === 'cook' || q.key === 'bake' || preparing) &&
+          q.progress > 0.03 &&
+          (q.progress < 0.97 || (preparing && !a.i))
       if (a.i === 0) {
         show(mode.pot, !cooking)
         if (!cooking || preparing || !baked(q.recipe) || q.hob) rooms[0].oven?.set(0, false, 0)
@@ -534,7 +586,7 @@ export function kitchen(mode, surface) {
           loading ? preparation : (id) => worktop(a.i, id),
           loading,
         )
-        stations[a.i].animate(a.rig, q)
+        stations[a.i].animate(a.rig, q.started ? q : { ...q, progress: 0, elapsed: 0 })
       }
       show(stations[a.i]?.root, cooking)
       if (served) dinner.animate(a, q?.started && q.key === 'dine' ? q : null)

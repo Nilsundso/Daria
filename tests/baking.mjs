@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { baking, bakingPose, loadDish, sheet } from '../wohnung/welten/baking.js'
+import {
+  baking,
+  bakingPose,
+  loadDish,
+  sheet,
+  transfer,
+  bakeDuration,
+} from '../wohnung/welten/baking.js'
 import { ovenClear } from '../wohnung/welten/plan.js'
 import { captureAgenda, duration } from '../wohnung/welten/orders.js'
 import { routine, restoreAgenda } from '../wohnung/welten/routine.js'
@@ -96,6 +103,67 @@ test('Abbruch beim Belegen bewegt beide Formen zurück und erhält den nächsten
     assert.deepEqual(events, [])
     resuming.advance(16)
     assert.deepEqual(events, ['dance'])
+  }
+})
+
+test('Das Blech passiert Griff, Glas, Arbeitsplatte und Regler und liegt vor dem Heizen auf dem Rost', () => {
+  let prev = transfer(0)
+  near(prev.x, sheet.x)
+  near(prev.y, sheet.y)
+  for (let k = 1; k <= 2200; k++) {
+    const frame = transfer(k / 200)
+    const { x, y, z, opened, heat, lower, across, reach } = frame
+    near(z, sheet.z)
+    assert.ok(opened >= 0 && opened <= 0.64)
+    assert.ok(Math.hypot(x - prev.x, y - prev.y) < 0.012)
+    if (across > 0 && across < 1) {
+      assert.equal(reach, 1)
+      assert.ok(y - 0.018 > 1.13)
+    }
+    if (lower > 0 && lower < 1) {
+      near(opened, 0.64)
+      assert.equal(reach, 1)
+      assert.ok(x - 0.192 > 5.697 - opened - 0.4635)
+      assert.ok(x + 0.192 < 5.697 - 0.55 - 0.067)
+    }
+    if (lower === 1) {
+      near(x, 5.697 - opened - 0.21)
+      near(y - 0.018, 0.494)
+    }
+    if (heat > 0) {
+      near(opened, 0)
+      near(reach, 0)
+      near(lower, 1)
+    }
+    prev = frame
+  }
+})
+
+test('Ein Abbruch während der Übergabe schließt den Ofen ohne Gutschrift, auch beim Laden', () => {
+  for (const time of [0.2, 2.23, 3.8, 4.23, 4.91, 5.98, 6.23, 6.78, 7.5, 8.17, 10.8]) {
+    const { actors, data, room } = reload(0.1)
+    room.agenda = [0, 1].map(() => [
+      { key: 'bake', recipe: 'gnocchi', together: true, elapsed: time },
+    ])
+    restoreAgenda(actors, room)
+    const flow = routine(actors, () => [])
+    const before = transfer(time)
+    flow.cancel(actors[0].queue[0])
+    room.agenda = captureAgenda(actors)
+    restoreAgenda(actors, parse(JSON.stringify(data)).worlds.traum)
+    for (const a of actors) {
+      const { elapsed, progress, cancelled } = a.queue[0]
+      assert.ok(cancelled)
+      near(progress, elapsed / bakeDuration)
+      const frame = transfer(elapsed)
+      for (const key of ['x', 'y', 'opened', 'reach', 'heat']) near(frame[key], before[key])
+    }
+    const resumed = routine(actors, () => [], {
+      followUp: () => assert.fail('Weitergekocht'),
+      moment: () => assert.fail('Gutschrift'),
+    })
+    resumed.advance(4)
+    assert.ok(actors.every((a) => a.queue.length === 0))
   }
 })
 
