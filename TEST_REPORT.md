@@ -37,6 +37,7 @@ node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
 node tests/simulation/objects.mjs
 node tests/simulation/pose.mjs
+node tests/simulation/utensils.mjs
 for id in zuhause traum
 do
   node tests/simulation/life.mjs "$id" || exit 1
@@ -183,3 +184,17 @@ Die Szenentests zählten zum Abschluss 228 Meshes und 267.504 Dreiecke in der kl
 ### Git-Abgleich
 
 Der rekursive Vergleich mit `ea027d1f` bestätigte alle 640 ursprünglichen Dateipfade. Unveränderte Objektkennungen für 365 Kalenderbilder, 58 Vorderseiten, 58 Rückseiten, die gemeinsame Rückentextur, sieben Regalmodule und sechs lokale Musikdateien. Hauptbranch und Sicherung blieben auf `ea027d1f`. Die vollständige Aufgabenstellung in MASTER_PROMPT.md blieb unverändert.
+
+## 31. Dezember 2026 · Küche und Esstisch
+
+Geprüfter Code `4ada7533` einschließlich `2543758b`. Alle 49 Node-Tests bestanden. Syntaxprüfung der JS-Module und der sieben Python-Dateien sowie `git diff --check` bestanden. Der lokale Test mit zwei WebSocket-Clients und der Test mit zwei getrennten simulierten Anwendungen liefen erfolgreich. Die Browseroberfläche und WebGL-Ausgabe sind in diesen Tests ersetzt.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Arme und Besteck | `utensils.mjs` verwendet die echten Three.js-Gelenke und sieben Kombinationen aus Größe, Beinlänge, Körperbau und Schulterbreite in jedem Wohnstil. 1.400 Messungen beim Rühren, 1.400 beim Mischen, 560 beim Wenden, je 336 an Teller und Mund, 4.032 an den Griffen und 2.800 am Backwagen lagen innerhalb der Toleranz von 0,01 mm. Das misst die Abweichung der definierten Kontaktpunkte. Finger, Stoff und sichtbare Überschneidungen sind separat zu prüfen. |
+| Bewegungsablauf | `baking.mjs` prüft je 421 Zeitpunkte für fünf Proportionen bei Vor- und Rücklauf. Die erste Version hob kurz beide Füße an. Nach Korrektur berührt immer mindestens ein Fuß den Boden. Sieben Abbruchzeitpunkte mit erneutem Laden führen zu keiner Gutschrift. Eine ältere Einrichtung mit verdecktem Backwagen behält das Möbel und führt einen bereits geplanten Auftrag am bisherigen Kochplatz zu Ende. |
+| Küche und Speicherung | `recipes.mjs` prüfte in beiden Wohnungen zwölf Gerichte einschließlich vier Ofenrezepte mit 39 cm Auszug, Pause, Heizung erst bei geschlossenem Ofen und Abbruch. Ein negativer Zeitschritt hatte einen Bedürfniswert über 100 gesetzt und das Speichern verhindert. Negative, leere und nicht endliche Zeitschritte bleiben jetzt wirkungslos. `journey.mjs` überstand zehn Programmstarts und verglich die Weltposition des pausierten Bissens nach dem Inselbesuch mit 0,001 mm Toleranz. |
+| Kleine Figuren | 20 Kleidungsprüfungen in `pose.mjs` bestanden. Dazu 720 Hand-, 588 Standfuß-, 6.024 Sitz- und 3.852 Kurvenmessungen. Die übergroße Tiefe von Oberteilen und Röcken in der klassischen Wohnung wurde verringert. |
+| Umfang | 174 Entnahmen und Rückgaben am Regal, Kalender, Navigation, simulierte Musik, Porträts, Pixelmotive und Inselgegenstände bestanden. Szenenende mit ausgeblendeten Objekten in Klassik 231 Meshes und 270.096 Dreiecke, in Traumleben 266 und 340.412, auf der Insel 109 und 23.362. Keine Aussage über die Bildrate. |
+
+Die drei [Modellansichten](docs/welten/SPIELEN.md) zeigen Ausschnitte der Szenengeometrie per Software-Rendering. Vor dem Ofen wurde der verdeckende Vordergrund für die Ansicht ausgeblendet. Das Blech ist bereits belegt. Das Beladen und der Weg mit Tellern zum Esstisch fehlen noch. Der erweiterte Ablauf in `tests/worlds.py` für Gnocchi, Backwagen und Heizung konnte wegen der fehlenden Datei `/usr/lib/chromium/chromium` nicht starten. Exitcode 127. Für eine visuelle Abnahme fehlen Browserbilder beider Größen.

@@ -46,6 +46,14 @@ Für Bananen-Pancakes wählst du **Süßes**. Eine Figur wendet den Pancake in d
 
 ![Bananen-Pancake beim Wenden, freigestellte Modellansicht](pfanne.jpg)
 
+Bei **Gnocchi vom Blech**, **Flammkuchen zu zweit**, **Süßkartoffeln mit Kräuterdip** und **Apfel-Zimt-Crumble** arbeiten die beiden am Backofen und an der Schüssel. Der Backwagen fährt zum Öffnen aus. Lass vor dem Ofen Platz für zwei Schritte. Bei älteren Spielständen mit einem Möbel im Weg kannst du das Stück unter **Einrichten** versetzen.
+
+![Geöffneter Backwagen mit zwei Portionen Gnocchi, freigestellte Modellansicht](backofen.jpg)
+
+Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
+
+![Kleine Figur auf der Küchenstufe, freigestellte Modellansicht](stufe.jpg)
+
 Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Nach dem gemeinsamen Kochen stehen zwei Schüsseln auf dem Esstisch. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
 ![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
@@ -53,6 +61,10 @@ Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen 
 Tippe auf das angerichtete Essen, den Herd oder die Uhr und wähle **Zusammen essen**. Die beiden treten an ihre Plätze, setzen sich und rücken die Stühle heran.
 
 ![Das Hinsetzen in drei Phasen, freigestellte Modellansichten](sitzen.jpg)
+
+Jede Figur nimmt drei Bissen. Über **Pause** könnt ihr auch mitten in der Bewegung anhalten, die Welt wechseln und später weiteressen.
+
+![Ein Bissen auf dem Weg zum Mund, freigestellte Modellansicht](bissen.jpg)
 
 Wenn ihr mehrere Gerichte vorbereitet, esst ihr sie in der Reihenfolge der Zubereitung. Die Uhr zeigt die geplanten Gerichte an. Das Essen bleibt in der Wohnung, in der ihr gekocht habt. Erst am Ende verbrauchen sie die Mahlzeit und werden satt. Bei einem Abbruch bleibt das Essen für später stehen. Ist die letzte Mahlzeit schon eingeplant, erscheint die Auswahl erst nach einem Abbruch oder der nächsten Zubereitung wieder.
 

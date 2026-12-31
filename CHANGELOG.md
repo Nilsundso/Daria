@@ -44,3 +44,9 @@
 - `8c80d8fd` verbindet die zwölf bisherigen Kochideen mit dem Alltag der beiden Wohnungen. Die Warteschlange und der Vorrat speichern die Auswahl. Alte Mahlzeiten bleiben erhalten.
 - `d93b3713` ergänzt zwölf eigene Gerichte, Zutaten an beiden Arbeitsplätzen, unterschiedliche Gefäße, Besteck und das Wenden der Bananen-Pancakes. Der Esstisch in der klassischen Wohnung hat eine eigene Auflagehöhe.
 - `c38ac7b7` hält den Standfuß auch in Kurven fest und lässt die Figuren bei kurzen Ausweichmanövern rückwärts treten. Neue Prüfungen messen Fußkontakte, Stuhlpositionen und die Rückkehr mit einem gespeicherten Gericht. Vier zusätzliche Modellansichten stehen in der [Spielanleitung](docs/welten/SPIELEN.md).
+
+## 31. Dezember 2026 · Küche und Esstisch
+
+- `2543758b` passt den Griffwinkel an die Reichweite der Arme an, ergänzt eine Küchenstufe für kleine Figuren und verbindet drei einzelne Bissen mit der Bewegung vom Teller zum Mund. Der Stand eines Bissens bleibt bei einer Pause mit Weltenwechsel erhalten. Die Tiefe der Kleidung der klassischen Miniaturfiguren wurde korrigiert.
+- `4ada7533` ergänzt einen ausziehbaren Backofen für Gnocchi, Flammkuchen, Süßkartoffeln und Crumble. Im Baumodus bleibt der Platz vor dem Ofen frei. Alte Einrichtungen werden beim Laden erhalten. Rückwärts laufende und ungültige Zeitschritte verändern keine Bedürfniswerte mehr.
+- Drei neue Modellansichten und Prüfungen von Griffen, Standfüßen, Spielständen und Abbruch ergänzt.
