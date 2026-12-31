@@ -114,6 +114,34 @@ assert.equal(scene.getObjectByName('Suppentopf').visible, false)
 assert.equal(scene.getObjectByName('Salatschüssel').visible, false)
 assert.equal(scene.getObjectByName('Essen für zwei'), undefined)
 choose('cooking', 'Zusammen kochen')
+wait(() => $('#now').textContent === 'Anrichten')
+const advanceSoup = (to) => {
+  assert.ok(ctx.save())
+  ctx.step(to - parse(seen.get(prefix + 'auto')).worlds[id].agenda[0][0].elapsed)
+}
+const top = scene.getObjectByName('Topfinhalt')
+const startLevel = top.position.y
+advanceSoup(1.86)
+assert.ok(top.position.y < startLevel - 0.1)
+for (const i of [0, 1]) {
+  assert.ok(scene.getObjectByName('Kelleninhalt-' + i).visible)
+  assert.ok(!scene.getObjectByName('Speise-' + i).visible)
+}
+advanceSoup(3.32)
+const level = (i) => scene.getObjectByName('Speise-' + i).position.y
+assert.ok(level(0) > level(1) && level(1) > 0.022)
+for (const i of [0, 1]) {
+  const stream = scene.getObjectByName('Gießstrahl-' + i)
+  const soup = scene.getObjectByName('Speise-' + i).getWorldPosition(new T.Vector3())
+  assert.ok(stream.visible && stream.scale.y > 0.2)
+  assert.ok(stream.getWorldPosition(new T.Vector3()).distanceTo(soup) < 0.02)
+}
+assert.ok(!local.dinners && !game.bond)
+advanceSoup(4.23)
+for (const i of [0, 1]) {
+  assert.ok(!scene.getObjectByName('Gießstrahl-' + i).visible)
+  assert.ok(Math.abs(level(i) - 0.106) < 1e-8)
+}
 wait(() => game.bond === 1)
 assert.equal(phase(), 'idle')
 assert.equal(local.dinners, 1)

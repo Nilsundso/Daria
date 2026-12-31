@@ -45,29 +45,48 @@ const oven = () =>
   ['Backwagen', 'Backblech', 'Blechgriff-0', 'Blechgriff-1'].map((name) =>
     scene.getObjectByName(name).getWorldPosition(new T.Vector3()).toArray(),
   )
+const plating = () =>
+  [0, 1].flatMap((i) => {
+    const station = scene.getObjectByName('Anrichten')
+    const handle = station.getObjectByName('Portioniergriff-' + i)
+    const names = [
+      'Speise-' + i,
+      'Küchenportion-' + i,
+      ...(handle.visible
+        ? ['Portioniergriff-' + i, 'Servierheber-' + i]
+        : ['Anrichtegriff-' + i + '-0', 'Anrichtegriff-' + i + '-1']),
+    ]
+    return names.map((name) => {
+      const obj = station.getObjectByName(name)
+      assert.ok(obj.visible)
+      return obj.getWorldPosition(new T.Vector3()).toArray()
+    })
+  })
+const coordinatesFor = { bake: oven, prepare: forms, serve: positions, portion: plating }
 if (process.argv[2] === '--journey') {
   assert.equal(game.speed, 0)
   assert.equal(game.bond, 0)
   if (state.task !== 'serve') {
-    const baking = state.task === 'bake'
-    const coordinates = baking ? oven : forms
+    const label = { bake: 'Backen', prepare: 'Backblech belegen', portion: 'Anrichten' }[state.task]
+    const coordinates = coordinatesFor[state.task]
     assert.equal(saved().agenda[0][0].key, state.task)
     assert.deepEqual(coordinates(), state.observed)
     render(5)
     assert.deepEqual(coordinates(), state.observed)
     command('#life', 'Weiter')
     command('#life', 'Tagesablauf')
-    command(
-      '.routine',
-      '1. ' + (baking ? 'Backen' : 'Backblech belegen') + ' · Gnocchi vom Blech abbrechen',
-    )
+    command('.routine', '1. ' + label + ' · Gnocchi vom Blech abbrechen')
     dialog.close()
     ctx.step(0.06)
     assert.equal(saved().agenda[1][0].stopping, true)
     wait(() => phase() === 'idle')
     assert.equal(saved().agenda, undefined)
     assert.ok(!game.bond && !local.dinners && !local.dishes)
-    assert.ok(!scene.getObjectByName(baking ? 'Backblech' : 'Blech auf dem Herd').visible)
+    if (state.task === 'portion') assert.ok(!scene.getObjectByName('Anrichten'))
+    else
+      assert.ok(
+        !scene.getObjectByName(state.task === 'bake' ? 'Backblech' : 'Blech auf dem Herd').visible,
+      )
     assert.equal(scene.getObjectByName('Backwagen').position.z, 0)
     process.exit(0)
   }
@@ -99,7 +118,7 @@ if (id === 'zuhause') {
 }
 const reload = (task = 'serve') => {
   command('#life', 'Pause')
-  const coordinates = task === 'prepare' ? forms : task === 'bake' ? oven : positions
+  const coordinates = coordinatesFor[task]
   const observed = coordinates()
   const before = saved()
   ctx.step(7)
@@ -137,6 +156,12 @@ const start = () => {
   assert.ok(scene.getObjectByName('Blechheber-0').visible)
   assert.ok(!local.dinners && !game.bond)
   reload('bake')
+  wait(() => $('#now').textContent === 'Anrichten · Gnocchi vom Blech')
+  for (const t of [2.46, 5.6]) {
+    ctx.step(t - saved().agenda[0][0].elapsed)
+    assert.ok(!local.dinners && !game.bond)
+    reload('portion')
+  }
   wait(() => local.dinners === 1)
   assert.equal(local.dishes[0], 'gnocchi')
   assert.equal(game.bond, 0)
@@ -209,5 +234,5 @@ if (mat) assert.equal(mat.visible, true)
 console.log(
   id,
   samples,
-  'palm contacts, reload during preparation, oven loading and unloading, on route and at the table, cancellation and consumption OK',
+  'palm contacts, reload during preparation, oven loading and unloading, plating, lifting, on route and at the table, cancellation and consumption OK',
 )

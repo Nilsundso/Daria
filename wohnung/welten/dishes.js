@@ -1,4 +1,4 @@
-import { ball, box, cyl, ring, group, moving, honey, gold, pine, milk } from '../model.js'
+import { ball, box, cyl, ring, group, moving, honey, gold, pine, milk, vessel } from '../model.js'
 import { recipeTitle } from './meals.js'
 
 // Food and tableware are built in metres. Only the serving moves, so the
@@ -289,7 +289,7 @@ export function plate(parent, id) {
       )
     ring(parent, 0, 0.077, 0, 0.112, 0.006, milk)
   } else if (bowl) {
-    cyl(parent, 0, 0.052, 0, 0.099, 0.098, teal, 0.151, 32)
+    vessel(parent, 0.099, 0.151, 0.102, 0.007, teal)
     ring(parent, 0, 0.103, 0, 0.151, 0.009, milk)
     ring(parent, 0, 0.032, 0, 0.119, 0.004, gold)
   } else {
@@ -332,9 +332,9 @@ export function morsel(parent, id, i) {
   return piece
 }
 
-export function ovenPortions(parent, id, sheet, loose) {
+export function ovenPortions(parent, id, sheet, loose, empty = false) {
   const food = moving(group(parent, 0, sheet.deck, 0))
-  food.name = recipeTitle(id) + ' · Zubereitung'
+  food.name = empty ? 'Leere Backformen' : recipeTitle(id) + ' · Zubereitung'
   for (const s of [1, -1]) {
     const form = group(food, sheet.offset * s, 0, 0)
     if (loose) {
@@ -346,6 +346,7 @@ export function ovenPortions(parent, id, sheet, loose) {
     ring(form, 0, 0.018, 0, 0.151, 0.005, 0xe9c183)
     cyl(form, 0, 0.019, 0, 0.147, 0.004, 0xffe6bc, 0.147, 36)
     box(form, 0, 0.023, 0.158, 0.071, 0.029, 0.037, 0x22615b, 0.009)
+    if (empty) continue
     const half = group(form, 0, 0.021, 0, s * 0.14)
     if (id === 'crumble') {
       cyl(half, 0, 0.035, 0, 0.103, 0.069, 0xb64329, 0.118)

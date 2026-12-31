@@ -12,6 +12,7 @@ export const verbs = {
   cook: ['Kochen', 0],
   prepare: ['Backblech belegen', 3],
   bake: ['Backen', 3],
+  portion: ['Anrichten', 3],
   serve: ['Servieren', 3],
   dine: ['Essen', 0],
   dance: ['Tanzen', 3],
@@ -26,11 +27,18 @@ export const verbs = {
 }
 // Leave two seconds at either end for sitting down and getting back up.
 export const filmLength = 20
-const times = { film: filmLength + 4, sleep: 14, serve: 3.6, prepare: 5.2, bake: bakeDuration }
+const times = {
+  film: filmLength + 4,
+  sleep: 14,
+  serve: 3.6,
+  prepare: 5.2,
+  bake: bakeDuration,
+  portion: 6.4,
+}
 export const duration = (q) => (q.unload ? fullBake : times[q.key] ?? 7)
 export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
 export const pairedOnly = (key) =>
-  ['hold', 'hug', 'dine', 'film', 'serve', 'prepare', 'bake'].includes(key)
+  ['hold', 'hug', 'dine', 'film', 'serve', 'prepare', 'bake', 'portion'].includes(key)
 const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep'])
 const seats = new Set(['sit', 'read', 'play'])
 
@@ -66,11 +74,11 @@ function validTask(item, index, room) {
   if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
   if ((key === 'prepare' || key === 'bake') && !baked(item.recipe)) return false
-  if (key === 'bake' && index !== 0) return false
+  if ((key === 'bake' || key === 'portion') && index !== 0) return false
   if (item.unload !== undefined && (item.unload !== true || key !== 'bake')) return false
   if (
     item.recipe !== undefined &&
-    (!isRecipe(item.recipe) || !together || !['cook', 'prepare', 'bake'].includes(key))
+    (!isRecipe(item.recipe) || !together || !['cook', 'prepare', 'bake', 'portion'].includes(key))
   )
     return false
   if (together !== undefined && (together !== true || !(pairs.has(key) || pairedOnly(key))))

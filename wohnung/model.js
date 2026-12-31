@@ -16,7 +16,15 @@ export const scene = new T.Scene(),
     ['Bad', 2, -8.5, 4, 5, 'bath'],
     ['Garten', 0, 11.65, 13.8, 8, 'cow hippo quiz'],
     ['Hauswirtschaft', 4.15, 1.35, 4.3, 2.7, 'secret'],
-  ].map(([name, x, z, w, d, actions], id) => ({ name, x, z, w, d, actions: actions.split(' '), id }))
+  ].map(([name, x, z, w, d, actions], id) => ({
+    name,
+    x,
+    z,
+    w,
+    d,
+    actions: actions.split(' '),
+    id,
+  }))
 export const state = {
   shadows: false,
   fire: true,
@@ -136,6 +144,35 @@ export function cyl(p, x, y, z, r, h, c, top = r, n = 24) {
   )
   m.scale.set(r, h, r)
   return m
+}
+// A closed cross-section with a hollow centre allows the level inside
+// a bowl, pot or ladle to rise without intersecting a solid top cap.
+export function vessel(p, bottom, top, height, wall, color, segments = 32) {
+  const key = 'cup' + [bottom, top, height, wall, segments]
+  return mesh(
+    p,
+    geometry(
+      key,
+      () =>
+        new T.LatheGeometry(
+          [
+            [0, 0],
+            [bottom - wall, 0],
+            [bottom, wall],
+            [top, height - wall * 0.4],
+            [top - wall * 0.4, height],
+            [top - wall, height - wall * 0.4],
+            [bottom - wall, wall * 1.6],
+            [0, wall * 1.6],
+          ].map(([x, y]) => new T.Vector2(x, y)),
+          segments,
+        ),
+    ),
+    color,
+    0,
+    0,
+    0,
+  )
 }
 export function ring(p, x, y, z, r, t, c) {
   const m = mesh(

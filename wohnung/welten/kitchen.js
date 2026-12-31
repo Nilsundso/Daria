@@ -3,8 +3,11 @@ import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
 import { baked } from './meals.js'
 import { baking, loadDish, sheet, transfer, ovenTime, fullBake } from './baking.js'
 import { carrying, setting, stepHeight } from './serving.js'
+import { ladled, counter, portionPath, takeDish, stance, platform } from './portion.js'
+import { servingTool } from './portion-tool.js'
 import {
   ball,
+  vessel,
   box,
   cyl,
   rod,
@@ -142,7 +145,7 @@ function kitchenStep(parent, i) {
     legs.scale.y = Math.max(0.001, rise - 0.035)
   }
 }
-function bakingSheet(root, recipe, loose) {
+function bakingSheet(root, recipe, loose, empty = false) {
   box(root, 0, 0, 0, 0.787, 0.036, 0.384, 0x535666, 0.014)
   box(root, 0, 0.018, 0, 0.726, 0.009, 0.352, 0xe4c49a, 0.004)
   for (const s of [-1, 1]) {
@@ -150,7 +153,7 @@ function bakingSheet(root, recipe, loose) {
     box(root, s * 0.382, 0.021, 0, 0.022, 0.044, 0.363, 0x444757, 0.01)
     rod(root, [s * 0.331, 0.028, 0.143], [s * 0.331, 0.044, 0.185], 0.016, 0x555361)
   }
-  return ovenPortions(root, recipe, sheet, loose)
+  return ovenPortions(root, recipe, sheet, loose, empty)
 }
 
 function preparation(recipe) {
@@ -252,12 +255,12 @@ function trayHandle(root, i) {
 // Only touch this dish's private merged colour buffer. Keep the enamel,
 // lifting lugs and shared materials unchanged. Derive colour from time,
 // including on a paused reload, without accumulating tint frame by frame.
-function browning(food, recipe) {
+function browning(food, recipe, plated = false) {
   const mesh = food.children.find((child) => child.isMesh)
   const { color, position } = mesh.geometry.attributes
   const fresh = color.array.slice()
   // The ramekin's ceramic rim rises higher than the small metal lugs.
-  const rim = recipe === 'crumble' ? 0.098 : 0.038
+  const rim = plated ? 0 : recipe === 'crumble' ? 0.098 : 0.038
   let previous = 0
   return (amount) => {
     if (amount === previous) return
@@ -304,23 +307,23 @@ function ovenStation(recipe) {
   }
   return { root, recipe, animate }
 }
-function worktop(i, recipe) {
-  if (i === 0 && baked(recipe)) return ovenStation(recipe)
+function cookware(root, i, recipe, plating = false) {
   const salad = i === 1,
     pos = salad ? new V(3.77, 1.094, 3.54) : new V(5.565, 1.132, 5.336)
   const pan = !salad && recipe === 'pancakes'
-  const root = layer(0, salad ? 'Salatschüssel' : pan ? 'Pfanne' : 'Suppentopf', 'cooking')
-  const step = kitchenStep(root, i)
   const bowl = group(root, ...pos.toArray())
   const h = salad ? 0.157 : pan ? 0.076 : 0.241,
     r = salad ? 0.203 : 0.238
-  cyl(bowl, 0, h * 0.46, 0, r * (salad ? 0.54 : 0.85), h * 0.92, salad ? teal : copper, r, 40)
+  vessel(bowl, r * (salad ? 0.54 : 0.85), r, h * 0.92, 0.01, salad ? teal : copper, 40)
   if (pan) discPan(bowl, r, h)
   ring(bowl, 0, h * 0.93, 0, r, 0.014, ivory)
   ring(bowl, 0, h * 0.76, 0, r * 0.97, 0.005, gold)
-  const food = recipe
-    ? ingredients(bowl, recipe, r * 0.965, h * 0.94, salad)
-    : contents(bowl, r * 0.965, h * 0.94, salad)
+  const food =
+    plating && !ladled(recipe)
+      ? null
+      : recipe
+      ? ingredients(bowl, recipe, r * 0.965, h * 0.94, salad)
+      : contents(bowl, r * 0.965, h * 0.94, salad)
   if (salad) {
     box(bowl, 0, 0.009, 0, 0.788, 0.025, 0.411, honey, 0.012)
     for (let n = 0; n < 3; n++) {
@@ -341,8 +344,19 @@ function worktop(i, recipe) {
       rod(bowl, [0, h * 0.72, 0.216 * z], [0, h * 0.72, 0.33 * z], 0.029, walnut)
       cyl(bowl, 0, h * 0.72, 0.31 * z, 0.029, 0.064, gold)
     }
-    if (recipe !== 'raspberry') ring(bowl, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
+    if (recipe !== 'raspberry' && !plating) ring(bowl, 0, -0.006, 0, 0.2, 0.009, 0xff784d)
   }
+  return { food, salad, pan, pos, h }
+}
+function worktop(i, recipe) {
+  if (i === 0 && baked(recipe)) return ovenStation(recipe)
+  const root = layer(
+    0,
+    i ? 'Salatschüssel' : recipe === 'pancakes' ? 'Pfanne' : 'Suppentopf',
+    'cooking',
+  )
+  const { food, salad, pan, pos, h } = cookware(root, i, recipe)
+  const step = kitchenStep(root, i)
   const spoon = tool(
     root,
     pan ? 'Pfannenwender' : 'Kochlöffel-' + i,
@@ -397,7 +411,7 @@ function discPan(g, r, h) {
 }
 // A pair of narrow, sliding tray handles. Keep the gripped wooden part
 // rigid and extend the metal rails towards the dish when setting it down.
-function server(root, i) {
+function server(root, i, counter = false) {
   const rack = moving(group(root))
   rack.name = 'Servierhilfe-' + i
   for (const s of [-1, 1]) {
@@ -408,7 +422,7 @@ function server(root, i) {
     const slide = moving(group(root))
     cyl(slide, 0, 0.5, 0, 0.008, 1, 0xa5adbc)
     const grip = moving(group(root))
-    grip.name = 'Serviergriff-' + i + '-' + j
+    grip.name = (counter ? 'Anrichtegriff-' : 'Serviergriff-') + i + '-' + j
     cyl(grip, 0, 0, 0, 0.022, 0.119, walnut)
     for (const dir of [-1, 1]) cyl(grip, 0, dir * 0.055, 0, 0.023, 0.012, gold)
     return { s, slide, grip }
@@ -467,32 +481,100 @@ function server(root, i) {
   }
   return { draw, hide: () => display(false) }
 }
+function servingDish(g, recipe) {
+  if (recipe) return plate(g, recipe)
+  vessel(g, 0.101, 0.155, 0.104, 0.007, teal)
+  ring(g, 0, 0.105, 0, 0.154, 0.009, ivory)
+  ring(g, 0, 0.031, 0, 0.119, 0.004, gold)
+  return { food: contents(g, 0.149, 0.106), y: 0.106, bite: 0.148, fork: false }
+}
+function plating(recipe) {
+  const root = layer(0, 'Anrichten', 'cooking')
+  const liquid = ladled(recipe)
+  let contents
+  if (baked(recipe)) {
+    const base = group(root, sheet.x, sheet.y, sheet.z, -Math.PI / 2)
+    bakingSheet(base, recipe, null, true)
+  } else {
+    contents = cookware(root, 0, recipe, true).food
+    if (contents) contents.name = 'Topfinhalt'
+  }
+  const settings = [0, 1].map((i) => {
+    const place = counter(i)
+    const dish = moving(group(root, place.x, place.y, place.z, Math.PI / 2))
+    dish.name = 'Küchenportion-' + i
+    const { food, y } = servingDish(dish, recipe)
+    food.name = 'Speise-' + i
+    return { dish, food, y, place, tool: servingTool(root, i, recipe) }
+  })
+  finish(root)
+  if (baked(recipe)) for (const item of settings) browning(item.food, recipe, true)(1)
+  function drawPerson(a, path, t) {
+    const { rig, i } = a
+    const item = settings[i]
+    const { food, dish, y, place, tool } = item
+    const lift = platform(t, rig.dimensions)
+    if (lift > 0.001) {
+      item.step ??= buildStep(root, i)
+      const { base, deck, legs } = item.step
+      base.name = 'Anrichtestufe-' + i
+      base.visible = true
+      base.position.set(4.86, 0, stance(i)[2])
+      base.rotation.y = Math.PI / 2
+      deck.position.y = lift
+      legs.scale.y = Math.max(0.001, lift - 0.035)
+    } else if (item.step) item.step.base.visible = false
+    const hands = takeDish(rig, i, t)
+    dish.position.set(hands.x, hands.y, hands.z)
+    if (liquid) {
+      const amount = path.fill
+      const glass = recipe === 'raspberry'
+      const height = glass ? 0.027 + 0.121 * amount : 0.022 + (y - 0.022) * amount
+      const radius = glass ? 1 : 0.655 + 0.345 * amount
+      food.visible = amount > 0.001
+      food.scale.set(radius, glass ? Math.max(0.001, amount) : 0.3 + 0.7 * amount, radius)
+      food.position.y = height
+    } else if (recipe === 'crumble') {
+      if (path.down < 1) dish.position.set(path.x, path.y, path.z)
+    } else {
+      // The meshes on the lifter are the actual portions that settle
+      // on each plate. Local +Z points along the countertop's world X.
+      food.position.set(place.z - path.z, path.y - place.y, path.x - place.x)
+      const size = baked(recipe) ? 1.05 : 0.72
+      food.scale.setScalar(size + (1 - size) * path.travel)
+      food.rotation.y = baked(recipe) ? (Math.PI + 0.14 * path.side) * (1 - path.travel) : 0
+    }
+    tool(rig, path, place.y + food.position.y)
+    if (hands.weight > 0) {
+      item.support ??= server(root, i, true)
+      item.support.draw(rig, 0, hands, 0)
+    } else item.support?.hide()
+  }
+  function animate(actors, q) {
+    const t = q.progress || 0
+    const paths = actors.map((a) => portionPath(recipe, a.i, t))
+    if (contents) {
+      const drawn = paths.reduce((sum, p) => sum + p.scoop, 0) * 0.5
+      contents.position.y = 0.22654 - 0.126 * drawn
+      contents.scale.setScalar(1 - 0.089 * drawn)
+    }
+    for (const a of actors) drawPerson(a, paths[a.i], t)
+  }
+  return { root, recipe, animate }
+}
 function table(recipe, surface) {
   const root = layer(1, 'Essen für zwei', 'supper')
   const bowls = [0, 1].map((i) => {
     const pos = new V(0.183, surface, setting(i))
     const g = moving(group(root, ...pos.toArray()))
     g.name = 'Portion-' + i
-    if (recipe) {
-      g.rotation.y = i ? 0 : Math.PI
-      const dish = plate(g, recipe)
-      const spoon = tool(
-        root,
-        (dish.fork ? 'Essgabel-' : 'Esslöffel-') + i,
-        0.187,
-        false,
-        dish.fork,
-      )
-      return { pos, g, spoon, piece: morsel(spoon.g, recipe, i), ...dish }
-    }
-    cyl(g, 0, 0.053, 0, 0.101, 0.1, teal, 0.155, 32)
-    ring(g, 0, 0.105, 0, 0.154, 0.009, ivory)
-    ring(g, 0, 0.031, 0, 0.119, 0.004, gold)
-    const food = contents(g, 0.149, 0.106)
-    const spoon = tool(root, 'Esslöffel-' + i, 0.187, false)
-    return { pos, g, food, spoon, piece: morsel(spoon.g, recipe, i), y: 0.106, bite: 0.148 }
+    if (recipe) g.rotation.y = i ? 0 : Math.PI
+    const dish = servingDish(g, recipe)
+    const spoon = tool(root, (dish.fork ? 'Essgabel-' : 'Esslöffel-') + i, 0.187, false, dish.fork)
+    return { pos, g, spoon, piece: morsel(spoon.g, recipe, i), ...dish }
   })
   finish(root)
+  if (baked(recipe)) for (const bowl of bowls) browning(bowl.food, recipe, true)(1)
   function animate(a, q) {
     const bowl = bowls[a.i]
     const { pos, g, food, spoon, piece, y, bite: biteHeight } = bowl
@@ -562,16 +644,19 @@ function table(recipe, surface) {
 
 // Each finished batch owns its merged buffers. The source geometries
 // and the shared paint are kept by model.js for the next order.
+function releaseStation(previous) {
+  if (!previous) return
+  previous.root.removeFromParent()
+  previous.root.traverse((m) => {
+    if (m.isMesh) m.geometry.dispose()
+  })
+  state.shadows = true
+}
 function station(previous, recipe, create, preparing = false) {
   if (previous && previous.recipe === recipe && previous.preparing === preparing) return previous
   const next = create(recipe)
   next.preparing = preparing
-  if (previous) {
-    previous.root.removeFromParent()
-    previous.root.traverse((m) => {
-      if (m.isMesh) m.geometry.dispose()
-    })
-  }
+  releaseStation(previous)
   state.shadows = true
   return next
 }
@@ -581,7 +666,7 @@ function station(previous, recipe, create, preparing = false) {
 export function kitchen(mode, surface) {
   const stations = []
   const serve = (id) => table(id, surface)
-  let dinner
+  let dinner, board
   function show(root, on) {
     if (root && root.visible !== on) {
       root.visible = on
@@ -592,6 +677,23 @@ export function kitchen(mode, surface) {
     show(mode.emptySettings, !served)
     if (served) dinner = station(dinner, recipe, serve)
     show(dinner?.root, served)
+    const current = actors[0].queue[0]
+    if (current?.key === 'portion') {
+      if (!board) {
+        for (const work of stations) releaseStation(work)
+        stations.length = 0
+        rooms[0].oven?.set(0, false, 0)
+        show(mode.pot, false)
+      }
+      board = station(board, current.recipe, plating)
+      board.animate(actors, current)
+      if (served) for (const a of actors) dinner.animate(a, null)
+      return
+    }
+    if (board) {
+      releaseStation(board)
+      board = null
+    }
     for (const a of actors) {
       const q = a.queue[0]
       const preparing = q?.key === 'prepare'

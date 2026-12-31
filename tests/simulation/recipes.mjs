@@ -191,7 +191,51 @@ for (const [i, [key, { title }]] of entries.entries()) {
     assert.ok(Math.abs(cake.position.y - start) < 0.00001)
     assert.equal(cake.rotation.z, -Math.PI)
   }
+  wait(() => $('#now').textContent === 'Anrichten · ' + title)
+  const station = scene.getObjectByName('Anrichten')
+  assert.ok(station?.visible && !coils.visible)
+  const get = (name) => station.getObjectByName(name)
+  const location = (name) => get(name).getWorldPosition(new T.Vector3())
+  let discarded = 0
+  station.traverse((o) => {
+    if (o.isMesh) o.geometry.addEventListener('dispose', () => discarded++)
+  })
+  const liquid = ['raspberry', 'dal', 'leek'].includes(key)
+  const advance = (to) => ctx.step(to - state().agenda[0][0].elapsed)
+  advance(2.46)
+  for (const j of [0, 1]) {
+    const tool = get((liquid ? 'Schöpfkelle-' : 'Servierheber-') + j)
+    assert.ok(tool.visible)
+    if (liquid) assert.ok(!get('Speise-' + j).visible)
+    else {
+      const plate = key === 'crumble' ? 'Küchenportion-' : 'Speise-'
+      const food = location(plate + j)
+      const blade = tool.getWorldPosition(new T.Vector3())
+      assert.ok(food.y > 1.3 && food.distanceTo(blade) < 1e-6)
+    }
+  }
+  advance(3.32)
+  if (liquid)
+    for (const j of [0, 1]) {
+      const stream = get('Gießstrahl-' + j)
+      assert.ok(stream.visible && stream.scale.y > 0.17)
+      assert.ok(location('Gießstrahl-' + j).distanceTo(location('Speise-' + j)) < 0.02)
+    }
+  advance(4.36)
+  for (const j of [0, 1]) {
+    const plate = location('Küchenportion-' + j)
+    const food = location('Speise-' + j)
+    assert.ok(get('Speise-' + j).visible)
+    assert.ok(Math.hypot(plate.x - food.x, plate.z - food.z) < 1e-6 && food.y > plate.y)
+    assert.ok(Math.abs(plate.y - 1.089) < 1e-6)
+  }
+  advance(5.43)
+  for (const j of [0, 1]) assert.ok(location('Küchenportion-' + j).y > 1.18)
+  assert.equal(local.dinners || 0, i)
+  assert.equal(game.bond, i)
+  assert.equal(discarded, 0)
   wait(() => game.bond === i + 1)
+  assert.ok(discarded > 0 && !station.parent)
   assert.ok(!coils.visible && drawer.position.z === 0)
   assert.equal(state().dishes[i], key)
   assert.equal(local.dinners, i + 1)

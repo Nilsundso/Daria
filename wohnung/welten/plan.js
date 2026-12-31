@@ -255,6 +255,9 @@ export function activity(key, i, where, layout = []) {
       at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
       finish = i ? [3.8, 0, 4.047, Math.PI] : [4.951, 0, 5.4, Math.PI / 2]
       break
+    case 'portion':
+      at = pair(4.6, 6, 0, -1.2, Math.PI / 2)
+      break
     case 'serve':
       at = pair(-1, 5.4, 0, 0.8, Math.PI / 2)
       break
@@ -415,6 +418,7 @@ export function placementCheck(items, kind) {
       ['sleep', 'Bett'],
       ['sit', 'Wohnsofa'],
       ['cook', 'Herd'],
+      ['portion', 'Anrichten'],
       ['dine', 'Esstisch'],
       ['serve', 'Servierplatz'],
       ['wash', 'Dusche'],

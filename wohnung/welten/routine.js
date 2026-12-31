@@ -11,6 +11,7 @@ const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
 const rewind = (q) =>
+  q.key === 'portion' ||
   q.key === 'prepare' ||
   (q.key === 'bake' && q.elapsed < (q.unload ? duration(q) / 2 : transferStart + transferDuration))
 

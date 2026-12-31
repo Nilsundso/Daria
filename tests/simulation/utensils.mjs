@@ -4,6 +4,7 @@ import { activity } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
 import { bakingPose, transfer } from '../../wohnung/welten/baking.js'
 import { duration } from '../../wohnung/welten/orders.js'
+import { portionPose } from '../../wohnung/welten/portion.js'
 
 const { Vector3: V, MathUtils } = await import('three')
 const { rooms, group, scene } = await import('../../wohnung/model.js')
@@ -23,6 +24,8 @@ const counts = {
   lug: 0,
   tray: 0,
   carrying: 0,
+  portion: 0,
+  raising: 0,
 }
 const worst = {}
 const location = (o) => o.getWorldPosition(new V())
@@ -67,7 +70,9 @@ for (const style of ['traum', 'zuhause']) {
         const m = rig.dimensions
         const p = [at[0], 0, at[1], at[2]]
         const frame =
-          key === 'dine'
+          key === 'portion'
+            ? portionPose(p, i, progress, m)
+            : key === 'dine'
             ? approach(p, finish, progress, true, m)
             : (key === 'cook' || key === 'bake') && recipe === 'gnocchi' && i === 0
             ? bakingPose(p, progress, m, task)
@@ -75,7 +80,7 @@ for (const style of ['traum', 'zuhause']) {
         if (frame)
           rig.root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
         else rig.root.position.fromArray(finish)
-        rig.root.rotation.y = finish[3]
+        rig.root.rotation.y = frame?.yaw ?? finish[3]
         rig.pose(elapsed, 0.1, 0, key, progress, frame)
         queue[0] = { ...task, started: true, progress, recipe, cancelled }
       }
@@ -179,6 +184,34 @@ for (const style of ['traum', 'zuhause']) {
           }
         }
       }
+    for (const recipe of [undefined, 'pancakes', 'rice', 'gnocchi', 'crumble']) {
+      for (let n = 0; n <= 90; n++) {
+        const t = 0.18 + 0.005 * n
+        pose('portion', t * duration({ key: 'portion' }), recipe)
+        for (const { i, rig } of actors) {
+          const handle = scene.getObjectByName('Portioniergriff-' + i)
+          const held = t - i * 0.044
+          if (held < 0.18 || held > 0.587) continue
+          assert.ok(handle.visible)
+          contact(
+            'portion',
+            handle.localToWorld(new V(0, 0.398, 0)),
+            rig.hands[1 - i].palm(),
+            context + ' ' + i + ' ' + recipe + ' ' + t,
+          )
+        }
+      }
+    }
+    for (let n = 0; n <= 48; n++) {
+      const t = 0.76 + 0.005 * n
+      pose('portion', t * duration({ key: 'portion' }), 'gnocchi')
+      for (const { i, rig } of actors)
+        for (const [j, hand] of rig.hands.entries()) {
+          const grip = scene.getObjectByName('Anrichtegriff-' + i + '-' + j)
+          assert.ok(grip.visible)
+          contact('raising', location(grip), hand.palm(), context + ' ' + i + ' ' + j + ' ' + t)
+        }
+    }
     for (const recipe of [undefined, 'pancakes', 'raspberry', 'gnocchi']) {
       for (const { i, rig } of actors) {
         const side = i ? -1 : 1
