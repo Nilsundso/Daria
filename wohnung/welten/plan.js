@@ -248,6 +248,7 @@ export function activity(key, i, where, layout = []) {
       at = pair(-3.2, -3.8, 1, 0, 0)
       finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
       break
+    case 'prepare':
     case 'cook':
       at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
       finish = i ? [3.8, 0, 4.047, Math.PI] : [4.951, 0, 5.4, Math.PI / 2]

@@ -3,6 +3,7 @@ import './geometry.mjs'
 import { activity } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
 import { bakingPose } from '../../wohnung/welten/baking.js'
+import { duration } from '../../wohnung/welten/orders.js'
 
 const { Vector3: V, MathUtils } = await import('three')
 const { rooms, group, scene } = await import('../../wohnung/model.js')
@@ -10,7 +11,7 @@ const { avatar } = await import('../../wohnung/welten/avatar.js')
 const { kitchen } = await import('../../wohnung/welten/kitchen.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const { sin, cos } = Math
-const counts = { stir: 0, mix: 0, turn: 0, plate: 0, mouth: 0, grip: 0, oven: 0 }
+const counts = { stir: 0, mix: 0, turn: 0, plate: 0, mouth: 0, grip: 0, oven: 0, handle: 0, lug: 0 }
 const worst = {}
 const location = (o) => o.getWorldPosition(new V())
 function contact(kind, actual, expected, context) {
@@ -47,7 +48,7 @@ for (const style of ['traum', 'zuhause']) {
       rig: avatar({ ...p, height, legs, shoulder, build }, style),
     }))
     function pose(key, elapsed, recipe, cancelled = false) {
-      const progress = elapsed / 7
+      const progress = elapsed / duration({ key })
       for (const { i, rig, queue } of actors) {
         const { at, finish } = activity(key, i)
         const m = rig.dimensions
@@ -55,7 +56,7 @@ for (const style of ['traum', 'zuhause']) {
         const frame =
           key === 'dine'
             ? approach(p, finish, progress, true, m)
-            : recipe === 'gnocchi' && i === 0
+            : key === 'cook' && recipe === 'gnocchi' && i === 0
             ? bakingPose(p, progress, m)
             : null
         if (frame)
@@ -115,6 +116,19 @@ for (const style of ['traum', 'zuhause']) {
         new V(5.419 + lift * 0.07, 1.249 + lift * 0.137, 5.27),
         context,
       )
+    }
+    for (let n = 0; n <= 120; n++) {
+      const f = 0.2 + n * 0.005
+      pose('prepare', f * duration({ key: 'prepare' }), 'gnocchi')
+      for (const [i, hand] of actors[0].rig.hands.entries()) {
+        const clamp = scene.getObjectByName('Formheber-' + i)
+        const form = scene.getObjectByName('Backform-' + i)
+        const info = context + ' hand ' + i + ' frame ' + n
+        assert.ok(clamp.visible)
+        contact('handle', clamp.localToWorld(new V(0, 0.294, 0)), hand.palm(), info)
+        if (f >= 0.218 + i * 0.289 && f <= 0.457 + i * 0.289)
+          contact('lug', location(clamp), form.localToWorld(new V(0, 0.028, 0.158)), info)
+      }
     }
     for (let n = 0; n < 100; n++) {
       pose('cook', (0.19 + n * 0.0062) * 7, 'gnocchi')

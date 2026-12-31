@@ -84,7 +84,7 @@ export function initLife(ctx) {
       if ((!q.sync || a.i === 0) && ['cook', 'water', 'pet'].includes(q.key)) ctx.sound.play(q.key)
     },
     perform(a, q, dt) {
-      if (q.key === 'dine' || q.key === 'serve') return
+      if (q.key === 'dine' || q.key === 'serve' || q.key === 'prepare') return
       const need = q.sync && q.key === 'cook' ? 3 : verbs[q.key][1]
       game.needs[a.i][need] = Math.min(100, game.needs[a.i][need] + dt * 8)
     },
@@ -93,6 +93,14 @@ export function initLife(ctx) {
       state.shadows = true
     },
     followUp(q) {
+      if (q.key === 'prepare') {
+        const blocked = !ovenClear(obstacles())
+        return actors.map((a) => ({
+          ...activity('cook', a.i),
+          recipe: q.recipe,
+          hob: blocked && !a.i,
+        }))
+      }
       if (q.key !== 'cook' || local.dinners) return
       const targets = actors.map((a) => activity('serve', a.i))
       const items = obstacles()
@@ -230,7 +238,9 @@ export function initLife(ctx) {
     refreshBar()
   }
   view.prepareRecipe = () =>
-    local.people && !mode.editing ? (recipe) => push('cook', true, null, recipe) : null
+    local.people && !mode.editing
+      ? (recipe) => push(baked(recipe) ? 'prepare' : 'cook', true, null, recipe)
+      : null
   function push(key, both = false, where, recipe) {
     if (baked(recipe) && !ovenClear(obstacles()))
       return toast('Bitte zuerst die Fläche vor dem Backofen freiräumen.')
@@ -501,7 +511,7 @@ export function initLife(ctx) {
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
     // Breathing, gaze and hand contacts share the saved action clock.
-    const poseTime = action === 'dine' || action === 'cook' || action === 'film' ? q.elapsed : t
+    const poseTime = ['dine', 'cook', 'prepare', 'film'].includes(action) ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = action === 'cook' && a.i === 0 && baked(q.recipe) && !q.hob
     if (action === 'serve') {

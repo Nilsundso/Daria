@@ -37,9 +37,30 @@ const positions = () =>
   )
 const mat = scene.getObjectByName('Leere Gedecke')
 const tray = () => scene.getObjectByName('Essen für zwei')
+const forms = () =>
+  ['Backform-0', 'Backform-1', 'Formheber-0', 'Formheber-1'].map((name) =>
+    scene.getObjectByName(name).getWorldPosition(new T.Vector3()).toArray(),
+  )
 if (process.argv[2] === '--journey') {
   assert.equal(game.speed, 0)
   assert.equal(game.bond, 0)
+  if (state.preparing) {
+    assert.equal(saved().agenda[0][0].key, 'prepare')
+    assert.deepEqual(forms(), state.observed)
+    render(5)
+    assert.deepEqual(forms(), state.observed)
+    command('#life', 'Weiter')
+    command('#life', 'Tagesablauf')
+    command('.routine', '1. Backblech belegen · Gnocchi vom Blech abbrechen')
+    dialog.close()
+    ctx.step(0.06)
+    assert.equal(saved().agenda[1][0].stopping, true)
+    wait(() => phase() === 'idle')
+    assert.equal(saved().agenda, undefined)
+    assert.ok(!game.bond && !local.dinners && !local.dishes)
+    assert.ok(!scene.getObjectByName('Blech auf dem Herd').visible)
+    process.exit(0)
+  }
   assert.equal(saved().agenda[0][0].key, 'serve')
   assert.deepEqual(positions(), state.observed)
   render(6)
@@ -66,18 +87,19 @@ if (id === 'zuhause') {
   Object.assign(game.avatars[1], { height: 1.18, legs: 0.99 })
   ctx.refresh()
 }
-const reload = () => {
+const reload = (preparing = false) => {
   command('#life', 'Pause')
-  const observed = positions()
+  const coordinates = preparing ? forms : positions
+  const observed = coordinates()
   const before = saved()
   ctx.step(7)
-  assert.deepEqual(positions(), observed)
+  assert.deepEqual(coordinates(), observed)
   assert.deepEqual(saved(), before)
-  assert.ok(before.agenda[0][0].key === 'serve')
+  assert.equal(before.agenda[0][0].key, preparing ? 'prepare' : 'serve')
   assert.deepEqual(before.agenda[0], before.agenda[1])
   const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--journey'], {
     encoding: 'utf8',
-    input: JSON.stringify({ href: url.href, values: [...seen], observed }),
+    input: JSON.stringify({ href: url.href, values: [...seen], observed, preparing }),
     timeout: 60000,
   })
   assert.equal(child.status, 0, child.error?.message || child.stderr)
@@ -91,6 +113,11 @@ const start = () => {
   )
   recipe.click()
   command('main', 'Dieses Rezept zusammen kochen')
+  wait(() => $('#now').textContent === 'Backblech belegen · Gnocchi vom Blech')
+  ctx.step(3.28 - saved().agenda[0][0].elapsed)
+  assert.ok(forms()[1][1] > 1.28)
+  assert.ok(!local.dinners && !game.bond)
+  reload(true)
   wait(() => local.dinners === 1)
   assert.equal(local.dishes[0], 'gnocchi')
   assert.equal(game.bond, 0)
@@ -163,5 +190,5 @@ if (mat) assert.equal(mat.visible, true)
 console.log(
   id,
   samples,
-  'palm contacts, reload on route and at the table, unique meal on cancellation and consumption OK',
+  'palm contacts, reload during preparation, on route and at the table, cancellation and consumption OK',
 )

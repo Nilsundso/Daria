@@ -332,18 +332,27 @@ export function morsel(parent, id, i) {
   return piece
 }
 
-export function ovenPortions(parent, id) {
-  const food = moving(group(parent, 0, 0.022, 0))
+export function ovenPortions(parent, id, sheet, loose) {
+  const food = moving(group(parent, 0, sheet.deck, 0))
   food.name = recipeTitle(id) + ' · Zubereitung'
-  for (const s of [-1, 1]) {
-    const half = group(food, 0.171 * s, 0, 0, s * 0.14)
+  for (const s of [1, -1]) {
+    const form = group(food, sheet.offset * s, 0, 0)
+    if (loose) {
+      form.name = 'Backform-' + loose.length
+      loose.push(moving(form))
+    }
+    // The lip and a lifting lug stay under the rim of the oven opening.
+    cyl(form, 0, 0.009, 0, 0.14, 0.018, 0x22615b, 0.154, 36)
+    ring(form, 0, 0.018, 0, 0.151, 0.005, 0xe9c183)
+    cyl(form, 0, 0.019, 0, 0.147, 0.004, 0xffe6bc, 0.147, 36)
+    box(form, 0, 0.023, 0.158, 0.071, 0.029, 0.037, 0x22615b, 0.009)
+    const half = group(form, 0, 0.021, 0, s * 0.14)
     if (id === 'crumble') {
       cyl(half, 0, 0.035, 0, 0.103, 0.069, 0xb64329, 0.118)
       ring(half, 0, 0.069, 0, 0.115, 0.007, milk)
-      half.position.y = 0.003
       crumble(group(half, 0, 0.067, 0))
     } else {
-      half.scale.setScalar(1.19)
+      half.scale.setScalar(1.05)
       dishes[id][3](half)
     }
   }

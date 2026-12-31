@@ -132,6 +132,8 @@ def smoke(page, width, height):
     button('Rezept auswählen', 'main')
     page.locator('.idea-grid button').filter(has_text='Gnocchi vom Blech').click()
     button('Dieses Rezept zusammen kochen', 'main')
+    pose_at('Backblech belegen · Gnocchi vom Blech', 0, 'belegen', 1.8)
+    assert ev("model.scene.getObjectByName('Backform-0').getWorldPosition(home.ctx.camera.position.clone()).y > 1.24")
     pose_at('Kochen · Gnocchi vom Blech', 0, 'backwagen', 2.23)
     assert ev('model.rooms[0].oven.drawer.position.z===.39')
     pose_at('Kochen · Gnocchi vom Blech', 0, 'im-ofen', 3.5)

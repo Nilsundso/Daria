@@ -6,6 +6,26 @@ function ease(t, a, b) {
   return u * u * (3 - 2 * u)
 }
 
+// Two small oven dishes start on cork boards flanking the hob. Their bases
+// clear the rim before moving sideways. Hold them level until they settle.
+export const sheet = { x: 5.528, y: 1.15, z: 5.349, deck: 0.0225, offset: 0.171 }
+export function loadDish(i, progress) {
+  const side = i ? -1 : 1
+  const t = progress - i * 0.289
+  const move = ease(t, 0.263, 0.412)
+  const up = ease(t, 0.218, 0.31)
+  const down = ease(t, 0.368, 0.457)
+  const hold = ease(t, 0.14, 0.214) * (1 - ease(t, 0.462, 0.535))
+  const arch = up - down
+  return {
+    x: sheet.x - 0.067 * (1 - move) - 0.046 * arch,
+    y: 1.135 + 0.173 * arch + (sheet.y + sheet.deck - 1.135) * down,
+    z: sheet.z + side * (0.587 + (sheet.offset - 0.587) * move),
+    hold,
+    side,
+  }
+}
+
 // The oven front and both hands must sample the same rail position.
 // A reverse playback follows the same steps on the way out.
 export function baking(progress) {

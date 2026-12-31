@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
 import { baked } from './meals.js'
-import { baking } from './baking.js'
+import { baking, loadDish, sheet } from './baking.js'
 import { carrying, setting, stepHeight } from './serving.js'
 import {
   ball,
@@ -142,10 +142,7 @@ function kitchenStep(parent, i) {
     legs.scale.y = Math.max(0.001, rise - 0.035)
   }
 }
-function ovenStation(recipe) {
-  const oven = rooms[0].oven
-  const root = group(oven.drawer, 0, 0.512, 0.175, 0, 'cooking')
-  root.name = 'Backblech'
+function bakingSheet(root, recipe, loose) {
   box(root, 0, 0, 0, 0.787, 0.036, 0.524, 0x535666, 0.014)
   box(root, 0, 0.018, 0, 0.726, 0.009, 0.465, 0xe4c49a, 0.004)
   for (const s of [-1, 1]) {
@@ -153,7 +150,71 @@ function ovenStation(recipe) {
     box(root, s * 0.382, 0.021, 0, 0.022, 0.044, 0.5, 0x444757, 0.01)
     rod(root, [s * 0.329, 0, 0.25], [s * 0.329, 0, 0.303], 0.016, 0x555361)
   }
-  const food = ovenPortions(root, recipe)
+  return ovenPortions(root, recipe, sheet, loose)
+}
+
+function preparation(recipe) {
+  const root = layer(0, 'Blech auf dem Herd', 'cooking')
+  const base = group(root, sheet.x, sheet.y, sheet.z, -Math.PI / 2)
+  const step = kitchenStep(root, 0)
+  const forms = []
+  bakingSheet(base, recipe, forms)
+  const length = 0.294
+  const tools = forms.map((_, i) => {
+    const { x, y, z } = loadDish(i, 0)
+    const board = group(root, x, y, z)
+    cyl(board, 0, -0.023, 0, 0.182, 0.046, honey, 0.182, 40)
+    ring(board, 0, -0.002, 0, 0.17, 0.003, walnut)
+    ring(board, 0, -0.003, 0, 0.164, 0.003, ivory)
+    const clip = moving(group(root))
+    clip.name = 'Formheber-' + i
+    for (const s of [-1, 1]) {
+      rod(clip, [s * 0.02, 0, 0], [0, length - 0.058, 0], 0.007, 0x69717c)
+      ball(clip, s * 0.02, 0, 0, 0.011, 0.016, 0.017, teal)
+    }
+    cyl(clip, 0, length, 0, 0.02, 0.139, walnut, 0.016)
+    for (const s of [-1, 1]) ring(clip, 0, length + s * 0.053, 0, 0.019, 0.004, gold)
+    return clip
+  })
+  finish(root)
+  const tip = new V(),
+    aim = new V()
+  function animate(rig, q) {
+    const f = q.progress
+    step(rig, f)
+    const blend = mix(Math.min(f, 1 - f), 0.065, 0.195)
+    const short = T.MathUtils.clamp((1 - rig.dimensions.scale) * 3, 0, 1)
+    const reach = 1 - mix(f, 0.255, 0.403) - mix(f, 0.403, 0.5) + mix(f, 0.546, 0.702)
+    rig.torso.rotation.x += (0.18 + 0.16 * short) * blend
+    rig.torso.rotation.z += (0.105 + 0.345 * short) * reach * blend
+    rig.torso.rotation.y -= 0.11 * reach * blend
+    rig.head.rotation.y -= 0.35 * reach * blend
+    rig.head.rotation.x += (0.35 - 0.17 * short) * blend
+    for (const [i, form] of forms.entries()) {
+      const { x, y, z, hold, side } = loadDish(i, f)
+      form.position.set(z - sheet.z, y - sheet.y - sheet.deck, sheet.x - x)
+      const hand = rig.hands[i],
+        clip = tools[i]
+      // The clamp grips the projecting tab, then lifts out of the way.
+      // Reorient its fixed-length handle for the individual arm span.
+      const idle = 1 - hold
+      const spread = side * (0.394 - Math.abs(z - sheet.z))
+      const rest = sheet.z + 0.347 * side + 0.094 * short * reach
+      tip.set(x - 0.158 - 0.045 * idle, y + 0.028 + 0.116 * idle, z + (rest - z) * idle)
+      aim.set(tip.x - 0.18, tip.y + 0.218, tip.z + spread * 0.69)
+      hand.reach(hand.gripTarget(tip, aim, length), blend)
+      clip.visible = blend >= 0.99999
+      clip.position.copy(tip)
+      clip.quaternion.setFromUnitVectors(up, near.subVectors(hand.palm(), tip).normalize())
+    }
+  }
+  return { root, recipe, animate }
+}
+function ovenStation(recipe) {
+  const oven = rooms[0].oven
+  const root = group(oven.drawer, 0, 0.512, 0.175, 0, 'cooking')
+  root.name = 'Backblech'
+  const food = bakingSheet(root, recipe)
   finish(root)
   const target = new V()
   function animate(rig, q) {
@@ -426,9 +487,10 @@ function table(recipe, surface) {
 
 // Each finished batch owns its merged buffers. The source geometries
 // and the shared paint are kept by model.js for the next order.
-function station(previous, recipe, create) {
-  if (previous && previous.recipe === recipe) return previous
+function station(previous, recipe, create, preparing = false) {
+  if (previous && previous.recipe === recipe && previous.preparing === preparing) return previous
   const next = create(recipe)
+  next.preparing = preparing
   if (previous) {
     previous.root.removeFromParent()
     previous.root.traverse((m) => {
@@ -457,14 +519,20 @@ export function kitchen(mode, surface) {
     show(dinner?.root, served)
     for (const a of actors) {
       const q = a.queue[0]
-      const cooking = !!q?.started && q.key === 'cook' && q.progress > 0.03 && q.progress < 0.97
+      const preparing = q?.key === 'prepare'
+      const cooking =
+        !!q?.started && (q.key === 'cook' || preparing) && q.progress > 0.03 && q.progress < 0.97
       if (a.i === 0) {
         show(mode.pot, !cooking)
-        if (!cooking || !baked(q.recipe) || q.hob) rooms[0].oven?.set(0, false, 0)
+        if (!cooking || preparing || !baked(q.recipe) || q.hob) rooms[0].oven?.set(0, false, 0)
       }
       if (cooking) {
-        stations[a.i] = station(stations[a.i], q.hob ? undefined : q.recipe, (id) =>
-          worktop(a.i, id),
+        const loading = preparing && !a.i
+        stations[a.i] = station(
+          stations[a.i],
+          q.hob ? undefined : q.recipe,
+          loading ? preparation : (id) => worktop(a.i, id),
+          loading,
         )
         stations[a.i].animate(a.rig, q)
       }

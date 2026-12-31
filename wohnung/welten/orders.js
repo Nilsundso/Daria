@@ -1,5 +1,5 @@
 // Compact save format. Runtime paths, rig transforms and reserved cells are always rebuilt.
-import { validDishes, isRecipe } from './meals.js'
+import { validDishes, isRecipe, baked } from './meals.js'
 export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
@@ -9,6 +9,7 @@ export const verbs = {
   sleep: ['Schlafen', 1],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
+  prepare: ['Backblech belegen', 3],
   serve: ['Servieren', 3],
   dine: ['Essen', 0],
   dance: ['Tanzen', 3],
@@ -23,10 +24,10 @@ export const verbs = {
 }
 // Leave two seconds at either end for sitting down and getting back up.
 export const filmLength = 20
-export const duration = (q) =>
-  q.key === 'film' ? filmLength + 4 : q.key === 'sleep' ? 14 : q.key === 'serve' ? 3.6 : 7
+const times = { film: filmLength + 4, sleep: 14, serve: 3.6, prepare: 5.2 }
+export const duration = (q) => times[q.key] ?? 7
 export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
-export const pairedOnly = (key) => ['hold', 'hug', 'dine', 'film', 'serve'].includes(key)
+export const pairedOnly = (key) => ['hold', 'hug', 'dine', 'film', 'serve', 'prepare'].includes(key)
 const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep'])
 const seats = new Set(['sit', 'read', 'play'])
 
@@ -60,7 +61,11 @@ function validTask(item, index, room) {
     )
   if (!Object.hasOwn(verbs, key) || goal !== undefined) return false
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
-  if (item.recipe !== undefined && (!isRecipe(item.recipe) || !together || key !== 'cook'))
+  if (key === 'prepare' && !baked(item.recipe)) return false
+  if (
+    item.recipe !== undefined &&
+    (!isRecipe(item.recipe) || !together || !['cook', 'prepare'].includes(key))
+  )
     return false
   if (together !== undefined && (together !== true || !(pairs.has(key) || pairedOnly(key))))
     return false

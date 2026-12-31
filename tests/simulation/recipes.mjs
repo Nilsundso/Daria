@@ -57,7 +57,7 @@ for (const dt of [-0.03, 0, NaN, Infinity]) {
   assert.equal(snapshot(), before)
 }
 select('gnocchi')
-wait(() => $('#now').dataset.phase === 'active')
+wait(() => $('#now').textContent === 'Kochen · Gnocchi vom Blech')
 ctx.step(2.23 - state().agenda[0][0].elapsed)
 assert.equal(drawer.position.z, 0.39)
 command('#life', 'Tagesablauf')
@@ -72,6 +72,39 @@ for (const [i, [key, { title }]] of entries.entries()) {
   select(key)
   const { agenda } = state()
   assert.ok(agenda.every((queue) => queue[0].recipe === key))
+  const baked = ['gnocchi', 'flatbread', 'sweetPotato', 'crumble'].includes(key)
+  assert.ok(agenda.every(([q]) => q.key === (baked ? 'prepare' : 'cook')))
+  let release = 0
+  if (baked) {
+    wait(() => $('#now').textContent === 'Backblech belegen · ' + title)
+    const advance = (to) => ctx.step(to - state().agenda[0][0].elapsed)
+    advance(0.86)
+    const positions = () =>
+      [0, 1].map((i) => scene.getObjectByName('Backform-' + i).getWorldPosition(new T.Vector3()))
+    const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8)
+    const work = scene.getObjectByName('Blech auf dem Herd')
+    assert.ok(work.visible && !coils.visible && drawer.position.z === 0)
+    work.traverse((o) => {
+      if (o.isMesh) o.geometry.addEventListener('dispose', () => release++)
+    })
+    for (const p of positions()) near(p.y, 1.135)
+    advance(1.75)
+    const [left, right] = positions()
+    assert.ok(left.y > 1.3)
+    near(right.y, 1.135)
+    advance(3.22)
+    const [first, second] = positions()
+    near(first.y, 1.1725)
+    assert.ok(second.y > 1.3)
+    advance(4.26)
+    for (const [j, p] of positions().entries()) {
+      near(p.y, 1.1725)
+      near(p.x, 5.528)
+      near(p.z, 5.349 + (j ? -1 : 1) * 0.171)
+    }
+    assert.equal(game.bond, i)
+    assert.equal(local.dinners || 0, i)
+  }
   wait(() => $('#now').textContent === 'Kochen · ' + title)
   ctx.step(2.1 - state().agenda[0][0].elapsed)
   for (const suffix of ['Zubereitung', 'Zutaten']) {
@@ -79,7 +112,9 @@ for (const [i, [key, { title }]] of entries.entries()) {
     assert.ok(food?.children.some((o) => o.isMesh))
   }
   assert.ok(state().agenda.every((queue) => queue[0].elapsed >= 2))
-  if (['gnocchi', 'flatbread', 'sweetPotato', 'crumble'].includes(key)) {
+  if (baked) {
+    assert.ok(release > 0)
+    assert.ok(!scene.getObjectByName('Backform-0'))
     const tray = scene.getObjectByName('Backblech')
     assert.ok(tray.visible && tray.parent === drawer)
     ctx.step(2.23 - state().agenda[0][0].elapsed)

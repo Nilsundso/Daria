@@ -37,6 +37,9 @@ export function routine(actors, items, events = {}) {
         // Reverse the entry blend or finish the exit already in progress.
         // Leave the next action intact, even when stopping a shared activity.
         item.cancelled = true
+        // Rewind preparation from the visible pose. Reflecting the
+        // clock halfway through would move a portion to the wrong side.
+        if (item.key === 'prepare') return true
         const exit =
           item.key === 'film'
             ? 1 - 2 / duration(item)
@@ -194,6 +197,16 @@ export function routine(actors, items, events = {}) {
         events.begin?.(a, q)
       }
       a.status = q.cancelled ? 'stop' : 'active'
+      if (q.cancelled && q.key === 'prepare') {
+        q.elapsed = Math.max(0, q.elapsed - 2 * dt)
+        q.progress = q.elapsed / duration(q)
+        if (!q.elapsed) {
+          a.queue.shift()
+          a.status = 'idle'
+          events.end?.(a, q)
+        }
+        continue
+      }
       q.elapsed = Math.min(duration(q), q.elapsed + dt)
       q.progress = q.elapsed / duration(q)
       if (!q.cancelled) events.perform?.(a, q, dt)
@@ -250,7 +263,8 @@ export function restoreAgenda(actors, room) {
       if (item.recipe) task.recipe = item.recipe
       // Older kitchens could place furniture in front of the drawer.
       // Finish their queued meal with the original hob animation.
-      if (a.i === 0 && baked(item.recipe) && !ovenClear(items)) task.hob = true
+      if (a.i === 0 && item.key === 'cook' && baked(item.recipe) && !ovenClear(items))
+        task.hob = true
       if (item.elapsed !== undefined) {
         task.started = true
         task.elapsed = item.elapsed

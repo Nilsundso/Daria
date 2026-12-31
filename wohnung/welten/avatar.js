@@ -600,7 +600,7 @@ export function avatar(person, style, marker = false) {
       sit = seated(act)
     const sleep = act === 'sleep',
       wave = act === 'wave',
-      reach = ['cook', 'water', 'wash', 'pet', 'drink', 'brush', 'eat'].includes(act)
+      reach = ['prepare', 'cook', 'water', 'wash', 'pet', 'drink', 'brush', 'eat'].includes(act)
     const blend = frame
       ? frame.weight
       : act === 'idle'

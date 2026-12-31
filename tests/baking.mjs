@@ -1,12 +1,104 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { baking, bakingPose } from '../wohnung/welten/baking.js'
+import { baking, bakingPose, loadDish, sheet } from '../wohnung/welten/baking.js'
 import { ovenClear } from '../wohnung/welten/plan.js'
-import { captureAgenda } from '../wohnung/welten/orders.js'
+import { captureAgenda, duration } from '../wohnung/welten/orders.js'
 import { routine, restoreAgenda } from '../wohnung/welten/routine.js'
 import { fresh, parse } from '../wohnung/welten/save.js'
 
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-8, x + ' ≠ ' + y)
+test('Beide Formen überqueren nacheinander den Blechrand und stehen ganz auf dem Backpapier', () => {
+  for (const i of [0, 1]) {
+    const side = i ? -1 : 1
+    let prev = loadDish(i, 0)
+    near(prev.y, 1.135)
+    for (let n = 1; n <= 1040; n++) {
+      const t = n / 1040
+      const dish = loadDish(i, t)
+      const { x, y, z, hold } = dish
+      assert.ok(Math.hypot(x - prev.x, y - prev.y, z - prev.z) < 0.005)
+      assert.ok(z * side <= prev.z * side + 1e-9)
+      const distance = Math.abs(z - sheet.z)
+      if (Math.abs(distance - 0.382) < 0.167) assert.ok(y > sheet.y + 0.043)
+      if (y > sheet.y + sheet.deck) {
+        near(hold, 1)
+        const other = loadDish(1 - i, t)
+        near(other.y, i ? sheet.y + sheet.deck : 1.135)
+      }
+      if (distance < 0.324) assert.ok(y >= sheet.y + sheet.deck - 1e-8)
+      prev = dish
+    }
+    near(prev.y, sheet.y + sheet.deck)
+    near(prev.x, sheet.x)
+    near(prev.z, sheet.z + side * sheet.offset)
+    near(prev.hold, 0)
+  }
+})
+
+test('Nur ein gemeinsames Ofenrezept mit identischer Zeit kann ein Blech belegen', () => {
+  const data = fresh()
+  const room = data.worlds.traum
+  const item = { key: 'prepare', recipe: 'gnocchi', together: true, elapsed: 1.81 }
+  const read = (a, b = a) => {
+    room.agenda = [[a], [b]]
+    return parse(JSON.stringify(data))
+  }
+  for (const recipe of ['gnocchi', 'crumble', 'flatbread', 'sweetPotato']) {
+    assert.doesNotThrow(() => read({ ...item, recipe }))
+  }
+  for (const patch of [
+    { recipe: 'pancakes' },
+    { recipe: undefined },
+    { together: undefined },
+    { elapsed: duration(item) },
+    { seat: 0 },
+    { animal: 'hippo' },
+  ]) {
+    assert.throws(() => read({ ...item, ...patch }))
+  }
+  for (const patch of [
+    { recipe: 'flatbread' },
+    { elapsed: 2 },
+    { key: 'cook' },
+    { stopping: true },
+  ]) {
+    assert.throws(() => read(item, { ...item, ...patch }))
+  }
+})
+
+test('Abbruch beim Belegen bewegt beide Formen zurück und erhält den nächsten Auftrag', () => {
+  for (const time of [0.09, 1.75, 2.54, 3.28, 4.89]) {
+    const { actors, data, room } = reload(0.1)
+    room.agenda = [0, 1].map(() => [
+      { key: 'prepare', recipe: 'gnocchi', together: true, elapsed: time },
+      { key: 'dance', together: true },
+    ])
+    restoreAgenda(actors, room)
+    const flow = routine(actors, () => [])
+    const pose = () => loadDish(1, actors[1].queue[0].progress)
+    const before = pose()
+    flow.cancel(actors[1].queue[0])
+    assert.deepEqual(pose(), before)
+    flow.advance(0.03)
+    const stopped = pose()
+    room.agenda = captureAgenda(actors)
+    assert.equal(room.agenda[1][0].stopping, true)
+    const restored = parse(JSON.stringify(data)).worlds.traum
+    restoreAgenda(actors, restored)
+    assert.deepEqual(pose(), stopped)
+    const events = []
+    const resuming = routine(actors, () => [], {
+      moment: (q) => events.push(q.key),
+      followUp: (q) => assert.notEqual(q.key, 'prepare'),
+    })
+    resuming.advance(3)
+    assert.ok(actors.every((a) => a.queue.length === 1 && a.queue[0].key === 'dance'))
+    assert.deepEqual(events, [])
+    resuming.advance(16)
+    assert.deepEqual(events, ['dance'])
+  }
+})
+
 test('Backwagen, Griff und beide Füße bleiben bei Vor- und Rücklauf synchron', () => {
   const p = [4.6, 0, 5.4, Math.PI / 2]
   for (const [scale, legs] of [
