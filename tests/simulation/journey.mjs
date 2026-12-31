@@ -16,6 +16,8 @@ const route = [
   'block',
   'traum',
   'block',
+  'traum',
+  'block',
 ]
 const names = { zuhause: 'Unser Zuhause', traum: 'Traumleben', block: 'Blockabenteuer' }
 if (process.argv[2] !== '--journey') {
@@ -55,6 +57,15 @@ if (process.argv[2] !== '--journey') {
   } = await import('./setup.mjs')
   const { step } = state
   let observed = state.observed
+  function cinemaFrame() {
+    const stand = scene.getObjectByName('Klappbildschirm')
+    assert.ok(stand && stand.position.z > 7.8)
+    const canvas = $('#cinema canvas')
+    assert.ok(
+      stand.getObjectsByProperty('isMesh', true).some((o) => o.material?.map?.image === canvas),
+    )
+    return canvas.getContext('2d').canvas.toBuffer('image/png').toString('base64')
+  }
   function bitePosition() {
     const piece = scene.getObjectByName('Bissen-0')
     assert.ok(piece.visible && piece.parent.visible)
@@ -267,6 +278,26 @@ if (process.argv[2] !== '--journey') {
     assert.equal(local.dishes, undefined)
     assert.ok(!scene.getObjectByName('Essen für zwei').visible)
     assert.equal($('#now').dataset.phase, 'idle')
+    assert.ok(ctx.interact('sofa'))
+    command('main', 'Kino zu zweit')
+    until(() => $('#now').textContent === 'Filmabend')
+    ctx.step(14.55)
+    command('#life', 'Pause')
+    observed = cinemaFrame()
+    assert.ok(ctx.save())
+    assert.equal(local.agenda[0][0].key, 'film')
+  } else if (step === 9) {
+    assert.equal(game.speed, 0)
+    assert.equal(game.worlds.traum.agenda[1][0].key, 'film')
+    assert.equal($('#cinema'), null)
+  } else if (step === 10) {
+    assert.equal(game.speed, 0)
+    assert.equal(game.bond, 4)
+    assert.ok(observed === cinemaFrame(), 'Geändertes Filmbild nach dem Weltenwechsel')
+    command('#life', 'Weiter')
+    until(() => game.bond === 5)
+    assert.ok(!scene.getObjectByName('Klappbildschirm') && !$('#cinema'))
+    observed = null
     key('F2')
     choose(all('main select')[1], 2)
     command('main', 'Spielstände')
@@ -275,14 +306,14 @@ if (process.argv[2] !== '--journey') {
     assert.equal(game.bond, 0)
     assert.equal(game.speed, 0)
     assert.equal(game.worlds.traum.agenda[0][0].key, 'hold')
-    assert.equal(parse(seen.get(prefix + 'backup')).bond, 4)
+    assert.equal(parse(seen.get(prefix + 'backup')).bond, 5)
     assert.equal(local.selected, 2)
     assert.equal(game.worlds.traum.quality, 0)
     assert.equal(parse(seen.get(prefix + 'backup')).worlds.traum.quality, 2)
   }
   let href = url.href
   if (step < route.length - 1 && step !== 5) {
-    if (step !== 8) {
+    if (step !== 10) {
       key('F2')
       command('.landscapes', names[route[step + 1]])
     }
@@ -293,7 +324,7 @@ if (process.argv[2] !== '--journey') {
     const before = seen.get(prefix + 'auto')
     for (const fn of listeners.get('pagehide')) fn()
     assert.equal(seen.get(prefix + 'auto'), before)
-    assert.equal(autosave().last, step === 8 ? 'block' : id)
+    assert.equal(autosave().last, step === 10 ? 'block' : id)
   } else if (step === 5) {
     const next = new URL(href)
     next.searchParams.delete('welt')

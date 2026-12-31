@@ -4,6 +4,7 @@ export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
   hug: ['Kuscheln', 4],
+  film: ['Filmabend', 3],
   hold: ['Händchen halten', 4],
   sleep: ['Schlafen', 1],
   eat: ['Snack essen', 0],
@@ -19,9 +20,12 @@ export const verbs = {
   wave: ['Winken', 4],
   drink: ['Trinken', 0],
 }
-export const duration = (q) => (q.key === 'sleep' ? 14 : 7)
-export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine'].includes(key)
-const pairs = new Set(['sit', 'cook', 'dine', 'dance', 'play', 'sleep', 'hold', 'hug'])
+// Leave two seconds at either end for sitting down and getting back up.
+export const filmLength = 20
+export const duration = (q) => (q.key === 'film' ? filmLength + 4 : q.key === 'sleep' ? 14 : 7)
+export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
+export const pairedOnly = (key) => ['hold', 'hug', 'dine', 'film'].includes(key)
+const pairs = new Set(['sit', 'cook', 'dine', 'dance', 'play', 'sleep', 'hold', 'hug', 'film'])
 const seats = new Set(['sit', 'read', 'play'])
 
 function encode(q) {
@@ -57,7 +61,7 @@ function validTask(item, index, room) {
   if (item.recipe !== undefined && (!isRecipe(item.recipe) || !together || key !== 'cook'))
     return false
   if (together !== undefined && (together !== true || !pairs.has(key))) return false
-  if ((key === 'hold' || key === 'hug' || key === 'dine') && !together) return false
+  if (pairedOnly(key) && !together) return false
   if (
     seat !== undefined &&
     (!seats.has(key) ||

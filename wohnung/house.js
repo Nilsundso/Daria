@@ -365,9 +365,10 @@ function salon(p) {
   box(media, 0, 1.819, 0.31, 2.53, 1.473, 0.11, ink, 0.048)
   for (const s of [-1, 1]) rod(media, [s * 0.85, 0.886, 0.38], [s * 0.73, 1.128, 0.311], 0.034, ink)
   const screen = box(media, 0, 1.82, 0.375, 2.429, 1.372, 0.021, art)
+  rooms[1].screen = screen
   moving(screen, () => {
-    screen.visible = state.tv
-    led.intensity = state.tv ? 4.7 : 1.324
+    screen.visible = state.tv || screen.material !== art
+    led.intensity = screen.visible ? 4.7 : 1.324
   })
   const speaker = group(media, 1.4, 0.899, 0.256, 0, 'spotify')
   box(speaker, 0, 0.159, 0, 0.411, 0.323, 0.32, ink, 0.052)

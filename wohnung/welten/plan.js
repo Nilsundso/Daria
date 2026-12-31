@@ -231,12 +231,18 @@ export function activity(key, i, where, layout = []) {
     case 'sit':
     case 'read':
     case 'hug':
+    case 'film':
     case 'play':
     case 'eat':
       at = pair(-3.4, 1, 0, 2.6, -Math.PI / 2)
       // Height is the cushion surface. The rig subtracts its own support
       // offset so legs of different lengths don't move the seat.
-      finish = [-2.85, 0.836, key === 'hug' ? 2.03 + i * 0.58 : 1.55 + i * 1.35, -Math.PI / 2]
+      finish = [
+        -2.85,
+        0.836,
+        key === 'hug' ? 2.03 + i * 0.58 : key === 'film' ? 1.89 + i * 0.8 : 1.55 + i * 1.35,
+        -Math.PI / 2,
+      ]
       break
     case 'sleep':
       at = pair(-3.2, -3.8, 1, 0, 0)
@@ -279,7 +285,7 @@ export function activity(key, i, where, layout = []) {
       at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
       break
   }
-  if (finish && ['sit', 'read', 'play', 'eat', 'hug', 'sleep'].includes(key)) {
+  if (finish && ['sit', 'read', 'play', 'eat', 'hug', 'film', 'sleep'].includes(key)) {
     const sleeping = key === 'sleep'
     const f = layout.find((o) => o.kind === (sleeping ? 14 : 12))
     if (f) {
@@ -287,7 +293,7 @@ export function activity(key, i, where, layout = []) {
         c = Math.cos(yaw),
         s = Math.sin(yaw)
       const place = (dx, dz) => [f.x + dx * c + dz * s, f.z - dx * s + dz * c]
-      const offset = sleeping ? 0.67 : key === 'hug' ? 0.295 : 0.68
+      const offset = sleeping ? 0.67 : key === 'hug' ? 0.295 : key === 'film' ? 0.4 : 0.68
       const [x, z] = place((i ? -1 : 1) * offset, sleeping ? -0.105 : -0.36)
       at = [
         ...place((i ? -1 : 1) * (sleeping ? 0.51 : 1.26), sleeping ? 2.06 : -1.08),

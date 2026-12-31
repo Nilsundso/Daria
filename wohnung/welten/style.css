@@ -267,6 +267,39 @@ main[data-panel='editor'] {
   min-height: 39px;
   border-radius: 13px;
 }
+#life button[hidden] {
+  display: none;
+}
+#cinema {
+  width: min(96vw, 150dvh, 1180px);
+  max-height: 98dvh;
+  background: #10182d;
+  color: #fff3dc;
+  border-radius: 12px;
+}
+#cinema::backdrop {
+  background: #091223e3;
+}
+#cinema canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#cinema div {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+  gap: 16px;
+}
+#cinema button {
+  color: inherit;
+  background: transparent;
+  min-height: 40px;
+}
+#cinema button:is(:hover, :focus-visible) {
+  background: #ffffff20;
+}
 #life canvas {
   position: static;
   flex: none;

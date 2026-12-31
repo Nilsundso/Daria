@@ -9,7 +9,8 @@ import { portrait } from './portrait.js'
 import { joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { routine, turn, restoreAgenda } from './routine.js'
-import { verbs, captureAgenda, seated } from './orders.js'
+import { verbs, captureAgenda, seated, pairedOnly, duration } from './orders.js'
+import { cinema } from './cinema.js'
 import { approach } from './seating.js'
 import { walkingPose } from './gait.js'
 import { bakingPose } from './baking.js'
@@ -18,12 +19,12 @@ import { activity, walkable, seatAction, catalog, clearSpot, ovenClear } from '.
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const targets = {
-  sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', 'tv'],
+  sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', '+film', 'tv'],
   bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
   fridge: ['Kühlschrank', 'eat', 'drink', 'cooking'],
   cooking: ['Küche', 'cook', '+cook', '+dine', 'cooking', 'date'],
   supper: ['Essen für zwei', '+dine', 'date', 'cooking'],
-  tv: ['Fernseher', 'tv', 'camp', '+sit'],
+  tv: ['Fernseher', '+film', 'tv', 'camp', '+sit'],
   music: ['Plattenspieler', 'music', 'spotify', '+dance', '+hold'],
   games: ['Spieletisch', 'games', 'boards', 'shelf', '+play'],
   plant: ['Gummibaum', 'water'],
@@ -33,7 +34,12 @@ const targets = {
   cow: ['Kühe', 'pet', 'cow', 'quiz'],
   hippo: ['Nilpferde', 'pet', 'hippo', 'quiz'],
 }
-const pairedLabel = (k) => (k === 'hold' ? verbs[k][0] : 'Zusammen ' + verbs[k][0].toLowerCase())
+const pairedLabel = (k) =>
+  k === 'film'
+    ? 'Kino zu zweit'
+    : k === 'hold'
+    ? verbs[k][0]
+    : 'Zusammen ' + verbs[k][0].toLowerCase()
 export function initLife(ctx) {
   const { mode, view, orbit, camera } = ctx
   const obstacles = () => local.furniture.concat(local.layout || [])
@@ -120,6 +126,7 @@ export function initLife(ctx) {
     game.speed = game.speed ? 0 : 1
     refreshBar()
   })
+  const project = cinema(bar, actors, obstacles, game, () => pause.click())
   bar.append(status)
   const tool = button($('#camera'), 'Figuren und Alltag', settings, 'people', false)
   function choose(i) {
@@ -199,6 +206,7 @@ export function initLife(ctx) {
       }
     })
     state.bath = false
+    project()
     drawKitchen(actors, local.people && !!local.dinners, atTable(local))
     refreshBar()
   }
@@ -309,6 +317,7 @@ export function initLife(ctx) {
       row.append(label)
       const stop = button(row, q.cancelled ? 'Wird beendet' : 'Abbrechen', () => {
         flow.cancel(q)
+        if (q.key === 'film' && q.started) project()
         settings()
         report()
       })
@@ -336,9 +345,8 @@ export function initLife(ctx) {
       main.append(supper)
       button(main, 'Zusammen essen', () => push('dine', true))
     }
-    for (const k of Object.keys(verbs))
-      if (k !== 'hold' && k !== 'hug' && k !== 'dine') button(main, verbs[k][0], () => push(k))
-    for (const k of ['hold', 'dance', 'cook', 'hug', 'play', 'sleep'])
+    for (const k of Object.keys(verbs)) if (!pairedOnly(k)) button(main, verbs[k][0], () => push(k))
+    for (const k of ['hold', 'dance', 'cook', 'film', 'hug', 'play', 'sleep'])
       button(main, pairedLabel(k), () => push(k, true))
   }
   function seat(id) {
@@ -473,14 +481,16 @@ export function initLife(ctx) {
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
     // Breathing, gaze and hand contacts share the saved action clock.
-    const poseTime = action === 'dine' || action === 'cook' ? q.elapsed : t
+    const poseTime = action === 'dine' || action === 'cook' || action === 'film' ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = action === 'cook' && a.i === 0 && baked(q.recipe) && !q.hob
     if (q?.started && q.finish && (oven || seated(action))) {
       const m = a.rig.dimensions
+      const seatingTime =
+        action === 'film' ? Math.min(0.5, q.elapsed / 7, (duration(q) - q.elapsed) / 7) : progress
       const frame = oven
         ? bakingPose(p, progress, m)
-        : approach(p, q.finish, progress, action === 'dine', m)
+        : approach(p, q.finish, seatingTime, action === 'dine', m)
       moveChair(a.i, frame.chair)
       root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
       root.rotation.y = frame.yaw
@@ -513,6 +523,7 @@ export function initLife(ctx) {
     for (const a of actors) animate(a, step, elapsed)
     drawKitchen(actors, !!local.dinners, atTable(local))
     const shared = actors[0].queue[0]
+    project(shared)
     if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
       const progress = Math.min(shared.progress, 1 - shared.progress)
       joinHands(

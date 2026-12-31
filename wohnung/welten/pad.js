@@ -24,8 +24,9 @@ export function gamepad(ctx) {
       vx = axis(2),
       vy = axis(3)
     const { orbit, camera, mode, view } = ctx
-    if (dialog.open) {
-      const list = [...dialog.querySelectorAll('button:not([disabled]),input,select')].filter(
+    const modal = dialog.open ? dialog : document.querySelector('#cinema[open]')
+    if (modal) {
+      const list = [...modal.querySelectorAll('button:not([disabled]),input,select')].filter(
         (o) => o.getClientRects().length,
       )
       const n = list.indexOf(document.activeElement)
@@ -34,7 +35,7 @@ export function gamepad(ctx) {
         if (edge(13) || edge(15)) list[(n + 1) % list.length].focus()
         if (edge(0)) list[n]?.click()
       }
-      if (edge(1)) dialog.close()
+      if (edge(1)) modal.close()
     } else if (!ctx.busy()) {
       if (edge(9)) ctx.chooser()
       else if (mode.walking) {

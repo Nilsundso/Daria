@@ -31,7 +31,14 @@ export function routine(actors, items, events = {}) {
         // Reverse the entry blend or finish the exit already in progress.
         // Leave the next action intact, even when stopping a shared activity.
         item.cancelled = true
-        const exit = baked(item.recipe) ? 0.5 : seated(item.key) ? 0.72 : 0.81
+        const exit =
+          item.key === 'film'
+            ? 1 - 2 / duration(item)
+            : baked(item.recipe)
+            ? 0.5
+            : seated(item.key)
+            ? 0.72
+            : 0.81
         item.elapsed = Math.max(item.elapsed, duration(item) - item.elapsed, duration(item) * exit)
         item.progress = item.elapsed / duration(item)
         return true

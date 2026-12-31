@@ -59,21 +59,32 @@ const create = document.createElement.bind(document)
 document.createElement = function (type) {
   const el = create(type)
   if (type === 'select') el.add = (o) => el.append(o)
-  if (type === 'canvas')
-    el.getContext = () => createCanvas(el.width || 1, el.height || 1).getContext('2d')
+  if (type === 'canvas') {
+    let surface
+    el.getContext = () => {
+      const w = Number(el.width) || 1,
+        h = Number(el.height) || 1
+      if (surface?.width !== w || surface?.height !== h) surface = createCanvas(w, h)
+      return surface.getContext('2d')
+    }
+  }
+  if (type === 'dialog') attachDialog(el)
   return el
 }
 const dialog = $('dialog')
-dialog.showModal = () => {
-  dialog.open = true
-  dialog.setAttribute('open', '')
+function attachDialog(el) {
+  el.showModal = () => {
+    el.open = true
+    el.setAttribute('open', '')
+  }
+  el.close = () => {
+    if (!el.open) return
+    el.open = false
+    el.removeAttribute('open')
+    el.dispatchEvent(new Event('close'))
+  }
 }
-dialog.close = () => {
-  if (!dialog.open) return
-  dialog.open = false
-  dialog.removeAttribute('open')
-  dialog.dispatchEvent(new Event('close'))
-}
+attachDialog(dialog)
 let frame,
   ms = 0
 globalThis.Renderer = class {
