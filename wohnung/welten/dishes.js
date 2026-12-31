@@ -332,6 +332,24 @@ export function morsel(parent, id, i) {
   return piece
 }
 
+export function ovenPortions(parent, id) {
+  const food = moving(group(parent, 0, 0.022, 0))
+  food.name = recipeTitle(id) + ' · Zubereitung'
+  for (const s of [-1, 1]) {
+    const half = group(food, 0.171 * s, 0, 0, s * 0.14)
+    if (id === 'crumble') {
+      cyl(half, 0, 0.035, 0, 0.103, 0.069, 0xb64329, 0.118)
+      ring(half, 0, 0.069, 0, 0.115, 0.007, milk)
+      half.position.y = 0.003
+      crumble(group(half, 0, 0.067, 0))
+    } else {
+      half.scale.setScalar(1.19)
+      dishes[id][3](half)
+    }
+  }
+  return food
+}
+
 // Separate ingredients for the pan and the cold station. Both use the
 // same key as the finished dishes, including when a save is reloaded.
 export function ingredients(parent, id, r, y, cold) {

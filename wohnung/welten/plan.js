@@ -115,6 +115,13 @@ export function fits(f, items, people = []) {
       !people.some((p) => inside(r, p[0], p[2], 0.25)),
   )
 }
+// The cooking waypoint is at the hob. Pulling the drawer out also
+// requires room for a pair of steps behind it and the full tray width.
+export function ovenClear(items) {
+  return !items.some((f) =>
+    footprint(f).some(([x, z, right, back]) => right > 3.81 && x < 5.16 && back > 4.84 && z < 5.87),
+  )
+}
 function blocksPassage(f, r, x, z) {
   return f.kind === 11
     ? inside(r, x, z, 0.18) && Math.abs(f.rot % 2 ? f.z - z : f.x - x) >= 0.59
@@ -361,6 +368,7 @@ export function placementCheck(items, kind) {
 
   return (draft, people = []) => {
     if (draft.kind !== kind || !fits(draft, items, people)) return 'Hier ist kein Platz.'
+    if (!ovenClear([draft])) return 'Bitte vor dem Backofen Platz zum Öffnen lassen.'
     const layout = items.concat(draft)
     seen.set(base)
     for (const r of footprint(draft))

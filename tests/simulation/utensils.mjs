@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import './geometry.mjs'
 import { activity } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
+import { bakingPose } from '../../wohnung/welten/baking.js'
 
 const { Vector3: V, MathUtils } = await import('three')
 const { rooms, group, scene } = await import('../../wohnung/model.js')
@@ -9,7 +10,7 @@ const { avatar } = await import('../../wohnung/welten/avatar.js')
 const { kitchen } = await import('../../wohnung/welten/kitchen.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const { sin, cos } = Math
-const counts = { stir: 0, mix: 0, turn: 0, plate: 0, mouth: 0, grip: 0 }
+const counts = { stir: 0, mix: 0, turn: 0, plate: 0, mouth: 0, grip: 0, oven: 0 }
 const worst = {}
 const location = (o) => o.getWorldPosition(new V())
 function contact(kind, actual, expected, context) {
@@ -32,6 +33,13 @@ for (const style of ['traum', 'zuhause']) {
   ]) {
     const context = [style, height, legs, build, shoulder].join(' ')
     for (let i = 0; i < 2; i++) rooms[i].furniture = group(scene)
+    const drawer = group(group(rooms[0].furniture, 5.697, 0, 5.349, -Math.PI / 2))
+    rooms[0].oven = {
+      drawer,
+      set(distance) {
+        drawer.position.z = distance
+      },
+    }
     const draw = kitchen({}, surface)
     const actors = game.avatars.map((p, i) => ({
       i,
@@ -43,8 +51,13 @@ for (const style of ['traum', 'zuhause']) {
       for (const { i, rig, queue } of actors) {
         const { at, finish } = activity(key, i)
         const m = rig.dimensions
+        const p = [at[0], 0, at[1], at[2]]
         const frame =
-          key === 'dine' ? approach([at[0], 0, at[1], at[2]], finish, progress, true, m) : null
+          key === 'dine'
+            ? approach(p, finish, progress, true, m)
+            : recipe === 'gnocchi' && i === 0
+            ? bakingPose(p, progress, m)
+            : null
         if (frame)
           rig.root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
         else rig.root.position.fromArray(finish)
@@ -102,6 +115,15 @@ for (const style of ['traum', 'zuhause']) {
         new V(5.419 + lift * 0.07, 1.249 + lift * 0.137, 5.27),
         context,
       )
+    }
+    for (let n = 0; n < 100; n++) {
+      pose('cook', (0.19 + n * 0.0062) * 7, 'gnocchi')
+      for (const hand of actors[0].rig.hands) {
+        const palm = hand.palm()
+        const grip = drawer.worldToLocal(palm.clone())
+        assert.ok(Math.abs(grip.x) < 0.4)
+        contact('oven', palm, drawer.localToWorld(new V(grip.x, 0.783, 0.566)), context)
+      }
     }
     for (const recipe of [undefined, 'pancakes', 'raspberry', 'gnocchi']) {
       for (const { i, rig } of actors) {

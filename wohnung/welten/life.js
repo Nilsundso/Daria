@@ -12,8 +12,9 @@ import { routine, turn, restoreAgenda } from './routine.js'
 import { verbs, captureAgenda, seated } from './orders.js'
 import { approach } from './seating.js'
 import { walkingPose } from './gait.js'
-import { storeDinner, eatDinner, atTable, recipeTitle } from './meals.js'
-import { activity, walkable, seatAction, catalog, clearSpot } from './plan.js'
+import { bakingPose } from './baking.js'
+import { storeDinner, eatDinner, atTable, recipeTitle, baked } from './meals.js'
+import { activity, walkable, seatAction, catalog, clearSpot, ovenClear } from './plan.js'
 
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const targets = {
@@ -204,6 +205,8 @@ export function initLife(ctx) {
   view.prepareRecipe = () =>
     local.people && !mode.editing ? (recipe) => push('cook', true, null, recipe) : null
   function push(key, both = false, where, recipe) {
+    if (baked(recipe) && !ovenClear(obstacles()))
+      return toast('Bitte zuerst die Fläche vor dem Backofen freiräumen.')
     if (key === 'dine' && dinnersLeft() < 1) return toast('Das Essen ist schon eingeplant.')
     const sync = both ? ++groupId : null
     const chosen = both ? actors : [actors[game.active]]
@@ -472,9 +475,12 @@ export function initLife(ctx) {
     // Breathing, gaze and hand contacts share the saved action clock.
     const poseTime = action === 'dine' || action === 'cook' ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
-    if (q?.started && q.finish && seated(action)) {
+    const oven = action === 'cook' && a.i === 0 && baked(q.recipe) && !q.hob
+    if (q?.started && q.finish && (oven || seated(action))) {
       const m = a.rig.dimensions
-      const frame = approach(p, q.finish, progress, action === 'dine', m)
+      const frame = oven
+        ? bakingPose(p, progress, m)
+        : approach(p, q.finish, progress, action === 'dine', m)
       moveChair(a.i, frame.chair)
       root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
       root.rotation.y = frame.yaw
@@ -536,7 +542,7 @@ export function initLife(ctx) {
   }
   ctx.cancelActions = clear
   ctx.step = (dt) => {
-    if (!local.people || mode.editing) return
+    if (!local.people || mode.editing || !Number.isFinite(dt) || dt <= 0) return
     if (!game.speed) return
     const step = dt * game.speed
     elapsed += step

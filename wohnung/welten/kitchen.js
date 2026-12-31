@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { plate, ingredients, morsel } from './dishes.js'
+import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
+import { baked } from './meals.js'
+import { baking } from './baking.js'
 import {
   ball,
   box,
@@ -138,7 +140,34 @@ function kitchenStep(parent, i) {
     legs.scale.y = Math.max(0.001, rise - 0.035)
   }
 }
+function ovenStation(recipe) {
+  const oven = rooms[0].oven
+  const root = group(oven.drawer, 0, 0.512, 0.175, 0, 'cooking')
+  root.name = 'Backblech'
+  box(root, 0, 0, 0, 0.787, 0.036, 0.524, 0x535666, 0.014)
+  box(root, 0, 0.018, 0, 0.726, 0.009, 0.465, 0xe4c49a, 0.004)
+  for (const s of [-1, 1]) {
+    box(root, 0, 0.021, s * 0.253, 0.776, 0.044, 0.022, 0x444757, 0.01)
+    box(root, s * 0.382, 0.021, 0, 0.022, 0.044, 0.5, 0x444757, 0.01)
+    rod(root, [s * 0.329, 0, 0.25], [s * 0.329, 0, 0.303], 0.016, 0x555361)
+  }
+  const food = ovenPortions(root, recipe)
+  finish(root)
+  const target = new V()
+  function animate(rig, q) {
+    const { grip, heat, distance, handleX } = baking(q.progress)
+    oven.set(distance, true, heat)
+    food.scale.y = 0.8 + 0.2 * mix(q.progress, 0.436, 0.564)
+    rig.head.rotation.x -= 0.24 * grip
+    for (const hand of rig.hands) {
+      target.set(handleX, 0.783, T.MathUtils.clamp(hand.shoulder().z, 5.013, 5.685))
+      hand.reach(target, grip)
+    }
+  }
+  return { root, recipe, animate }
+}
 function worktop(i, recipe) {
+  if (i === 0 && baked(recipe)) return ovenStation(recipe)
   const salad = i === 1,
     pos = salad ? new V(3.77, 1.094, 3.54) : new V(5.565, 1.132, 5.336)
   const pan = !salad && recipe === 'pancakes'
@@ -331,9 +360,14 @@ export function kitchen(mode, surface) {
     for (const a of actors) {
       const q = a.queue[0]
       const cooking = !!q?.started && q.key === 'cook' && q.progress > 0.03 && q.progress < 0.97
-      if (a.i === 0) show(mode.pot, !cooking)
+      if (a.i === 0) {
+        show(mode.pot, !cooking)
+        if (!cooking || !baked(q.recipe) || q.hob) rooms[0].oven?.set(0, false, 0)
+      }
       if (cooking) {
-        stations[a.i] = station(stations[a.i], q.recipe, (id) => worktop(a.i, id))
+        stations[a.i] = station(stations[a.i], q.hob ? undefined : q.recipe, (id) =>
+          worktop(a.i, id),
+        )
         stations[a.i].animate(a.rig, q)
       }
       show(stations[a.i]?.root, cooking)

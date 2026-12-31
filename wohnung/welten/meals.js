@@ -1,6 +1,7 @@
 import { recipeBook } from '../ideas.js'
 
 const capacity = 99999
+export const baked = (id) => ['gnocchi', 'flatbread', 'sweetPotato', 'crumble'].includes(id)
 export const isRecipe = (id) => typeof id === 'string' && Object.hasOwn(recipeBook, id)
 export const recipeTitle = (id) => (isRecipe(id) ? recipeBook[id].title : '')
 export const atTable = (room, index = 0) => room.dishes?.[index]

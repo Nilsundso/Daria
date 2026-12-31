@@ -95,6 +95,7 @@ test('Passende Möbel dürfen weder Türen noch Aktionsplätze versperren', () =
     [post(5, -3.25, -3.9), /Bett/],
     [post(5, 1.4, -9.2), /Waschbecken/],
     [post(5, -1.42, 5.1), /Esstisch/],
+    [post(5, 3.98, 5.3), /Backofen/],
   ]) {
     assert.ok(fits(f, []))
     assert.match(placementCheck([], f.kind)(f), text)

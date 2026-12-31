@@ -1,7 +1,8 @@
-import { walkingGrid, activity, seatAction } from './plan.js'
+import { walkingGrid, activity, seatAction, ovenClear } from './plan.js'
 import { duration, seated } from './orders.js'
 import { planWalks } from './walking.js'
 import { route } from './gait.js'
+import { baked } from './meals.js'
 export { turn } from './gait.js'
 
 const point = (path, i) => path[Math.min(path.length - 1, i)]
@@ -30,7 +31,7 @@ export function routine(actors, items, events = {}) {
         // Reverse the entry blend or finish the exit already in progress.
         // Leave the next action intact, even when stopping a shared activity.
         item.cancelled = true
-        const exit = seated(item.key) ? 0.72 : 0.81
+        const exit = baked(item.recipe) ? 0.5 : seated(item.key) ? 0.72 : 0.81
         item.elapsed = Math.max(item.elapsed, duration(item) - item.elapsed, duration(item) * exit)
         item.progress = item.elapsed / duration(item)
         return true
@@ -221,6 +222,9 @@ export function restoreAgenda(actors, room) {
       } else task = activity(item.key, a.i, item.animal, room.layout)
       if (item.together) task.sync = ++order
       if (item.recipe) task.recipe = item.recipe
+      // Older kitchens could place furniture in front of the drawer.
+      // Finish their queued meal with the original hob animation.
+      if (a.i === 0 && baked(item.recipe) && !ovenClear(items)) task.hob = true
       if (item.elapsed !== undefined) {
         task.started = true
         task.elapsed = item.elapsed

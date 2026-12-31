@@ -533,10 +533,16 @@ function bedroom(p) {
 }
 function kitchen(p) {
   // Cabinets run around three sides, stopping at the open passage.
-  function unit(x, z, w, a) {
+  function unit(x, z, w, a, builtIn = false) {
     const u = group(p, x, 0, z, a)
-    box(u, 0, 0.512, 0, w, 0.959, 0.892, cream, 0.044)
     box(u, 0, 1.032, 0, w + 0.006, 0.114, 0.947, honey, 0.027)
+    if (builtIn) {
+      box(u, 0, 0.082, 0, w, 0.098, 0.892, cream, 0.018)
+      for (const s of [-1, 1])
+        box(u, s * (w / 2 - 0.022), 0.54, 0, 0.044, 0.85, 0.892, cream, 0.013)
+      return u
+    }
+    box(u, 0, 0.512, 0, w, 0.959, 0.892, cream, 0.044)
     box(u, 0, 0.561, 0.46, w - 0.042, 0.804, 0.048, milk, 0.019)
     box(u, w * 0.198, 0.862, 0.512, w * 0.368, 0.03, 0.041, ash)
     return u
@@ -566,13 +572,52 @@ function kitchen(p) {
   }
   heart(fridge, 0.224, 1.184, 0.656, 0.134)
   for (let i = 0; i < 3; i++) unit(3.616 + i * 0.705, 3.278, 0.704, 0)
-  for (let i = 0; i < 4; i++) unit(5.713, 3.374 + 0.985 * i, 0.984, -pi / 2)
+  for (let i = 0; i < 4; i++) unit(5.713, 3.374 + 0.985 * i, 0.984, -pi / 2, i === 2)
   for (let i = 0; i < 4; i++) unit(2.624 + i * 0.894, 7.218, 0.893, pi)
   for (let i = 0; i < 3; i++) unit(2.529, 4.862 + 0.638 * i, 0.637, pi / 2)
   const oven = group(p, 5.697, 0, 5.349, -pi / 2, 'cooking')
-  box(oven, 0, 0.56, 0.497, 0.951, 0.866, 0.067, ink, 0.027)
-  box(oven, 0, 0.487, 0.537, 0.819, 0.536, 0.017, 0x403841)
-  box(oven, 0, 0.783, 0.566, 0.8, 0.046, 0.054, ash)
+  // A pull-out oven. Keep the controls fixed above the glazed front.
+  box(oven, 0, 0.907, 0.497, 0.951, 0.172, 0.067, ink, 0.02)
+  box(oven, 0, 0.491, -0.25, 0.913, 0.73, 0.053, ink, 0.012)
+  for (const s of [-1, 1]) {
+    box(oven, s * 0.44, 0.474, 0.108, 0.046, 0.68, 0.728, ink, 0.011)
+    box(oven, 0, 0.474 + s * 0.322, 0.108, 0.88, 0.04, 0.728, ink, 0.009)
+    for (let n = 0; n < 3; n++)
+      box(oven, s * 0.406, 0.321 + n * 0.134, 0.099, 0.025, 0.017, 0.665, ash, 0.006)
+  }
+  const drawer = moving(group(oven))
+  drawer.name = 'Backwagen'
+  for (const s of [-1, 1]) box(drawer, s * 0.438, 0.477, 0.497, 0.075, 0.697, 0.067, ink, 0.014)
+  box(drawer, 0, 0.172, 0.497, 0.827, 0.089, 0.067, ink, 0.009)
+  box(drawer, 0, 0.786, 0.497, 0.827, 0.069, 0.067, ink, 0.008)
+  const ovenPane = moving(box(drawer, 0, 0.485, 0.537, 0.819, 0.54, 0.017, 0x403841))
+  box(drawer, 0, 0.783, 0.566, 0.8, 0.046, 0.054, ash, 0.013)
+  const coils = moving(group(oven))
+  const amber = glow(0xff9a47)
+  for (const s of [-1, 1])
+    for (let n = 0; n < 4; n++) cyl(coils, 0.2 * s, 0.747, -0.119 + n * 0.135, 0.031, 0.018, amber)
+  box(coils, 0, 0.883, 0.536, 0.18, 0.019, 0.008, amber)
+  coils.visible = false
+  const glass = new T.MeshStandardMaterial({
+    color: 0x855840,
+    roughness: 0.26,
+    transparent: true,
+    opacity: 0.27,
+    depthWrite: false,
+  })
+  const shut = ovenPane.material
+  rooms[0].oven = {
+    drawer,
+    coils,
+    set(distance, active, heat) {
+      if (!active && ovenPane.material === shut) return
+      drawer.position.z = distance
+      coils.visible = heat > 0
+      ovenPane.material = active ? glass : shut
+      glass.emissive.setHex(0xff7726).multiplyScalar(heat * 0.75)
+      amber.color.setHex(0xffa148).multiplyScalar(0.45 + heat)
+    },
+  }
   for (const x of [-0.311, 0.311]) ball(oven, x, 0.896, 0.55, 0.067, 0.067, 0.039, honey)
   box(oven, 0, 1.094, 0, 0.935, 0.032, 0.729, ink)
   for (const a of [-1, 1])

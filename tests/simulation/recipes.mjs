@@ -3,7 +3,7 @@ import { recipeBook } from '../../wohnung/ideas.js'
 process.argv[2] ??= 'traum'
 const { ctx, command, game, local, dialog, $, all, id, scene, seen, prefix, parse, T } =
   await import('./setup.mjs')
-const { pick } = await import('../../wohnung/model.js')
+const { pick, rooms } = await import('../../wohnung/model.js')
 const state = () => {
   assert.ok(ctx.save())
   return parse(seen.get(prefix + 'auto')).worlds[id]
@@ -49,17 +49,55 @@ assert.equal(local.dinners, undefined)
 assert.equal(local.dishes, undefined)
 
 const entries = Object.entries(recipeBook)
+const { drawer, coils } = rooms[0].oven
+const snapshot = () => JSON.stringify([game.minutes, game.needs, game.bond, state().agenda])
+const before = snapshot()
+for (const dt of [-0.03, 0, NaN, Infinity]) {
+  ctx.step(dt)
+  assert.equal(snapshot(), before)
+}
+select('gnocchi')
+wait(() => $('#now').dataset.phase === 'active')
+ctx.step(2.23 - state().agenda[0][0].elapsed)
+assert.equal(drawer.position.z, 0.39)
+command('#life', 'Tagesablauf')
+command('.routine', '1. Kochen · Gnocchi vom Blech abbrechen')
+dialog.close()
+ctx.step(0.01)
+assert.equal(drawer.position.z, 0.39)
+wait(() => $('#now').dataset.phase === 'idle')
+assert.equal(drawer.position.z, 0)
+assert.ok(!coils.visible && !local.dinners && !game.bond)
 for (const [i, [key, { title }]] of entries.entries()) {
   select(key)
   const { agenda } = state()
   assert.ok(agenda.every((queue) => queue[0].recipe === key))
   wait(() => $('#now').textContent === 'Kochen · ' + title)
-  ctx.step(2.1)
+  ctx.step(2.1 - state().agenda[0][0].elapsed)
   for (const suffix of ['Zubereitung', 'Zutaten']) {
     const food = scene.getObjectByName(title + ' · ' + suffix)
     assert.ok(food?.children.some((o) => o.isMesh))
   }
   assert.ok(state().agenda.every((queue) => queue[0].elapsed >= 2))
+  if (['gnocchi', 'flatbread', 'sweetPotato', 'crumble'].includes(key)) {
+    const tray = scene.getObjectByName('Backblech')
+    assert.ok(tray.visible && tray.parent === drawer)
+    ctx.step(2.23 - state().agenda[0][0].elapsed)
+    assert.equal(drawer.position.z, 0.39)
+    assert.ok(!coils.visible)
+    const first = tray.getWorldPosition(new T.Vector3())
+    command('#life', 'Pause')
+    ctx.step(2)
+    assert.equal(drawer.position.z, 0.39)
+    command('#life', 'Weiter')
+    ctx.step(3.5 - state().agenda[0][0].elapsed)
+    assert.equal(drawer.position.z, 0)
+    assert.ok(coils.visible)
+    assert.ok(Math.abs(tray.getWorldPosition(new T.Vector3()).distanceTo(first) - 0.39) < 1e-6)
+    ctx.step(1.27)
+    assert.equal(drawer.position.z, 0.39)
+    assert.ok(!coils.visible)
+  }
   if (key === 'pancakes') {
     const cake = scene.getObjectByName(title + ' · Zubereitung')
     assert.ok(scene.getObjectByName('Pfannenwender').visible)
@@ -72,6 +110,7 @@ for (const [i, [key, { title }]] of entries.entries()) {
     assert.equal(cake.rotation.z, -Math.PI)
   }
   wait(() => game.bond === i + 1)
+  assert.ok(!coils.visible && drawer.position.z === 0)
   assert.equal(state().dishes[i], key)
   assert.equal(local.dinners, i + 1)
 }
