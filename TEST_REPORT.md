@@ -44,6 +44,7 @@ do
   node tests/simulation/recipes.mjs "$id" || exit 1
   node tests/simulation/cinema.mjs "$id" || exit 1
   node tests/simulation/serving.mjs "$id" || exit 1
+  node tests/simulation/closeups.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -247,3 +248,18 @@ Stand `68577353`. Die vorherige Einschränkung beim Herausheben ist behoben. Die
 - Je Wohnung wurden fünf pausierte Stände in einem neuen Prozess geöffnet. Beide Formen, das Blech beim Absenken und beim Herausheben sowie die Teller auf dem Weg und beim Abstellen hatten dieselben Koordinaten wie vor der Pause. Auch ein Abbruch beim Herausheben hat den Ofen geschlossen und keine Mahlzeit erzeugt.
 - Die vier Ofenrezepte wurden in Klassik und Traumleben auf die Rückkehr zur Herdposition, Bräunung, unveränderte Farbe nach dem Herausnehmen und ausbleibende vorzeitige Gutschrift geprüft. Nach einer Korrektur an der Keramik wurden alle 62 Logiktests und beide vollständigen Rezeptfolgen mit einer zusätzlichen Farbprüfung für die unteren Bereiche wiederholt.
 - Die [Modellansicht des Crumbles](docs/welten/crumble.jpg) ist ein Software-Rendering. Die neuen Playwright-Prüfpunkte für Herausheben und Abstellen bleiben wie die übrigen Browserprüfungen offen. Der Chromium-Starter brach vor dem Seitenaufruf mit Code 127 ab. Die sieben Python-Dateien bestanden die Syntaxprüfung.
+
+## 31. Dezember 2026 · Anrichten, Kameras und Wiederaufnahme
+
+Geprüfter Code auf dem Entwicklungsbranch ist `ecee72987c1ff97d8dd1230bd5ad7bdecfc552d2`. Alle 66 Logiktests und alle 21 zusätzlichen Aufrufe im Abschnitt „Wiederholung“ bestanden. Die abschließend erweiterte Prüfung des pausierten Gießens lief noch einmal in beiden Wohnungen.
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Anrichten | `tests/portion.mjs` prüft die getrennten Wege beider Werkzeuge, den Gießstrahl über dem eigenen Gefäß, den Stand auf der Stufe, die Höhe über der Arbeitsfläche und die Übernahme beim Losgehen. Ungültige Kombinationen aus Auftrag, Paar, Rezept und Zeit wurden zurückgewiesen. Ein Abbruch in der vollen Warteschlange erhielt sieben Folgeaktionen und die schon vorhandene Mahlzeit. |
+| Zwölf Rezepte und Suppe | In beiden Wohnwelten gelangten je 24 Rezeptportionen auf das Geschirr und anschließend in der richtigen Reihenfolge zum Essen. Bei der Suppe sank der Topfinhalt während des Schöpfens. Beide Schüsseln wurden zeitversetzt gefüllt. Vor Abschluss war kein neues Essen im Vorrat. Die Geometriepuffer der Station wurden freigegeben. |
+| Handkontakte | Bei sieben Körpervarianten in beiden Wohnungen wurden 11.480 Kontakte an Kellen und Hebern, 2.744 beim Aufnehmen und 1.152 beim Servieren gemessen. Bei den Werkzeugen lag die größte gemessene Abweichung unter 0,00001 Metern. Diese Messung prüft die Lage der Griffe. Sie sagt nichts über die endgültige Bildwirkung aus. |
+| Neuladen | `serving.mjs` öffnete je Wohnung sieben pausierte Stände in getrennten Prozessen, darunter beim Abheben der Gnocchi und beim Aufnehmen der Teller. Die beobachteten Koordinaten stimmten überein. Abbruch beim Anrichten gab keine Mahlzeit. `closeups.mjs` lud zusätzlich bei 3,32 Sekunden neu. Topfinhalt, beide Portionen, Kellen und Gießstrahlen hatten dieselben Transformationen. Kameraziel und Zoom blieben erhalten. Nach dem Fortsetzen wurde genau eine Mahlzeit gezählt. |
+| Nahansichten | Bei 1365 × 768, 390 × 844, 844 × 390 und 320 × 568 wurden 112 Ziele in die simulierte Ansicht projiziert und über die echte Objektauswahl getroffen. Die Prüfung umfasst beide Herdplätze, Kellen, Topf, Backblech und beide Gedecke. Drehung des Geräts wurde als Größenänderung simuliert. Abbruch der Kamerafahrt, Sofortansicht bei reduzierter Bewegung, Zoom und Rückkehr zur Übersicht bestanden. |
+| Bestand | Alle 640 Ausgangspfade sind vorhanden. Die Objektkennungen der 365 Kalenderbilder, 58 Vorderseiten, 58 Rückseiten, des Rückenatlas, der sieben Regalmodule und sechs lokalen Musikdateien stimmen mit dem Sicherungsbranch überein. Die drei Szenen prüften insgesamt 174 Entnahmen und Rückgaben. |
+
+[Schöpfen](docs/welten/schoepfen.jpg) und [Gnocchi](docs/welten/anrichten.jpg) sind freigestellte Software-Renderings der eigenen Modelle. Für das tatsächliche Browserbild wurden Prüfpunkte in `tests/worlds.py` ergänzt. Der erneut angestoßene Start scheiterte mit Code 127 vor dem Seitenaufruf. Der Chromium-Starter fand `/usr/lib/chromium/chromium` nicht. Die Syntaxprüfung der sieben Python-Dateien bestand. Sichtprüfung mit WebGL 2, Überlagerungen durch die Bedienelemente, Touch, Ton und Bildrate sind offen.

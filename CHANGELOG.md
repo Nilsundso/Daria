@@ -70,3 +70,8 @@
 
 - `68577353` ergänzt das Herausheben des gebräunten Gerichts und das Abstellen auf dem Herd in beiden Wohnungen. Nur die Oberseite der Speisen bekommt Farbe. Töpfe, Keramik und Metallgriffe behalten ihre Farben. Siehe [Apfel-Zimt-Crumble](docs/welten/crumble.jpg).
 - Der Rückweg wird aus der gespeicherten Spielzeit rekonstruiert. Laufende Backaufträge aus älteren Spielständen behalten ihren bisherigen Ablauf. Die Vorratsbuchung erfolgt auch nach mehreren Unterbrechungen nur einmal.
+
+## 31. Dezember 2026 · Anrichten und Nahansichten
+
+- `3f9a6148` ergänzt in beiden Wohnungen das Anrichten für die zwölf Rezepte und die gemeinsame Suppe. Das Geschirr wird gefüllt, angehoben und bei freiem Tisch dorthin getragen. Die neue Aktion belegt dieselben Plätze im Tagesablauf und zählt vor ihrem Abschluss keine Mahlzeit.
+- `ecee7298` ergänzt Nahansichten am Herd, am Backofen und am Esstisch. Sie sind über **Kamerawinkel** erreichbar. Die bisherige Kameraführung bleibt die Vorgabe. Die [Anleitung](docs/welten/SPIELEN.md) zeigt das Schöpfen und Anrichten.

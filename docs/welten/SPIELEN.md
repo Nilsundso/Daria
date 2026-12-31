@@ -46,6 +46,8 @@ Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn 
 
 ### Kochen und zusammen essen
 
+Über **Kamerawinkel** kommst du direkt zu **Herd von oben**, **Backofen von der Seite** und **Esstisch aus der Nähe**. Mit den Figuren kannst du die passenden Ansichten auch am Herd und am servierten Essen auswählen. Ziehen oder Zoomen gibt dir die freie Steuerung zurück. Mit **0** geht es zur Übersicht.
+
 Tippe in **Traumleben** auf den Herd und dann auf **Rezept auswählen**. In der klassischen Wohnung blendest du vorher die Figuren ein. Wähle eine Kategorie, öffne das Rezept und tippe auf **Dieses Rezept zusammen kochen**. Du kannst auch über **Kochideen** oder **Überrasch uns** zur passenden Rezeptseite kommen. Auf der Insel und bei ausgeblendeten Figuren kannst du weiterhin alle Rezepte lesen.
 
 ![Die zwölf Gerichte in der Reihenfolge der Kochideen, Software-Rendering](rezepte.jpg)
@@ -75,6 +77,14 @@ Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
 ![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
+
+Nach dem gemeinsamen Kochen oder Backen beginnt **Anrichten** automatisch. Bei der Suppe tauchen beide ihre Kelle in den Topf und füllen die Schüsseln leicht zeitversetzt. Mit **Pause** könnt ihr die Bewegung anhalten und später sogar mitten im Gießen weitermachen.
+
+![Die beiden Kellen beim Schöpfen und Eingießen, freigestellte Modellansichten](schoepfen.jpg)
+
+Bei den Gnocchi heben beide ihre Portion aus der Form und setzen sie auf den Teller. Beim Crumble kommt das ganze Förmchen mit. Ein Abbruch während **Anrichten** lässt das Essen am Tisch und schon fertige Mahlzeiten im Vorrat unangetastet. Das gerade zubereitete Gericht wird dann verworfen.
+
+![Die Gnocchi kommen vom Blech auf die Teller, freigestellte Modellansichten](anrichten.jpg)
 
 Ist der Esstisch frei, tragen beide Figuren je eine Portion dorthin und stellen sie ab. Du kannst unterwegs pausieren und später weiterspielen. Wenn du **Servieren** abbrichst, wartet das fertige Gericht auf dem Tisch. Steht dort schon eine Mahlzeit, reiht sich die neue im Vorrat dahinter ein.
 
