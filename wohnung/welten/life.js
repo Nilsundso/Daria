@@ -469,6 +469,8 @@ export function initLife(ctx) {
       root = a.rig.root
     const action = q?.started ? q.key : 'idle'
     const progress = q?.progress || 0
+    // Breathing, gaze and hand contacts share the saved action clock.
+    const poseTime = action === 'dine' || action === 'cook' ? q.elapsed : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     if (q?.started && q.finish && seated(action)) {
       const m = a.rig.dimensions
@@ -476,7 +478,7 @@ export function initLife(ctx) {
       moveChair(a.i, frame.chair)
       root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
       root.rotation.y = frame.yaw
-      a.rig.pose(t, dt, 0, action, progress, frame)
+      a.rig.pose(poseTime, dt, 0, action, progress, frame)
       return
     }
     moveChair(a.i)
@@ -498,7 +500,7 @@ export function initLife(ctx) {
     }
     if (dt) root.rotation.y += turn(root.rotation.y, yaw) * (1 - Math.exp(-dt * 13))
     else root.rotation.y = yaw
-    a.rig.pose(t, dt, 0, action, progress)
+    a.rig.pose(poseTime, dt, 0, action, progress)
   }
   let elapsed = 0
   function drawActors(step) {

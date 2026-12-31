@@ -1,26 +1,9 @@
 // Exercise Three.js world transforms rather than a screenshot of a single frame.
 import assert from 'node:assert/strict'
-import { registerHooks, createRequire } from 'node:module'
+import './geometry.mjs'
 import { activity, seatAction } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
 import { route, walkingPose } from '../../wohnung/welten/gait.js'
-const { createCanvas } = createRequire(import.meta.url)('@napi-rs/canvas')
-globalThis.document = {
-  createElement: (tag) => {
-    assert.equal(tag, 'canvas')
-    return createCanvas(1, 1)
-  },
-}
-registerHooks({
-  resolve(id, context, next) {
-    return id === 'three'
-      ? {
-          shortCircuit: true,
-          url: new URL('../../wohnung/vendor/three.module.min.js', import.meta.url).href,
-        }
-      : next(id, context)
-  },
-})
 const { avatar } = await import('../../wohnung/welten/avatar.js')
 const { joinHands } = await import('../../wohnung/welten/contacts.js')
 const { game } = await import('../../wohnung/welten/save.js')
@@ -31,8 +14,28 @@ const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
 let holds = 0,
   steps = 0,
   seats = 0,
-  curves = 0
+  curves = 0,
+  garments = 0
 for (const style of ['traum', 'zuhause']) {
+  for (const skirt of [true, false]) {
+    for (let cut = 0; cut < 5; cut++) {
+      const person = structuredClone(game.avatars[0])
+      Object.assign(person.clothes[person.outfit], { skirt, cut })
+      const rig = avatar(person, style)
+      const meshes = rig.torso.children.filter((c) => c.isMesh)
+      assert.ok(meshes.length > 0)
+      for (const mesh of meshes) {
+        mesh.geometry.computeBoundingBox()
+        const { min, max } = mesh.geometry.boundingBox
+        assert.ok(
+          min.z > -0.24 && max.z < 0.24,
+          style + ' ' + cut + ' ' + skirt + ' ' + min.z + ' ' + max.z,
+        )
+      }
+      rig.dispose()
+      garments++
+    }
+  }
   for (const shapes of [
     [{}, {}],
     [
@@ -159,6 +162,6 @@ for (const style of ['traum', 'zuhause']) {
   }
 }
 console.log(
-  { holds, steps, seats, curves },
+  { holds, steps, seats, curves, garments },
   'Hand positions, release, level planted soles and seat contacts OK',
 )

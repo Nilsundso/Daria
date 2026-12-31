@@ -310,6 +310,28 @@ export function plate(parent, id) {
   }
 }
 
+// The bite travels in utensil coordinates. Local Z is the upward face of
+// the spoon. The rim and the fork tines remain visible under the food.
+export function morsel(parent, id, i) {
+  const piece = moving(group(parent, 0, -0.013, 0.018))
+  piece.name = 'Bissen-' + i
+  const [, base, toppings] = dishes[id] || ['bowl', 0xdc752e, [0xf5c371, pine]]
+  if (id === 'lemon' || id === 'peanut') {
+    for (let n = 0; n < 3; n++) ring(piece, 0, n * 0.009, 0, 0.015, 0.0045, n === 1 ? crust : base)
+    ball(piece, 0.009, 0.006, 0.014, 0.006, 0.01, 0.004, herb)
+  } else if (id === 'pancakes' || id === 'wraps' || id === 'flatbread') {
+    box(piece, 0, 0.004, 0, 0.04, 0.034, 0.018, base, 0.006)
+    box(piece, 0, 0.004, 0.012, 0.039, 0.033, 0.007, toast, 0.003)
+    ball(piece, 0.009, 0, 0.019, 0.009, 0.01, 0.007, id === 'pancakes' ? berry : toppings[0])
+  } else {
+    ball(piece, 0, 0.005, 0, 0.022, 0.023, 0.013, base)
+    for (const s of [-1, 1])
+      ball(piece, 0.008 * s, 0.007 * s, 0.011, 0.008, 0.009, 0.006, toppings[s < 0 ? 0 : 1])
+  }
+  piece.visible = false
+  return piece
+}
+
 // Separate ingredients for the pan and the cold station. Both use the
 // same key as the finished dishes, including when a save is reloaded.
 export function ingredients(parent, id, r, y, cold) {

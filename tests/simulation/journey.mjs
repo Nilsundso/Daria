@@ -5,7 +5,18 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 
-const route = ['zuhause', 'traum', 'block', 'traum', 'block', 'zuhause', 'traum', 'block']
+const route = [
+  'zuhause',
+  'traum',
+  'block',
+  'traum',
+  'block',
+  'zuhause',
+  'traum',
+  'block',
+  'traum',
+  'block',
+]
 const names = { zuhause: 'Unser Zuhause', traum: 'Traumleben', block: 'Blockabenteuer' }
 if (process.argv[2] !== '--journey') {
   let snapshot = { href: 'http://localhost/Daria/?test=1#focus', values: [['fav:Probe', '1']] }
@@ -43,6 +54,12 @@ if (process.argv[2] !== '--journey') {
     T,
   } = await import('./setup.mjs')
   const { step } = state
+  let observed = state.observed
+  function bitePosition() {
+    const piece = scene.getObjectByName('Bissen-0')
+    assert.ok(piece.visible && piece.parent.visible)
+    return piece.getWorldPosition(new T.Vector3()).toArray()
+  }
   const choose = (el, idx) => {
     el.selectedIndex = idx
     el.onchange()
@@ -227,6 +244,24 @@ if (process.argv[2] !== '--journey') {
     assert.ok(scene.getObjectByName('Essen für zwei').visible)
     until(() => game.bond === 3)
     until(() => $('#now').textContent === 'Essen · Gnocchi vom Blech')
+    assert.ok(ctx.save())
+    const time = 7 * (0.28 + 0.138 * 0.445)
+    ctx.step((time - local.agenda[0][0].elapsed) / game.speed)
+    command('#life', 'Pause')
+    observed = bitePosition()
+    render(8)
+    assert.deepEqual(bitePosition(), observed)
+  } else if (step === 7) {
+    assert.equal(game.bond, 3)
+    assert.equal(game.speed, 0)
+    assert.equal(game.worlds.traum.agenda[0][0].key, 'dine')
+    assert.equal(local.dishes, undefined)
+  } else if (step === 8) {
+    assert.equal(game.speed, 0)
+    assert.equal(game.bond, 3)
+    assert.equal(local.dinners, 1)
+    assert.ok(new T.Vector3(...observed).distanceTo(new T.Vector3(...bitePosition())) < 1e-6)
+    command('#life', 'Weiter')
     until(() => game.bond === 4)
     assert.equal(local.dinners, 0)
     assert.equal(local.dishes, undefined)
@@ -247,7 +282,7 @@ if (process.argv[2] !== '--journey') {
   }
   let href = url.href
   if (step < route.length - 1 && step !== 5) {
-    if (step !== 6) {
+    if (step !== 8) {
       key('F2')
       command('.landscapes', names[route[step + 1]])
     }
@@ -258,12 +293,12 @@ if (process.argv[2] !== '--journey') {
     const before = seen.get(prefix + 'auto')
     for (const fn of listeners.get('pagehide')) fn()
     assert.equal(seen.get(prefix + 'auto'), before)
-    assert.equal(autosave().last, step === 6 ? 'block' : id)
+    assert.equal(autosave().last, step === 8 ? 'block' : id)
   } else if (step === 5) {
     const next = new URL(href)
     next.searchParams.delete('welt')
     href = next.href
   }
-  writeFileSync(1, JSON.stringify({ href, values: [...seen] }))
+  writeFileSync(1, JSON.stringify({ href, values: [...seen], observed }))
   process.exit(0)
 }

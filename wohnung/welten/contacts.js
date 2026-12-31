@@ -18,9 +18,39 @@ export function armContact(torso, { a, fore, s }, life) {
     lowerAim = new T.Quaternion()
   const local = (point) => torso.worldToLocal(vector.copy(point)).sub(a.position)
   const limit = upper + lower - 0.002
+  const minimum = Math.abs(upper - lower) + 0.002
+  const preferred = new V(),
+    fallback = new V(),
+    handle = new V()
+  function reachable(point) {
+    const r = local(point).lengthSq()
+    return r >= minimum ** 2 && r <= limit ** 2
+  }
   return {
     shoulder: () => a.getWorldPosition(new V()),
     palm: () => fore.localToWorld(grip.clone()),
+    // The spoon is rigid. Rotate its handle around a fixed tip rather
+    // than shortening the utensil or stretching the arm to meet it.
+    // Test reach in torso space since the chest can be wider than tall.
+    gripTarget(end, aim, length) {
+      preferred.subVectors(aim, end).normalize()
+      handle.copy(end).addScaledVector(preferred, length)
+      if (reachable(handle)) return handle
+      const tooClose = local(handle).length() < minimum
+      a.getWorldPosition(fallback).sub(end).normalize()
+      if (tooClose) fallback.negate()
+      handle.copy(end).addScaledVector(fallback, length)
+      if (!reachable(handle)) return handle
+      let low = 0,
+        high = 1
+      for (let n = 0; n < 10; n++) {
+        const mid = (low + high) * 0.5
+        handle.lerpVectors(preferred, fallback, mid).setLength(length).add(end)
+        if (reachable(handle)) high = mid
+        else low = mid
+      }
+      return handle.lerpVectors(preferred, fallback, high).setLength(length).add(end)
+    },
     constrain(point, offset) {
       const delta = local(point.add(offset))
       if (delta.lengthSq() > limit ** 2)
@@ -29,7 +59,7 @@ export function armContact(torso, { a, fore, s }, life) {
     },
     reach(point, weight) {
       const target = local(point)
-      const distance = clamp(target.length(), Math.abs(upper - lower) + 0.002, limit)
+      const distance = clamp(target.length(), minimum, limit)
       if (target.lengthSq() < 1e-10) return
       target.normalize()
       const along = (distance ** 2 + upper ** 2 - lower ** 2) / (2 * distance)

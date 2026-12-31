@@ -345,7 +345,8 @@ export function avatar(person, style, marker = false) {
       pants,
     )
   } else {
-    cyl(torso, 0, 0.28, 0, 0.213, 0.48, top, width * 0.52, 18).scale.z = 0.65
+    // cyl already applies the garment's radius on both horizontal axes.
+    cyl(torso, 0, 0.28, 0, 0.213, 0.48, top, width * 0.52, 18).scale.z *= 0.65
     round(torso, 0, 0.48, 0, width * 0.54, 0.117, 0.148, top)
     round(torso, 0, 0.078, 0, 0.216, 0.078, 0.147, top)
   }
@@ -370,7 +371,7 @@ export function avatar(person, style, marker = false) {
   }
   if (suit.skirt) {
     if (block) soft(torso, 0, -0.086, 0, 0.52, 0.33, 0.324, pants)
-    else cyl(torso, 0, -0.093, 0, 0.313, dress ? 0.4 : 0.32, pants, 0.197).scale.z = 0.66
+    else cyl(torso, 0, -0.093, 0, 0.313, dress ? 0.4 : 0.32, pants, 0.197).scale.z *= 0.66
   }
   for (const s of [-1, 1]) {
     const a = joint(torso, s * (width * 0.5 + 0.02), 0.465, 0),
@@ -621,6 +622,7 @@ export function avatar(person, style, marker = false) {
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
     eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
     smile.scale.x = dance || wave || act === 'hold' || act === 'hug' ? 1 + 0.34 * blend : 1
+    smile.scale.y = 1
     for (const { a, fore, s } of arms) {
       // Reset all axes, including twist left by the previous frame's IK.
       a.rotation.y = fore.rotation.y = 0
@@ -704,6 +706,9 @@ export function avatar(person, style, marker = false) {
     pose,
     active,
     head,
+    torso,
+    smile,
+    halo,
     hands,
     dimensions: {
       scale: root.scale.y,

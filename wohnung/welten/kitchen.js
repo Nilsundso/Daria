@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { plate, ingredients } from './dishes.js'
+import { plate, ingredients, morsel } from './dishes.js'
 import {
   ball,
   box,
@@ -23,7 +23,6 @@ import {
 // room groups of the original floor plan. No cookware is needed on the island.
 const V = T.Vector3,
   up = new V(0, 1, 0)
-const tau = Math.PI * 2
 const near = new V(),
   point = new V()
 const mix = T.MathUtils.smoothstep
@@ -80,18 +79,71 @@ function tool(parent, name, length, wood, fork = false, spatula = false) {
     for (let i = 0; i < 4; i++)
       box(g, (i - 1.5) * 0.013, -0.009, 0, 0.006, 0.051, 0.007, color, 0.002)
   } else ball(g, 0, 0, 0, wood ? 0.048 : 0.033, wood ? 0.066 : 0.044, wood ? 0.016 : 0.011, color)
-  function place(palm, end) {
+  const side = new V(),
+    normal = new V(),
+    basis = new T.Matrix4()
+  function place(hand, aim, end, blend) {
+    hand.reach(hand.gripTarget(end, aim, length), blend)
+    g.visible = blend >= 0.9999
+    if (!g.visible) return
+    const palm = hand.palm()
     const direction = near.subVectors(palm, end).normalize()
     g.position.copy(palm).addScaledVector(direction, -length)
-    g.quaternion.setFromUnitVectors(up, direction)
+    // Keep the bowl upright as the tilt changes between plate and lips.
+    side.crossVectors(direction, up)
+    if (side.lengthSq() < 1e-8) g.quaternion.setFromUnitVectors(up, direction)
+    else {
+      side.normalize()
+      normal.crossVectors(side, direction)
+      g.quaternion.setFromRotationMatrix(basis.makeBasis(side, direction, normal))
+    }
   }
   return { g, place }
+}
+function buildStep(parent, i) {
+  const base = moving(group(parent, i ? 3.8 : 4.951, 0, i ? 4.047 : 5.4, i ? Math.PI : Math.PI / 2))
+  base.name = 'Küchenstufe-' + i
+  const deck = moving(group(base))
+  const legs = moving(group(base))
+  box(deck, 0, -0.029, 0, 0.746, 0.055, 0.57, honey, 0.025)
+  for (let n = -2; n <= 2; n++) box(deck, 0, -0.003, 0.094 * n, 0.626, 0.005, 0.021, teal, 0.002)
+  for (const s of [-1, 1]) {
+    for (const z of [-1, 1]) {
+      box(legs, s * 0.299, 0.5, z * 0.207, 0.047, 1, 0.047, teal, 0.009)
+      box(legs, s * 0.3, 0.082, z * 0.207, 0.062, 0.054, 0.062, walnut)
+    }
+    box(legs, 0, 0.28, s * 0.207, 0.608, 0.067, 0.039, honey)
+    box(legs, s * 0.296, 0.61, 0, 0.04, 0.075, 0.42, honey)
+  }
+  finish(base)
+  return { base, deck, legs }
+}
+function kitchenStep(parent, i) {
+  let model
+  return (rig, f) => {
+    const m = rig.dimensions
+    const shoulder = m.upper + m.lower + m.ankle + 0.465 * m.scale
+    const gap = (i ? 1.31 : 1.425) - shoulder
+    const rise = gap > 0.069 ? gap * mix(Math.min(f, 1 - f), 0.08, 0.19) : 0
+    rig.root.position.y = rise
+    if (rise <= 0.001) {
+      if (model) model.base.visible = false
+      return
+    }
+    model ??= buildStep(parent, i)
+    const { base, deck, legs } = model
+    base.visible = true
+    rig.halo.visible = false
+    deck.position.y = rise
+    legs.scale.y = Math.max(0.001, rise - 0.035)
+  }
 }
 function worktop(i, recipe) {
   const salad = i === 1,
     pos = salad ? new V(3.77, 1.094, 3.54) : new V(5.565, 1.132, 5.336)
   const pan = !salad && recipe === 'pancakes'
   const root = layer(0, salad ? 'Salatschüssel' : pan ? 'Pfanne' : 'Suppentopf', 'cooking')
+  const step = kitchenStep(root, i)
   const bowl = group(root, ...pos.toArray())
   const h = salad ? 0.157 : pan ? 0.076 : 0.241,
     r = salad ? 0.203 : 0.238
@@ -138,6 +190,9 @@ function worktop(i, recipe) {
       t = q.elapsed,
       a = t * (salad ? 3.2 : 4.7)
     const blend = mix(Math.min(f, 1 - f), 0.08, 0.22)
+    step(rig, f)
+    const short = T.MathUtils.clamp((1 - rig.dimensions.scale) * 3, 0, 1)
+    rig.torso.rotation.x += (0.1 + 0.19 * short) * blend
     const tip = point.set(
       pos.x + Math.cos(a) * 0.09,
       pos.y + h + 0.012 + (salad ? 0.054 * Math.max(0, Math.sin(a)) : 0.01),
@@ -154,10 +209,8 @@ function worktop(i, recipe) {
       rest.set(5.391, 1.25, 5.619)
     }
     rig.hands[0].reach(rest, blend)
-    rig.hands[1].reach(target, blend)
-    rig.head.rotation.x += 0.26 * blend
-    spoon.g.visible = blend > 0.8
-    if (spoon.g.visible) spoon.place(rig.hands[1].palm(), tip)
+    spoon.place(rig.hands[1], target, tip, blend)
+    rig.head.rotation.x += (0.18 - 0.14 * short) * blend
     if (pan) {
       // One half-turn on a 460 ms arc, evaluated from the shared clock.
       const flight = T.MathUtils.clamp((t - 3.34) / 0.46, 0, 1)
@@ -190,42 +243,57 @@ function table(recipe, surface) {
         false,
         dish.fork,
       )
-      return { pos, spoon, ...dish }
+      return { pos, spoon, piece: morsel(spoon.g, recipe, i), ...dish }
     }
     cyl(g, 0, 0.053, 0, 0.101, 0.1, teal, 0.155, 32)
     ring(g, 0, 0.105, 0, 0.154, 0.009, ivory)
     ring(g, 0, 0.031, 0, 0.119, 0.004, gold)
     const food = contents(g, 0.149, 0.106)
     const spoon = tool(root, 'Esslöffel-' + i, 0.187, false)
-    return { pos, food, spoon, y: 0.106, bite: 0.148 }
+    return { pos, food, spoon, piece: morsel(spoon.g, recipe, i), y: 0.106, bite: 0.148 }
   })
   finish(root)
   function animate(a, q) {
-    const { pos, food, spoon, y, bite: biteHeight } = bowls[a.i]
+    const { pos, food, spoon, piece, y, bite: biteHeight } = bowls[a.i]
     const f = q?.progress || 0
     const blend = mix(Math.min(f, 1 - f), 0.19, 0.275)
-    spoon.g.visible = blend > 0.65
-    const eaten = mix(f, 0.28, 0.8)
-    const scale = 1 - (recipe === 'raspberry' ? 0.04 : 0.12) * eaten
+    // Both figures take three bites at a slight offset. Absolute action
+    // time keeps partial bites in sync on pause, refresh and world change.
+    const time = T.MathUtils.clamp((f - 0.28 - a.i * 0.019) / 0.138, 0, 3)
+    const phase = time % 1
+    const picked = mix(phase, 0.035, 0.115)
+    const swallow = mix(phase, 0.48, 0.58)
+    const bite = mix(phase, 0.11, 0.44) * (1 - mix(phase, 0.58, 0.96))
+    const eaten = (Math.floor(time) + picked) / 3
+    const scale = 1 - (recipe === 'raspberry' ? 0.04 : 0.18) * eaten
     food.scale.setScalar(scale)
     food.position.y = y - 0.003 * eaten
+    spoon.g.visible = false
+    const amount = picked * (1 - swallow)
+    piece.visible = amount > 0.001 && !q?.cancelled
+    piece.scale.setScalar(Math.max(0.001, amount))
     if (!blend) return
     const rig = a.rig,
       dir = a.i ? -1 : 1
-    const phase = tau * ((3 * (f - 0.23)) / 0.54 + a.i * 0.17)
-    const bite = (0.5 - 0.5 * Math.cos(phase)) * blend
-    const mouth = rig.head.localToWorld(new V(0, -0.134, 0.256))
+    const short = T.MathUtils.clamp((1 - rig.dimensions.scale) * 3, 0, 1)
+    rig.torso.rotation.x += (0.105 + 0.25 * short) * blend * (1 - 0.5 * bite)
+    rig.torso.rotation.y -= 0.11 * blend * (1 - bite)
+    rig.head.rotation.x -= 0.12 * blend * (1 - bite)
+    rig.smile.scale.y = 1 + 1.6 * mix(phase, 0.34, 0.45) * (1 - swallow)
+    rig.head.rotation.x += 0.04 * mix(phase, 0.48, 0.6) * (1 - mix(phase, 0.6, 0.77))
+    const mouth = rig.smile
+      .getWorldPosition(new V())
+      .addScaledVector(rig.head.getWorldDirection(new V()), 0.048)
     const tip = point
       .copy(pos)
-      .add(new V(0.037 * dir, y + (biteHeight - y) * scale, -0.034 * dir))
+      .add(new V(0.037 * dir, food.position.y + (biteHeight - y) * scale, -0.034 * dir))
       .lerp(mouth, bite)
     tip.y += 0.043 * Math.sin(bite * Math.PI)
     const target = tip
       .clone()
       .add(new V(0.125 * dir, 0.085 - 0.149 * bite, (-0.11 + 0.239 * bite) * dir))
-    rig.hands[1].reach(target, blend)
     rig.hands[0].reach(new V(pos.x - 0.19 * dir, pos.y + 0.044, pos.z - 0.137 * dir), blend)
-    spoon.place(rig.hands[1].palm(), tip)
+    spoon.place(rig.hands[1], target, tip, blend)
   }
   return { root, animate, recipe }
 }
