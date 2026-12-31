@@ -117,6 +117,11 @@ for (const [i, [key, { title }]] of entries.entries()) {
     assert.ok(!scene.getObjectByName('Backform-0'))
     const tray = scene.getObjectByName('Backblech')
     assert.ok(tray.visible && tray.parent === drawer)
+    assert.ok(state().agenda.every(([q]) => q.unload === true))
+    const { color, position } = scene
+      .getObjectByName(title + ' · Zubereitung')
+      .getObjectByProperty('isMesh', true).geometry.attributes
+    const fresh = color.array.slice()
     // Measure the assembled tray and both portions, excluding the moving
     // lifting handles. The controls protrude beyond the cabinet front.
     const bounds = () => {
@@ -160,6 +165,20 @@ for (const [i, [key, { title }]] of entries.entries()) {
     ctx.step(1.27)
     assert.equal(drawer.position.z, 0.39)
     assert.ok(!coils.visible)
+    const bakedColors = color.array.slice()
+    assert.ok(bakedColors.some((v, i) => v < fresh[i] - 0.055))
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      if (position.getY(vertex) > (key === 'crumble' ? 0.097 : 0.0375)) continue
+      for (let j = vertex * 3; j < vertex * 3 + 3; j++) assert.equal(bakedColors[j], fresh[j])
+    }
+    ctx.step(10.21 - state().agenda[0][0].elapsed)
+    const comingBack = bounds()
+    assert.ok(comingBack.min.distanceTo(lowering.min) < 1e-6)
+    assert.ok(comingBack.max.distanceTo(lowering.max) < 1e-6)
+    ctx.step(13.13 - state().agenda[0][0].elapsed)
+    assert.ok(tray.getWorldPosition(new T.Vector3()).distanceTo(first) < 1e-6)
+    assert.deepEqual(color.array, bakedColors)
+    assert.equal(local.dinners || 0, i)
   }
   if (key === 'pancakes') {
     const cake = scene.getObjectByName(title + ' · Zubereitung')

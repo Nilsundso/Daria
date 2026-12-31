@@ -11,7 +11,8 @@ const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
 const rewind = (q) =>
-  q.key === 'prepare' || (q.key === 'bake' && q.elapsed < transferStart + transferDuration)
+  q.key === 'prepare' ||
+  (q.key === 'bake' && q.elapsed < (q.unload ? duration(q) / 2 : transferStart + transferDuration))
 
 // Travel and the two action queues advance on the same simulation clock.
 // Only a new head or a changed floor plan triggers a new path search.
@@ -42,7 +43,7 @@ export function routine(actors, items, events = {}) {
         item.cancelled = true
         // Rewind preparation from the visible pose. Reflecting the
         // clock halfway through would move a portion to the wrong side.
-        if (rewind(item)) return true
+        if (item.unload || rewind(item)) return true
         if (item.key === 'bake') {
           // After docking, map the original seven-second oven cycle to
           // its matching closing pose without reloading the tray.
@@ -217,7 +218,8 @@ export function routine(actors, items, events = {}) {
         }
         continue
       }
-      q.elapsed = Math.min(duration(q), q.elapsed + dt)
+      const speed = q.cancelled && q.unload ? 2 : 1
+      q.elapsed = Math.min(duration(q), q.elapsed + dt * speed)
       q.progress = q.elapsed / duration(q)
       if (!q.cancelled) events.perform?.(a, q, dt)
     }
@@ -271,6 +273,7 @@ export function restoreAgenda(actors, room) {
       } else task = activity(item.key, a.i, item.animal, room.layout)
       if (item.together) task.sync = ++order
       if (item.recipe) task.recipe = item.recipe
+      if (item.unload) task.unload = true
       // Older kitchens could place furniture in front of the drawer.
       // Finish their queued meal with the original hob animation.
       if (

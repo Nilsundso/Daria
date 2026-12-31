@@ -31,6 +31,12 @@ export function loadDish(i, progress) {
 export const transferStart = 2.23,
   transferDuration = 4
 export const bakeDuration = 7 + transferDuration
+export const fullBake = bakeDuration + transferDuration
+// The return trip follows the same clearances in reverse. Existing
+// in-progress saves without the return trip keep their original clock.
+export function ovenTime(q) {
+  return q.unload ? min(q.elapsed, fullBake - q.elapsed) : q.elapsed
+}
 export function ovenClock(seconds) {
   const u = min(1, max(0, (seconds - transferStart) / transferDuration))
   const cycle = (seconds - transferDuration * u) / 7
@@ -84,8 +90,8 @@ export function baking(progress) {
   return { t, grip, pull, distance, heat: ease(t, 0.442, 0.492), handleX: 5.131 - distance }
 }
 
-export function bakingPose(p, progress, m, loading = false) {
-  const timer = loading ? ovenClock(progress * bakeDuration) : null
+export function bakingPose(p, progress, m, task) {
+  const timer = task?.key === 'bake' ? ovenClock(ovenTime(task)) : null
   const { t, grip, pull } = baking(timer?.cycle ?? progress)
   const yaw = PI / 2
   const feet = pull.map((back, i) => {

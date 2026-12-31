@@ -1,6 +1,6 @@
 // Compact save format. Runtime paths, rig transforms and reserved cells are always rebuilt.
 import { validDishes, isRecipe, baked } from './meals.js'
-import { bakeDuration } from './baking.js'
+import { bakeDuration, fullBake } from './baking.js'
 export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
@@ -27,7 +27,7 @@ export const verbs = {
 // Leave two seconds at either end for sitting down and getting back up.
 export const filmLength = 20
 const times = { film: filmLength + 4, sleep: 14, serve: 3.6, prepare: 5.2, bake: bakeDuration }
-export const duration = (q) => times[q.key] ?? 7
+export const duration = (q) => (q.unload ? fullBake : times[q.key] ?? 7)
 export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
 export const pairedOnly = (key) =>
   ['hold', 'hug', 'dine', 'film', 'serve', 'prepare', 'bake'].includes(key)
@@ -40,6 +40,7 @@ function encode(q) {
   if (q.seat !== undefined) item.seat = q.seat
   if (q.animal) item.animal = q.animal
   if (q.recipe) item.recipe = q.recipe
+  if (q.unload) item.unload = true
   if (q.sync) item.together = true
   if (q.started) {
     item.elapsed = q.elapsed
@@ -66,6 +67,7 @@ function validTask(item, index, room) {
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
   if ((key === 'prepare' || key === 'bake') && !baked(item.recipe)) return false
   if (key === 'bake' && index !== 0) return false
+  if (item.unload !== undefined && (item.unload !== true || key !== 'bake')) return false
   if (
     item.recipe !== undefined &&
     (!isRecipe(item.recipe) || !together || !['cook', 'prepare', 'bake'].includes(key))
@@ -93,7 +95,7 @@ function validTask(item, index, room) {
     return false
   if (stopping !== undefined && (stopping !== true || elapsed === undefined)) return false
   return Object.keys(item).every((k) =>
-    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping', 'recipe'].includes(k),
+    ['key', 'seat', 'animal', 'together', 'elapsed', 'stopping', 'recipe', 'unload'].includes(k),
   )
 }
 
@@ -122,6 +124,7 @@ export function validAgenda(room, world) {
       (q, i) =>
         q.key === b[i].key &&
         q.recipe === b[i].recipe &&
+        q.unload === b[i].unload &&
         q.elapsed === b[i].elapsed &&
         q.stopping === b[i].stopping,
     )

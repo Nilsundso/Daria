@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { plate, ingredients, morsel, ovenPortions } from './dishes.js'
 import { baked } from './meals.js'
-import { baking, loadDish, sheet, transfer } from './baking.js'
+import { baking, loadDish, sheet, transfer, ovenTime, fullBake } from './baking.js'
 import { carrying, setting, stepHeight } from './serving.js'
 import {
   ball,
@@ -249,6 +249,32 @@ function trayHandle(root, i) {
     grip.quaternion.copy(slide.quaternion)
   }
 }
+// Only touch this dish's private merged colour buffer. Keep the enamel,
+// lifting lugs and shared materials unchanged. Derive colour from time,
+// including on a paused reload, without accumulating tint frame by frame.
+function browning(food, recipe) {
+  const mesh = food.children.find((child) => child.isMesh)
+  const { color, position } = mesh.geometry.attributes
+  const fresh = color.array.slice()
+  // The ramekin's ceramic rim rises higher than the small metal lugs.
+  const rim = recipe === 'crumble' ? 0.098 : 0.038
+  let previous = 0
+  return (amount) => {
+    if (amount === previous) return
+    previous = amount
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) <= rim) continue
+      const offset = 3 * i
+      color.setXYZ(
+        i,
+        fresh[offset] * (1 - 0.045 * amount),
+        fresh[offset + 1] * (1 - 0.24 * amount),
+        fresh[offset + 2] * (1 - 0.39 * amount),
+      )
+    }
+    color.needsUpdate = true
+  }
+}
 function ovenStation(recipe) {
   const oven = rooms[0].oven
   const root = group(oven.drawer, 0, 0.512, 0.21, 0, 'cooking')
@@ -256,9 +282,11 @@ function ovenStation(recipe) {
   const food = bakingSheet(root, recipe)
   const lift = [0, 1].map((i) => trayHandle(root, i))
   finish(root)
+  const toast = browning(food, recipe)
   const target = new V()
   function animate(rig, q) {
-    const frame = q.key === 'bake' ? transfer(q.elapsed) : baking(q.progress)
+    const frame = q.key === 'bake' ? transfer(ovenTime(q)) : baking(q.progress)
+    toast(q.unload ? mix(q.elapsed, fullBake / 2 - 0.37, fullBake / 2 + 0.37) : 0)
     const { grip, heat, handleX } = frame
     const distance = frame.opened ?? frame.distance
     oven.set(distance, true, heat)
@@ -569,7 +597,7 @@ export function kitchen(mode, surface) {
       const preparing = q?.key === 'prepare'
       const onTray = q?.key === 'bake' && !a.i && !q.hob
       const cooking = onTray
-        ? (q.progress ?? 0) < 0.981
+        ? q.unload || (q.progress ?? 0) < 0.981
         : !!q?.started &&
           (q.key === 'cook' || q.key === 'bake' || preparing) &&
           q.progress > 0.03 &&

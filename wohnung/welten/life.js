@@ -99,6 +99,7 @@ export function initLife(ctx) {
         return actors.map((a) => ({
           ...activity(blocked ? 'cook' : 'bake', a.i),
           recipe: q.recipe,
+          unload: !blocked,
           hob: blocked && !a.i,
         }))
       }
@@ -528,7 +529,7 @@ export function initLife(ctx) {
       const seatingTime =
         action === 'film' ? Math.min(0.5, q.elapsed / 7, (duration(q) - q.elapsed) / 7) : progress
       const frame = oven
-        ? bakingPose(p, progress, m, action === 'bake')
+        ? bakingPose(p, progress, m, q)
         : approach(p, q.finish, seatingTime, action === 'dine', m)
       moveChair(a.i, frame.chair)
       root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)

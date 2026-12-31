@@ -7,6 +7,8 @@ import {
   sheet,
   transfer,
   bakeDuration,
+  fullBake,
+  ovenTime,
 } from '../wohnung/welten/baking.js'
 import { ovenClear } from '../wohnung/welten/plan.js'
 import { captureAgenda, duration } from '../wohnung/welten/orders.js'
@@ -163,6 +165,57 @@ test('Ein Abbruch während der Übergabe schließt den Ofen ohne Gutschrift, auc
       moment: () => assert.fail('Gutschrift'),
     })
     resumed.advance(4)
+    assert.ok(actors.every((a) => a.queue.length === 0))
+  }
+})
+
+test('Das heiße Blech kehrt auf demselben Weg zurück. Alte Backaufträge behalten ihre Zeit.', () => {
+  const { room, data } = reload(0)
+  const order = { key: 'bake', together: true, recipe: 'gnocchi', elapsed: 9.33 }
+  const full = { ...order, unload: true }
+  assert.equal(duration(order), 11)
+  assert.equal(duration(full), 15)
+  assert.equal(ovenTime(order), 9.33)
+  for (let n = 0; n <= 1500; n++) {
+    const time = n / 200
+    const first = transfer(ovenTime({ ...full, elapsed: time }))
+    const last = transfer(ovenTime({ ...full, elapsed: fullBake - time }))
+    for (const key of ['opened', 'x', 'y', 'reach', 'heat', 'grip']) near(first[key], last[key])
+  }
+  for (const [a, b] of [
+    [order, full],
+    [{ ...full, key: 'prepare', elapsed: 1 }],
+    [{ ...order, unload: false }],
+    [{ ...full, elapsed: 15 }],
+    [{ ...order, elapsed: 11 }],
+  ]) {
+    room.agenda = [[a], [b || a]]
+    assert.throws(() => parse(JSON.stringify(data)))
+  }
+})
+
+test('Abbruch vor oder nach dem Heizen ändert die aktuelle Pose nicht', () => {
+  for (const time of [0.04, 3.8, 5.9, 7.19, 7.5, 8.96, 9.93, 10.33, 12.76, 14.95]) {
+    const { actors, data, room } = reload(0)
+    room.agenda = [0, 1].map(() => [
+      { key: 'bake', recipe: 'crumble', unload: true, together: true, elapsed: time },
+    ])
+    restoreAgenda(actors, room)
+    const actions = routine(actors, () => [])
+    actions.cancel(actors[1].queue[0])
+    room.agenda = captureAgenda(actors)
+    restoreAgenda(actors, parse(JSON.stringify(data)).worlds.traum)
+    for (const a of actors) {
+      const current = a.queue[0]
+      assert.equal(current.elapsed, time)
+      assert.ok(current.cancelled && current.unload)
+      near(current.progress, time / fullBake)
+    }
+    const flow = routine(actors, () => [], {
+      followUp: () => assert.fail('Weitergekocht'),
+      moment: () => assert.fail('Gutschrift'),
+    })
+    flow.advance(4)
     assert.ok(actors.every((a) => a.queue.length === 0))
   }
 })

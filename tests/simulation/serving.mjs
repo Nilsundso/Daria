@@ -133,6 +133,10 @@ const start = () => {
   assert.equal(scene.getObjectByName('Backwagen').position.z, 0.64)
   assert.ok(scene.getObjectByName('Blechheber-0').visible)
   reload('bake')
+  ctx.step(10.28 - saved().agenda[0][0].elapsed)
+  assert.ok(scene.getObjectByName('Blechheber-0').visible)
+  assert.ok(!local.dinners && !game.bond)
+  reload('bake')
   wait(() => local.dinners === 1)
   assert.equal(local.dishes[0], 'gnocchi')
   assert.equal(game.bond, 0)
@@ -205,5 +209,5 @@ if (mat) assert.equal(mat.visible, true)
 console.log(
   id,
   samples,
-  'palm contacts, reload during preparation, oven loading, on route and at the table, cancellation and consumption OK',
+  'palm contacts, reload during preparation, oven loading and unloading, on route and at the table, cancellation and consumption OK',
 )

@@ -60,7 +60,8 @@ for (const style of ['traum', 'zuhause']) {
       rig: avatar({ ...p, height, legs, shoulder, build }, style),
     }))
     function pose(key, elapsed, recipe, cancelled = false) {
-      const progress = elapsed / duration({ key })
+      const task = { key, elapsed, unload: key === 'bake' }
+      const progress = elapsed / duration(task)
       for (const { i, rig, queue } of actors) {
         const { at, finish } = activity(key, i)
         const m = rig.dimensions
@@ -69,14 +70,14 @@ for (const style of ['traum', 'zuhause']) {
           key === 'dine'
             ? approach(p, finish, progress, true, m)
             : (key === 'cook' || key === 'bake') && recipe === 'gnocchi' && i === 0
-            ? bakingPose(p, progress, m, key === 'bake')
+            ? bakingPose(p, progress, m, task)
             : null
         if (frame)
           rig.root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
         else rig.root.position.fromArray(finish)
         rig.root.rotation.y = finish[3]
         rig.pose(elapsed, 0.1, 0, key, progress, frame)
-        queue[0] = { key, started: true, progress, elapsed, recipe, cancelled }
+        queue[0] = { ...task, started: true, progress, recipe, cancelled }
       }
       draw(actors, key === 'dine', recipe)
     }
@@ -151,32 +152,33 @@ for (const style of ['traum', 'zuhause']) {
         contact('oven', palm, drawer.localToWorld(new V(grip.x, 0.783, 0.566)), context)
       }
     }
-    for (let n = 0; n <= 100; n++) {
-      const time = 2.23 + 0.04 * n
-      pose('bake', time, 'gnocchi')
-      const { x, y, z, reach, opened } = transfer(time)
-      const tray = scene.getObjectByName('Backblech')
-      contact('tray', location(tray), new V(x, y, z), context)
-      assert.ok(Math.abs(drawer.position.z - opened) < 1e-8)
-      if (reach > 0.001) {
-        for (const [j, hand] of actors[0].rig.hands.entries()) {
-          const holder = scene.getObjectByName('Blechheber-' + j)
-          assert.ok(holder.visible)
-          const grip = scene.getObjectByName('Blechgriff-' + j)
-          contact('carrying', hand.palm(), location(grip), context)
-          const slide = holder.children.find((o) => o.isGroup && o.position.y > 0 && o !== grip)
-          assert.ok(slide.scale.y < 1.15 && slide.scale.y > 0.02)
-          if (reach === 1) {
-            const start = location(slide),
-              end = location(grip)
-            const face = 5.697 - opened - 0.497
-            const ratio = (start.x - face) / (start.x - end.x)
-            if (ratio >= 0 && ratio <= 1)
-              assert.ok(start.lerp(end, ratio).y > 0.822, context + ' ' + time)
+    for (let n = 0; n <= 100; n++)
+      for (const returning of [false, true]) {
+        const time = 2.23 + 0.04 * n
+        pose('bake', returning ? 15 - time : time, 'gnocchi')
+        const { x, y, z, reach, opened } = transfer(time)
+        const tray = scene.getObjectByName('Backblech')
+        contact('tray', location(tray), new V(x, y, z), context)
+        assert.ok(Math.abs(drawer.position.z - opened) < 1e-8)
+        if (reach > 0.001) {
+          for (const [j, hand] of actors[0].rig.hands.entries()) {
+            const holder = scene.getObjectByName('Blechheber-' + j)
+            assert.ok(holder.visible)
+            const grip = scene.getObjectByName('Blechgriff-' + j)
+            contact('carrying', hand.palm(), location(grip), context)
+            const slide = holder.children.find((o) => o.isGroup && o.position.y > 0 && o !== grip)
+            assert.ok(slide.scale.y < 1.15 && slide.scale.y > 0.02)
+            if (reach === 1) {
+              const start = location(slide),
+                end = location(grip)
+              const face = 5.697 - opened - 0.497
+              const ratio = (start.x - face) / (start.x - end.x)
+              if (ratio >= 0 && ratio <= 1)
+                assert.ok(start.lerp(end, ratio).y > 0.822, context + ' ' + time)
+            }
           }
         }
       }
-    }
     for (const recipe of [undefined, 'pancakes', 'raspberry', 'gnocchi']) {
       for (const { i, rig } of actors) {
         const side = i ? -1 : 1
