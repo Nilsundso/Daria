@@ -44,6 +44,14 @@ Tippe bei eingeblendeten Figuren auf den Fernseher, das Wohnsofa oder die Uhr un
 
 Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn aus der Nähe sehen und pausieren. **Zurück zum Sofa** schließt die Vergrößerung. Wenn ihr das Sofa zum Beispiel auf die Terrasse gestellt habt, erscheint ein kleiner Klappbildschirm. Die Aktion lässt sich über die Uhr abbrechen. **Filmabend** öffnet weiterhin die bisherige Auswahl mit Filmideen und Lagerfeuer-Videos.
 
+### Ein Snack auf dem Sofa
+
+Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur geht zum Sofa und nimmt dort drei Bissen. Du kannst der zweiten Figur einen anderen Snack geben und die Aktionen getrennt abbrechen. Die gemeinsamen Mahlzeiten am Esstisch bleiben dabei im Vorrat.
+
+![Käsebrote auf dem Sofa, zwei freigestellte Modellansichten](snacks.jpg)
+
+Der Teller erscheint aktuell beim Hinsetzen. Das Öffnen des Kühlschranks und die Zubereitung fehlen noch. Ohne Figuren öffnet der Kühlschrank in der klassischen Wohnung die **Date-Ideen** wie bisher.
+
 ### Kochen und zusammen essen
 
 Über **Kamerawinkel** kommst du direkt zu **Herd von oben**, **Backofen von der Seite** und **Esstisch aus der Nähe**. Mit den Figuren kannst du die passenden Ansichten auch am Herd und am servierten Essen auswählen. Ziehen oder Zoomen gibt dir die freie Steuerung zurück. Mit **0** geht es zur Übersicht.

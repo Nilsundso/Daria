@@ -79,3 +79,8 @@
 ## 31. Dezember 2026 · Klang in der Küche
 
 - `06bbfc7b` ergänzt neun selbst erzeugte Geräusche. Sie folgen der Spielzeit beim Kochen, Backen, Anrichten und Servieren. Beim Fortsetzen setzt ein laufender Ton an der gespeicherten Stelle ein. Es werden keine Audiodateien heruntergeladen. Die sechs persönlichen Musiktitel bleiben unverändert.
+
+## 31. Dezember 2026 · Snackauswahl
+
+- `2f3daa0f` ergänzt im Kühlschrankmenü beider Wohnungen Obstspieße, Käsebrote und Gurkentaler. Jede Figur kann unabhängig auf dem Wohnsofa essen. Teller, Häppchen und Armbewegungen folgen der gespeicherten Aktionszeit. Die gemeinsame Mahlzeit wird dabei nicht verbraucht.
+- Bei ausgeblendeten Figuren öffnet der Kühlschrank weiterhin die Date-Ideen. Die Auswahl im Tagesablauf und ältere Spielstände ohne Snackangabe bleiben nutzbar.

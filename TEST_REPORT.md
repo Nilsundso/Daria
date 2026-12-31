@@ -46,6 +46,7 @@ do
   node tests/simulation/serving.mjs "$id" || exit 1
   node tests/simulation/closeups.mjs "$id" || exit 1
   node tests/simulation/sounds.mjs "$id" || exit 1
+  node tests/simulation/snacks.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -272,3 +273,12 @@ Stand `06bbfc7b275d3330143f0c5be71d4d77b86c0bd3`. Alle 70 Logiktests, die 23 wei
 - `tests/kitchen-sound.mjs` prüfte die neun tatsächlich berechneten Mono-Signale bei 24 kHz. Die maximalen absoluten Abtastwerte lagen unter 0,39. Die Klangpuffer benötigen zusammen weniger als 800.000 Byte. Die Prüfung umfasst die Zeitpunkte für Backformen, Rost, Rückweg, Gießen und Abstellen.
 - `tests/simulation/sounds.mjs` prüfte in beiden Wohnwelten die Wiedergabeaufrufe mit einer nachgebildeten Web-Audio-Schnittstelle. Pro gemeinsamer Aktion startete nur eine Tonspur. Pausieren, Fortsetzen im laufenden Ton, einfache, doppelte und vierfache Geschwindigkeit, Lautstärke, Stummschalten, Abbrechen und Wiederverwenden der Puffer bestanden.
 - Eine Hörprobe, das Zusammenspiel mit den Musikdateien und die Tonausgabe auf realen Geräten sind offen. Die Signalprüfung ersetzt keine Hörprobe.
+
+## 31. Dezember 2026 · Snacks für beide Figuren
+
+Stand `2f3daa0ff9fa4b982e47e22389f2d39117b9c662`. Alle 72 Logiktests und die 25 zusätzlichen Aufrufe im Abschnitt „Wiederholung“ bestanden. Die JavaScript- und Python-Syntax wurde geprüft.
+
+- `tests/snacks.mjs` prüfte zwei Warteschlangen mit unterschiedlichen Snacks, einen älteren Eintrag ohne Variante und einen anderen Sofastandort. Unbekannte Werte, falsche Datentypen und Kombinationen mit anderen Aktionen wurden abgewiesen.
+- `tests/simulation/snacks.mjs` traf den Kühlschrank über die Kameraprojektion. In der klassischen Wohnung wurde ohne Figuren weiterhin `date` erkannt. Mit Figuren ließen sich in beiden Wohnungen alle drei Varianten auswählen. Ein neuer Prozess stellte beide Teller und die Häppchen an denselben Positionen wieder her. Beim Abbruch in der Pause behielt die andere Figur ihren Teller. Ein bereits serviertes Dal blieb nach dem Obstsnack in beiden Wohnungen erhalten. Die drei Häppchen wurden einzeln verzehrt, die Geometriepuffer nach dem Essen freigegeben.
+- `tests/simulation/pose.mjs` prüfte 432 Haltungen mit zwei Figuren, drei Kombinationen von Körpermaßen, zwei Wohnstilen und vier Drehungen des versetzten Wohnsofas. Neben beiden Handkontakten stimmte beim Abbeißen die Position relativ zum Mund.
+- Die [Modellansicht](docs/welten/snacks.jpg) ist ein freigestelltes Software-Rendering. Der neue Browserprüfpunkt mit Gurkentalern blieb wegen des fehlenden Chromium-Programms offen. Das Öffnen des Kühlschranks, das Vorbereiten des Snacks und der Transport zum Sofa sind noch nicht umgesetzt.
