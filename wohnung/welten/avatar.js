@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { armContact, stepPose, solveSteps } from './contacts.js'
+import { hand, shirt } from './dream-clothes.js'
+import { dreamFace } from './dream-face.js'
 import { seated } from './orders.js'
 import { ball, box, cyl, group, ring, rod, moving, batch, shadow, material } from '../model.js'
 const { sin, cos, PI } = Math
@@ -56,7 +58,7 @@ export function avatar(person, style, marker = false) {
   const ankle = block ? 0.1 : life ? 0.0745 : 0.0785
   const hip = leg + ankle,
     chest = person.build,
-    width = (life ? 0.456 : 0.42) * person.shoulder
+    width = (life ? 0.398 : 0.42) * person.shoulder
   const arms = [],
     legs = []
   const coat = cut === 4,
@@ -64,56 +66,31 @@ export function avatar(person, style, marker = false) {
   body.position.y = hip
   torso.scale.x = chest
   root.scale.setScalar(person.height * (mini ? 0.82 : 1))
-  const head = joint(torso, 0, life ? 0.836 : 0.865, 0.005)
+  const head = joint(torso, 0, life ? 0.779 : 0.865, 0.005)
   head.scale.set(((mini ? 1.32 : 1) * person.face) / chest, mini ? 1.28 : 1, mini ? 1.26 : 1)
-  if (life) head.scale.multiplyScalar(0.9)
-  round(head, 0, 0, 0, 0.234, 0.275, 0.219, skin)
-  if (!block) round(head, 0, -0.093, 0.022, 0.209, 0.181, 0.192, skin)
-  const eyeRow = joint(head, 0, -0.022, block ? 0.218 : 0.195)
-  for (const s of [-1, 1]) {
-    round(head, s * 0.225, -0.041, 0, 0.038, 0.058 * person.ears, 0.038, skin)
-    if (life) round(head, s * 0.229, -0.04, 0.028, 0.024, 0.038 * person.ears, 0.013, blush)
-    if (suit.pendant) round(head, s * 0.235, -0.095, 0.019, 0.016, 0.028, 0.016, 0xfac25d)
-    const x = s * 0.091
-    if (life) {
-      // A shared blink pivot, with both eyes resting on the curved face.
-      const orbit = group(eyeRow, x, 0, 0.005, s * 0.414)
-      const h = person.eye
-      round(orbit, 0, 0, -0.004, 0.055, 0.041 * h, 0.016, shade(skin, 0.84))
-      round(orbit, 0, 0, 0.004, 0.046, 0.032 * h, 0.013, 0xfffcf4)
-      round(orbit, -s * 0.005, 0.001, 0.012, 0.026, 0.029 * h, 0.008, eyes)
-      round(orbit, -s * 0.005, 0.002, 0.017, 0.016, 0.019 * h, 0.005, 0x211c28)
-      round(orbit, -s * 0.005 + 0.006, 0.011 * h, 0.022, 0.005, 0.006, 0.003, 0xffffff)
-      for (let j = -4; j <= 4; j++) {
-        const d = j / 4
-        const lid = round(
-          orbit,
-          s * d * 0.04,
-          (0.032 - 0.019 * d * d + 0.004 * d) * h,
-          0.012 - 0.006 * d * d,
-          0.011,
-          0.0045,
-          0.004,
-          hair,
-        )
-        lid.rotation.z = s * (-d * 0.53 + 0.08)
-      }
-      const brow = group(head, x, 0.042, 0.195, s * 0.415)
-      for (let j = 0; j < 3; j++) {
-        const d = j - 1
-        const stroke = round(
-          brow,
-          s * d * 0.025,
-          0.004 * (1 - d * d),
-          0,
-          0.022,
-          (0.008 - 0.0015 * d) * person.brow,
-          0.006,
-          hair,
-        )
-        stroke.rotation.z = -s * d * 0.29
-      }
-    } else {
+  let eyeRow, smile
+  if (life) {
+    head.scale.multiplyScalar(0.14)
+    ;({ eyeRow, smile } = dreamFace(head, person, suit))
+    tailored(
+      torso,
+      [
+        [0.492, 0.109, 0.096],
+        [0.567, 0.081, 0.077],
+        [0.618, 0.056, 0.057, -0.008],
+        [0.687, 0.056, 0.06, -0.012],
+        [0.759, 0.074, 0.057, -0.018],
+      ],
+      skin,
+    )
+  } else {
+    round(head, 0, 0, 0, 0.234, 0.275, 0.219, skin)
+    if (!block) round(head, 0, -0.093, 0.022, 0.209, 0.181, 0.192, skin)
+    eyeRow = joint(head, 0, -0.022, block ? 0.218 : 0.195)
+    for (const s of [-1, 1]) {
+      round(head, s * 0.225, -0.041, 0, 0.038, 0.058 * person.ears, 0.038, skin)
+      if (suit.pendant) round(head, s * 0.235, -0.095, 0.019, 0.016, 0.028, 0.016, 0xfac25d)
+      const x = s * 0.091
       round(eyeRow, x, 0, 0.017, 0.041, 0.045 * person.eye, 0.017, 0xfffcf4)
       round(eyeRow, x, 0.001, 0.031, 0.027, 0.035 * person.eye, 0.011, eyes)
       round(eyeRow, x, 0.002, 0.04, 0.016, 0.024, 0.007, 0x211c28)
@@ -129,212 +106,95 @@ export function avatar(person, style, marker = false) {
         hair,
         0.006,
       ).rotation.z = -s * 0.12
-    }
-    if (person.blush) {
-      const cheek = round(
-        head,
-        s * 0.128,
-        -0.078,
-        block ? 0.224 : life ? 0.173 : 0.174,
-        0.039,
-        0.017,
-        0.009,
-        life ? new T.Color(skin).lerp(new T.Color(0xef7775), 0.44).getHex() : 0xe68c7f,
-      )
-      if (life) cheek.rotation.y = s * 0.62
-    }
-    if (person.freckles)
-      for (let j = 0; j < 4; j++)
-        round(
-          head,
-          s * (0.064 + j * 0.018),
-          -0.075 + 0.007 * (j % 2),
-          block ? 0.226 : 0.212 - j * 0.008,
-          0.005,
-          0.005,
-          0.006,
-          0x85402e,
-        )
-    if (person.glasses) {
-      if (block) {
-        for (const a of [-1, 1]) {
-          soft(head, x, -0.016 + a * 0.061, 0.251, 0.151, 0.012, 0.014, 0x38283c)
-          soft(head, x + a * 0.072, -0.016, 0.251, 0.012, 0.13, 0.014, 0x38283c)
-        }
-      } else ring(head, x, -0.015, 0.247, 0.067, 0.008, 0x38283c).rotation.x = 0
-      soft(head, s * 0.209, -0.01, 0.133, 0.014, 0.014, 0.238, 0x38283c).rotation.y = -s * 0.37
-    }
-  }
-  if (person.glasses) soft(head, 0, -0.01, 0.25, 0.056, 0.014, 0.012, 0x38283c)
-  if (life) {
-    round(head, 0, -0.047, 0.212, 0.018 * person.nose, 0.047, 0.015, skin).rotation.x = -0.19
-    round(
-      head,
-      0,
-      -0.074,
-      0.224,
-      0.025 * person.nose,
-      0.019,
-      0.022 * person.nose,
-      shade(skin, 0.945),
-    )
-  } else round(head, 0, -0.076, 0.22, 0.025 * person.nose, 0.025, 0.023 * person.nose, blush)
-  const smile = joint(head, 0, -0.136, block ? 0.225 : 0.206)
-  for (const s of [-1, 1])
-    soft(smile, s * 0.024, 0, 0, 0.054, 0.013 * person.lip, 0.014, 0x8e4243, 0.006).rotation.z =
-      s * 0.235
-  if (person.beard) {
-    for (const s of [-1, 1]) round(head, s * 0.034, -0.112, 0.21, 0.044, 0.014, 0.013, hair)
-    if (person.beard === 2) round(head, 0, -0.209, 0.096, 0.17, 0.082, 0.102, hair)
-  }
-  // Layer locks around a continuous swept cap. Silhouettes remain distinct at room scale.
-  const h = person.style
-  round(head, 0, 0.147, -0.023, 0.252, 0.173, 0.231, hair)
-  round(head, 0, 0.05, -0.126, 0.236, 0.214, 0.137, hair)
-  for (const s of [-1, 1]) {
-    round(head, s * 0.217, 0.059, -0.015, 0.046, 0.138, 0.136, hair)
-    if ([1, 2, 4].includes(h)) {
-      round(head, s * 0.21, -0.117, -0.092, 0.078, h === 1 ? 0.26 : 0.17, 0.166, hair)
-      if (!block)
+      if (person.blush) {
+        round(head, s * 0.128, -0.078, block ? 0.224 : 0.174, 0.039, 0.017, 0.009, 0xe68c7f)
+      }
+      if (person.freckles)
         for (let j = 0; j < 4; j++)
           round(
             head,
-            s * (0.21 + j * 0.012),
-            -0.142,
-            -0.014 + j * 0.03,
-            0.039,
-            0.23,
-            0.08,
-            shade(hair, 1 + j * 0.052),
-          ).rotation.x = 0.19
+            s * (0.064 + j * 0.018),
+            -0.075 + 0.007 * (j % 2),
+            block ? 0.226 : 0.212 - j * 0.008,
+            0.005,
+            0.005,
+            0.006,
+            0x85402e,
+          )
+      if (person.glasses) {
+        if (block) {
+          for (const a of [-1, 1]) {
+            soft(head, x, -0.016 + a * 0.061, 0.251, 0.151, 0.012, 0.014, 0x38283c)
+            soft(head, x + a * 0.072, -0.016, 0.251, 0.012, 0.13, 0.014, 0x38283c)
+          }
+        } else ring(head, x, -0.015, 0.247, 0.067, 0.008, 0x38283c).rotation.x = 0
+        soft(head, s * 0.209, -0.01, 0.133, 0.014, 0.014, 0.238, 0x38283c).rotation.y = -s * 0.37
+      }
     }
-    if (h === 4) round(head, s * 0.245, 0.167, -0.114, 0.11, 0.115, 0.132, hair)
-  }
-  if (h === 3) round(head, 0, 0.302, -0.115, 0.144, 0.123, 0.143, hair)
-  if (h === 5)
-    for (let j = 0; j < 15; j++) {
-      const a = (2 * PI * j) / 15
+    if (person.glasses) soft(head, 0, -0.01, 0.25, 0.056, 0.014, 0.012, 0x38283c)
+    round(head, 0, -0.076, 0.22, 0.025 * person.nose, 0.025, 0.023 * person.nose, blush)
+    smile = joint(head, 0, -0.136, block ? 0.225 : 0.206)
+    for (const s of [-1, 1])
+      soft(smile, s * 0.024, 0, 0, 0.054, 0.013 * person.lip, 0.014, 0x8e4243, 0.006).rotation.z =
+        s * 0.235
+    if (person.beard) {
+      for (const s of [-1, 1]) round(head, s * 0.034, -0.112, 0.21, 0.044, 0.014, 0.013, hair)
+      if (person.beard === 2) round(head, 0, -0.209, 0.096, 0.17, 0.082, 0.102, hair)
+    }
+    // Layer locks around a continuous swept cap. Silhouettes remain distinct at room scale.
+    const h = person.style
+    round(head, 0, 0.147, -0.023, 0.252, 0.173, 0.231, hair)
+    round(head, 0, 0.05, -0.126, 0.236, 0.214, 0.137, hair)
+    for (const s of [-1, 1]) {
+      round(head, s * 0.217, 0.059, -0.015, 0.046, 0.138, 0.136, hair)
+      if ([1, 2, 4].includes(h)) {
+        round(head, s * 0.21, -0.117, -0.092, 0.078, h === 1 ? 0.26 : 0.17, 0.166, hair)
+        if (!block)
+          for (let j = 0; j < 4; j++)
+            round(
+              head,
+              s * (0.21 + j * 0.012),
+              -0.142,
+              -0.014 + j * 0.03,
+              0.039,
+              0.23,
+              0.08,
+              shade(hair, 1 + j * 0.052),
+            ).rotation.x = 0.19
+      }
+      if (h === 4) round(head, s * 0.245, 0.167, -0.114, 0.11, 0.115, 0.132, hair)
+    }
+    if (h === 3) round(head, 0, 0.302, -0.115, 0.144, 0.123, 0.143, hair)
+    if (h === 5)
+      for (let j = 0; j < 15; j++) {
+        const a = (2 * PI * j) / 15
+        round(
+          head,
+          sin(a) * 0.214,
+          0.157 + sin(j * 3) * 0.035,
+          cos(a) * 0.168,
+          0.086,
+          0.093,
+          0.092,
+          shade(hair, 1.08),
+        )
+      }
+    for (let j = 0; j < 4; j++)
       round(
         head,
-        sin(a) * 0.214,
-        0.157 + sin(j * 3) * 0.035,
-        cos(a) * 0.168,
-        0.086,
-        0.093,
-        0.092,
-        shade(hair, 1.08),
-      )
-    }
-  for (let j = 0; j < 4; j++)
-    round(
-      head,
-      -0.097 + j * 0.056,
-      0.181 + j * 0.009,
-      0.161 - j * 0.002,
-      0.123,
-      0.061,
-      0.067,
-      shade(hair, 1 + j * 0.07),
-    ).rotation.z = block ? 0 : 0.46
-  if (life) {
-    // Directional strands, temples and sideburns follow the underlying cap.
-    for (let j = 0; j < 11; j++) {
-      const a = j / 10 - 0.45
-      const lock = round(
-        head,
-        a * 0.396,
-        0.209 - 0.19 * a * a,
-        0.166 - 0.247 * a * a,
+        -0.097 + j * 0.056,
+        0.181 + j * 0.009,
+        0.161 - j * 0.002,
+        0.123,
         0.061,
-        0.092,
-        0.057,
-        shade(hair, 1.08 + 0.07 * (j % 3)),
-      )
-      lock.rotation.z = -0.49 + a * 0.52
-    }
-    for (const s of [-1, 1]) {
-      round(head, s * 0.206, 0.071, 0.088, 0.035, 0.109, 0.046, hair).rotation.x = 0.26
-      if ([1, 2, 4].includes(h)) {
-        for (let l = 0; l < 4; l++) {
-          const strand = round(
-            head,
-            s * (0.198 + l * 0.013),
-            -0.115,
-            0.076 - l * 0.017,
-            0.043,
-            0.15 + (h === 1 ? 0.108 : 0) + 0.025 * Math.cos(l),
-            0.046,
-            shade(hair, 1.12 + l * 0.074),
-          )
-          strand.rotation.z = 0.08 * s
-          strand.rotation.x = -0.138
-        }
-      }
-    }
+        0.067,
+        shade(hair, 1 + j * 0.07),
+      ).rotation.z = block ? 0 : 0.46
+    round(torso, 0, 0.56, 0, 0.098, 0.141, 0.096, skin)
   }
-  round(torso, 0, 0.56, 0, 0.098, 0.141, 0.096, skin)
   if (block) soft(torso, 0, 0.296, 0, width, 0.55, 0.278, top)
   else if (life) {
-    const sw = width * 0.51
-    tailored(
-      torso,
-      [
-        [-0.046, 0.029, 0.03],
-        [-0.045, 0.21, 0.139],
-        [0.03, 0.22, 0.142],
-        [0.055, 0.231, 0.15],
-        [0.107, 0.22, 0.139],
-        [0.188, 0.197, 0.133],
-        [0.291, 0.209, 0.141, 0.007],
-        [0.402, sw + 0.01, 0.149, 0.01],
-        [0.481, sw + 0.014, 0.132],
-        [0.525, sw - 0.028, 0.112],
-        [0.574, 0.109, 0.093],
-        [0.582, 0.076, 0.073],
-      ],
-      top,
-    )
-    tailored(
-      torso,
-      [
-        [-0.055, 0.224, 0.151],
-        [-0.021, 0.224, 0.149],
-        [0.001, 0.212, 0.14],
-      ],
-      rim,
-    )
-    for (const y of [0.022, 0.038])
-      tailored(
-        torso,
-        [
-          [y, 0.224, 0.147],
-          [y + 0.005, 0.224, 0.147],
-        ],
-        shade(top, 1.26),
-      )
-    if (cut === 0) {
-      const cream = 0xffdb9c
-      for (const s of [-1, 1]) {
-        const stitch = round(torso, 0.081 + s * 0.015, 0.435, 0.155, 0.014, 0.026, 0.008, cream)
-        stitch.rotation.z = -s * 0.69
-      }
-      tailored(
-        torso,
-        [
-          [0.349, 0.218, 0.153, 0.008],
-          [0.369, 0.231, 0.157, 0.008],
-        ],
-        shade(top, 1.31),
-      )
-      tailored(
-        torso,
-        [
-          [0.377, 0.234, 0.157, 0.008],
-          [0.384, 0.234, 0.157, 0.008],
-        ],
-        shade(top, 1.31),
-      )
-    }
+    shirt(torso, suit, width)
     tailored(
       torso,
       [
@@ -350,23 +210,25 @@ export function avatar(person, style, marker = false) {
     round(torso, 0, 0.48, 0, width * 0.54, 0.117, 0.148, top)
     round(torso, 0, 0.078, 0, 0.216, 0.078, 0.147, top)
   }
-  if (!life) soft(torso, 0, 0.058, 0, 0.415, 0.045, 0.268, rim, 0.02)
-  if (coat) {
-    soft(torso, 0, 0.532, 0, 0.496, 0.126, 0.371, 0xe1aa5d, 0.058)
-    soft(torso, -0.112, 0.38, 0.16, 0.085, 0.287, 0.049, 0xd99041)
-    for (let i = 0; i < 3; i++)
-      soft(torso, 0, 0.182 + 0.102 * i, 0, width + 0.02, 0.029, 0.312, rim)
-  } else {
-    if (!block) ring(torso, 0, 0.565, 0, 0.119, 0.019, rim).scale.z = 0.81
-    if (cut === 3)
+  if (!life) {
+    soft(torso, 0, 0.058, 0, 0.415, 0.045, 0.268, rim, 0.02)
+    if (coat) {
+      soft(torso, 0, 0.532, 0, 0.496, 0.126, 0.371, 0xe1aa5d, 0.058)
+      soft(torso, -0.112, 0.38, 0.16, 0.085, 0.287, 0.049, 0xd99041)
       for (let i = 0; i < 3; i++)
-        round(torso, 0, 0.196 + 0.124 * i, 0.143, 0.015, 0.015, 0.014, 0xffe6ce)
-    if (cut === 1)
-      for (let i = 0; i < 2; i++) soft(torso, 0, 0.343 + 0.075 * i, 0.14, 0.32, 0.034, 0.02, shoe)
-    if (suit.pendant) {
-      for (const s of [-1, 1])
-        rod(torso, [s * 0.088, 0.57, 0.091], [0, 0.395, 0.158], 0.006, 0xffc460)
-      round(torso, 0, 0.389, 0.166, 0.027, 0.033, 0.009, 0xffc460)
+        soft(torso, 0, 0.182 + 0.102 * i, 0, width + 0.02, 0.029, 0.312, rim)
+    } else {
+      if (!block) ring(torso, 0, 0.565, 0, 0.119, 0.019, rim).scale.z = 0.81
+      if (cut === 3)
+        for (let i = 0; i < 3; i++)
+          round(torso, 0, 0.196 + 0.124 * i, 0.143, 0.015, 0.015, 0.014, 0xffe6ce)
+      if (cut === 1)
+        for (let i = 0; i < 2; i++) soft(torso, 0, 0.343 + 0.075 * i, 0.14, 0.32, 0.034, 0.02, shoe)
+      if (suit.pendant) {
+        for (const s of [-1, 1])
+          rod(torso, [s * 0.088, 0.57, 0.091], [0, 0.395, 0.158], 0.006, 0xffc460)
+        round(torso, 0, 0.389, 0.166, 0.027, 0.033, 0.009, 0xffc460)
+      }
     }
   }
   if (suit.skirt) {
@@ -378,50 +240,58 @@ export function avatar(person, style, marker = false) {
       fore = joint(a, 0, life ? -0.303 : -0.27, 0)
     const thick = 0.136 * person.muscle
     if (life) {
-      const r = thick * 0.57,
+      const r = thick * 0.444,
         cuff = coat || cut === 3
       tailored(
         a,
         [
-          [-0.329, 0.047, 0.05],
-          [-0.291, 0.066, 0.071],
-          [-0.233, r, 0.086],
-          [-0.155, r + 0.003, 0.088],
-          [-0.027, 0.073, 0.082],
-          [0.011, 0.033, 0.031],
+          [-0.357, 0.009, 0.009],
+          [-0.342, 0.038, 0.045],
+          [-0.31, 0.052, 0.054],
+          [-0.278, 0.053, 0.056],
+          [-0.212, r, 0.064],
+          [-0.143, r + 0.004, 0.069],
+          [-0.038, r + 0.006, 0.074],
+          [0.01, 0.04, 0.05],
         ],
         cuff ? top : skin,
       )
-      const len = cuff ? 0.304 : 0.133
+      const len = cuff ? 0.302 : 0.142
       tailored(
         a,
         [
-          [-len, r + 0.016, 0.093],
-          [-len + 0.058, r + 0.024, 0.103],
-          [-0.018, r + 0.027, 0.104],
-          [0.041, 0.088, 0.088],
-          [0.071, 0.053, 0.069],
-          [0.082, 0.01, 0.01],
+          [-len, r + 0.013, 0.079],
+          [-len + 0.019, r + 0.014, 0.08],
+          [-len + 0.042, r + 0.011, 0.081],
+          [-0.054, r + 0.019, 0.086],
+          [-0.009, r + 0.021, 0.09],
+          [0.038, 0.065, 0.08],
+          [0.058, 0.046, 0.058],
+          [0.067, 0.023, 0.039],
+          [0.069, 0.002, 0.003],
         ],
         top,
       )
       tailored(
         a,
         [
-          [-len - 0.014, r + 0.018, 0.096],
-          [-len + 0.014, r + 0.022, 0.101],
+          [-len - 0.004, r + 0.014, 0.08],
+          [-len + 0.009, r + 0.015, 0.082],
         ],
         rim,
       )
       tailored(
         fore,
         [
-          [-0.287, 0.048, 0.045],
-          [-0.199, 0.056, 0.055],
-          [-0.097, 0.071, 0.073],
-          [-0.029, 0.073, 0.074],
-          [0.032, 0.053, 0.051],
-          [0.051, 0.021, 0.022],
+          [-0.283, 0.034, 0.04],
+          [-0.248, 0.035, 0.041],
+          [-0.188, 0.044, 0.048],
+          [-0.114, 0.055, 0.057],
+          [-0.073, 0.06, 0.061],
+          [-0.024, 0.055, 0.058],
+          [0.012, 0.052, 0.055],
+          [0.042, 0.035, 0.039],
+          [0.055, 0.005, 0.006],
         ],
         cuff ? top : skin,
       )
@@ -429,31 +299,20 @@ export function avatar(person, style, marker = false) {
         tailored(
           fore,
           [
-            [-0.285, 0.053, 0.05],
-            [-0.242, 0.058, 0.059],
+            [-0.279, 0.04, 0.046],
+            [-0.253, 0.041, 0.046],
           ],
           rim,
         )
-      round(fore, 0, -0.325, 0.012, 0.052, 0.09, 0.063, skin)
-      round(fore, -s * 0.032, -0.309, 0.065, 0.028, 0.049, 0.028, skin).rotation.x = -0.42
-      for (let j = 0; j < 4; j++)
-        round(
-          fore,
-          -s * 0.007,
-          -0.368,
-          -0.024 + j * 0.022,
-          0.035,
-          0.046 + 0.008 * Math.cos(j),
-          0.017,
-          skin,
-        )
+      hand(fore, s, skin)
     } else {
       soft(a, 0, -0.127, 0, thick, 0.343, 0.153, coat ? top : skin, 0.066)
       soft(a, 0, -0.066, 0, thick + 0.041, coat ? 0.32 : 0.212, 0.193, top, 0.072)
       soft(fore, 0, -0.126, 0, 0.123, 0.29, 0.135, coat || cut === 3 ? top : skin, 0.057)
       round(fore, 0, -0.284, 0, 0.067, 0.087, 0.07, skin)
     }
-    if (suit.pendant) soft(fore, 0, -0.204, 0, 0.138, 0.034, 0.14, 0xd9a343)
+    if (suit.pendant && life) ring(fore, 0, -0.214, 0, 0.048, 0.006, 0xd9a343)
+    else if (suit.pendant) soft(fore, 0, -0.204, 0, 0.138, 0.034, 0.14, 0xd9a343)
     fore.name = s === 1 ? 'forearm-positive' : 'forearm-negative'
     arms.push({ a, fore, s })
     const thigh = joint(body, s * 0.107 * chest, 0, 0),
@@ -468,8 +327,8 @@ export function avatar(person, style, marker = false) {
         thigh,
         [
           [-upper - 0.036, r * 0.65, 0.071],
-          [-upper + 0.022, r * 0.86, 0.096],
-          [-upper + 0.173, r, 0.108],
+          [-upper + 0.022, r * 0.78, 0.086],
+          [-upper * 0.62, r * 0.951, 0.108],
           [-0.116, r * 1.05, 0.126],
           [-0.056, r, 0.116],
           [-0.023, 0.84 * r, 0.105],
@@ -490,12 +349,12 @@ export function avatar(person, style, marker = false) {
       tailored(
         shin,
         [
-          [-lower + 0.017, r * 0.67, 0.065],
-          [-lower + 0.07, r * 0.72, 0.077],
-          [-lower + 0.178, r * 0.79, 0.09, -0.014],
-          [-0.124, r * 0.89, 0.103, -0.012],
-          [-0.02, r * 0.863, 0.092],
-          [0.038, r * 0.82, 0.089],
+          [-lower + 0.017, r * 0.52, 0.058],
+          [-lower + 0.07, r * 0.56, 0.061],
+          [-lower * 0.54, r * 0.72, 0.079, -0.014],
+          [-lower * 0.3, r * 0.8, 0.089, -0.012],
+          [-0.02, r * 0.786, 0.085],
+          [0.038, r * 0.746, 0.084],
           [0.068, r * 0.58, 0.067],
         ],
         denim,
@@ -503,21 +362,21 @@ export function avatar(person, style, marker = false) {
       tailored(
         shin,
         [
-          [-lower + 0.039, r * 0.786, 0.079],
-          [-lower + 0.084, r * 0.81, 0.086],
+          [-lower + 0.039, r * 0.636, 0.068],
+          [-lower + 0.084, r * 0.64, 0.069],
         ],
         bare ? shoe : shade(pants, 1.33),
       )
-      soft(foot, 0, 0.009, 0.05, 0.172, 0.127, 0.292, shoe, 0.058)
-      soft(foot, 0, -0.051, 0.05, 0.186, 0.047, 0.301, sole, 0.021)
-      round(foot, 0, 0.008, 0.128, 0.089, 0.056, 0.081, shoe)
+      soft(foot, 0, 0.009, 0.05, 0.139, 0.112, 0.283, shoe, 0.058)
+      soft(foot, 0, -0.051, 0.05, 0.149, 0.047, 0.291, sole, 0.021)
+      round(foot, 0, 0.008, 0.128, 0.071, 0.046, 0.077, shoe)
       for (let j = 0; j < 3; j++)
         soft(
           foot,
           0,
-          0.076 - j * 0.004,
+          0.066 - j * 0.004,
           0.067 + j * 0.026,
-          0.109,
+          0.085,
           0.011,
           0.014,
           shade(shoe, 0.54),

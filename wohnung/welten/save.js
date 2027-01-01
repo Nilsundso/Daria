@@ -2,11 +2,7 @@ import { validAgenda } from './orders.js'
 import { selectable, validChange } from './blocks.js'
 // The photo database and legacy favourites have their own storage and are never exported.
 export const worlds = {
-  zuhause: [
-    'Unser Zuhause',
-    'Die vertraute Wohnung',
-    'Lesesessel, Plattenspieler und eure Sammlung',
-  ],
+  zuhause: ['Unser Zuhause', 'Knetmodus (Klassik)', 'Lesesessel, Plattenspieler und eure Sammlung'],
   traum: ['Traumleben', 'Leben und einrichten', 'Gestaltet eure Figuren und zieht zusammen ein'],
   block: [
     'Blockabenteuer',
@@ -14,6 +10,9 @@ export const worlds = {
     'Erkundet die Insel und baut mit eigenen Steinen',
   ],
 }
+export const worldOptions = Object.entries(worlds).map(([id, [name, tag]]) =>
+  id === 'zuhause' ? name + ' – ' + tag : name,
+)
 export const levels = ['Automatisch', 'Niedrig', 'Mittel', 'Hoch', 'Ultra']
 export const traits = [
   'Romantisch',

@@ -29,11 +29,14 @@ assert.ok(ctx.save())
 assert.equal(parse(seen.get(prefix + 'auto')).last, id)
 command('#tools', 'Welten')
 assert.equal(all('.landscapes img').length, 3)
+assert.equal($('.landscapes small').textContent, 'Knetmodus (Klassik)')
+assert.equal($('main section select option').textContent, 'Unser Zuhause – Knetmodus (Klassik)')
 command('main', 'Spielstände')
 command('main', 'Sichern')
 assert.equal(parse(seen.get(prefix + '1')).last, id)
 dialog.close()
 ctx.editor()
+assert.equal($('.studio-stage select option').textContent, 'Unser Zuhause – Knetmodus (Klassik)')
 assert.equal(all('.sections button').length, 5)
 command('.sections', 'Outfits')
 assert.equal(all('.controls select').length, 2)
@@ -304,6 +307,8 @@ controller.buttons[7].pressed = false
 controller.buttons[9].pressed = true
 render(1)
 assert.equal(all('.landscapes img').length, 3)
+assert.equal($('.landscapes small').textContent, 'Knetmodus (Klassik)')
+assert.equal($('main section select option').textContent, 'Unser Zuhause – Knetmodus (Klassik)')
 dialog.close()
 let meshes = 0,
   tris = 0

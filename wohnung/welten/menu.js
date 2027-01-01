@@ -1,5 +1,5 @@
 import { $, main, button, dialog, show, toast, action } from '../interface.js'
-import { worlds, world, levels, game, local, disk, parse } from './save.js'
+import { worlds, worldOptions, world, levels, game, local, disk, parse } from './save.js'
 import { state, lights, walls } from '../model.js'
 import { season } from '../garden.js'
 
@@ -190,16 +190,10 @@ export function initMenu(ctx) {
     const row = document.createElement('section')
     main.append(row)
     const keys = Object.keys(worlds)
-    field(
-      row,
-      'Startwelt',
-      Object.values(worlds).map((w) => w[0]),
-      keys.indexOf(game.preferred),
-      (i) => {
-        game.preferred = keys[i]
-        save()
-      },
-    )
+    field(row, 'Startwelt', worldOptions, keys.indexOf(game.preferred), (i) => {
+      game.preferred = keys[i]
+      save()
+    })
     field(row, 'Grafik in dieser Welt', levels, local.quality, (i) => {
       view.setQuality(i)
       save()

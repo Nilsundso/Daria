@@ -36,10 +36,16 @@ export function armContact(torso, { a, fore, s }, life) {
       preferred.subVectors(aim, end).normalize()
       handle.copy(end).addScaledVector(preferred, length)
       if (reachable(handle)) return handle
-      const tooClose = local(handle).length() < minimum
       a.getWorldPosition(fallback).sub(end).normalize()
-      if (tooClose) fallback.negate()
       handle.copy(end).addScaledVector(fallback, length)
+      // If the shaft nearly reaches the shoulder itself, tilting the handle
+      // slightly down gives the folded elbow room. Flipping it 180° would
+      // put the palm beyond the reach of a short arm.
+      if (local(handle).length() < minimum) {
+        const axis = Math.abs(fallback.y) < 0.9 ? down : pole.set(s, 0, 0)
+        fallback.addScaledVector(axis, 0.28).normalize()
+        handle.copy(end).addScaledVector(fallback, length)
+      }
       if (!reachable(handle)) return handle
       let low = 0,
         high = 1

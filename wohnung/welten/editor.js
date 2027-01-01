@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { avatar } from './avatar.js'
 import { $, main, button, dialog } from '../interface.js'
-import { game, character, world, worlds, traits, outfits } from './save.js'
+import { game, character, world, worlds, worldOptions, traits, outfits } from './save.js'
 import { panel, field } from './menu.js'
 
 export function editor(ctx) {
@@ -34,11 +34,18 @@ export function editor(ctx) {
       h = canvas.clientHeight
     if (!w || !h || !rig) return
     renderer.setSize(w, h, false)
-    const s = rig.root.scale.x,
-      height = 0.1 + 0.73 * drafts[who].legs + 0.865
-    const y = s * (closeup ? height : height * 0.57)
-    const z = s * Math.max(closeup ? 1.86 : 4.35, ((closeup ? 1.55 : 2.33) * h) / w)
-    camera.position.set(0, y + 0.105, z)
+    const s = rig.root.scale.x
+    // Frame the actual head joint. In Traumleben the face is smaller and
+    // the legs are longer than in the other two rigs.
+    const life = style === 'traum'
+    const height = rig.torso.parent.position.y + rig.head.position.y
+    const y = s * (closeup ? height - (life ? 0.041 : 0) : height * 0.57)
+    const z =
+      s *
+      (life
+        ? Math.max(closeup ? 0.889 : 3.84, ((closeup ? 0.815 : 1.94) * h) / w)
+        : Math.max(closeup ? 1.86 : 4.35, ((closeup ? 1.55 : 2.33) * h) / w))
+    camera.position.set(0, y + (life && closeup ? 0.028 : 0.105), z)
     camera.aspect = w / h
     camera.lookAt(0, y, 0)
     camera.updateProjectionMatrix()
@@ -70,17 +77,11 @@ export function editor(ctx) {
     draw()
   })
   const keys = Object.keys(worlds)
-  field(
-    tools,
-    'Stil',
-    keys.map((k) => worlds[k][0]),
-    keys.indexOf(style),
-    (v) => {
-      style = keys[v]
-      update()
-      draw()
-    },
-  )
+  field(tools, 'Stil', worldOptions, keys.indexOf(style), (v) => {
+    style = keys[v]
+    update()
+    draw()
+  })
   function refresh() {
     const c = drafts[who],
       o = c.clothes[c.outfit]

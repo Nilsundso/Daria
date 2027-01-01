@@ -241,9 +241,12 @@ export function batch(root) {
       g.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, o.matrixWorld))
       const count = g.attributes.position.count
       if (painted) {
-        const colors = new Float32Array(count * 3)
-        for (let i = 0; i < colors.length; i += 3) mat.color.toArray(colors, i)
-        g.setAttribute('color', new T.BufferAttribute(colors, 3))
+        // Authored vertex colours carry gradients through the shared solid draw call.
+        if (!g.hasAttribute('color')) {
+          const colors = new Float32Array(count * 3)
+          for (let i = 0; i < colors.length; i += 3) mat.color.toArray(colors, i)
+          g.setAttribute('color', new T.BufferAttribute(colors, 3))
+        }
       }
       b.parts.push(g)
       b.end += g.index.count / 3
