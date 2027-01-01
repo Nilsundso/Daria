@@ -40,6 +40,17 @@ function contact(kind, actual, expected, context) {
   assert.ok(d < 1e-5, kind + ' ' + context + ' ' + d + ' m')
 }
 
+// Keep the four independent dimensions in a single sweep. The first
+// element of the tuple is height, followed by legs, build and shoulders.
+function* combinations(dimensions) {
+  if (!dimensions) {
+    yield []
+    return
+  }
+  for (const rest of combinations(dimensions - 1))
+    for (const value of [0.75, 1, 1.25]) yield [value, ...rest]
+}
+
 for (const style of ['traum', 'zuhause']) {
   const surface = style === 'traum' ? 1.015 : 0.963
   for (const [height, legs, build, shoulder] of [
@@ -262,8 +273,16 @@ for (const style of ['traum', 'zuhause']) {
         assert.ok(!scene.getObjectByName(name).visible)
       }
     }
-    const appliance = refrigerator(group(scene, 2.74, 0, 3.339), style === 'zuhause', 0x444444)
-    for (const { i, rig } of actors) {
+    for (const { rig } of actors) rig.dispose()
+    scene.clear()
+  }
+  // The head and shoulder positions vary independently. Exercise all
+  // combinations of the central and extreme editor values on each rig.
+  const appliance = refrigerator(group(scene, 2.74, 0, 3.339), style === 'zuhause', 0x444444)
+  for (const [height, legs, build, shoulder] of combinations(4)) {
+    const context = [style, height, legs, build, shoulder].join(' ')
+    for (const [i, p] of game.avatars.entries()) {
+      const rig = avatar({ ...p, height, legs, shoulder, build }, style)
       const { at } = activity('snackPrep', i)
       const snack = i ? 'bread' : 'fruit'
       const originals = rig.hands.map((h) => h.reach)
@@ -303,8 +322,8 @@ for (const style of ['traum', 'zuhause']) {
       snackPose(rig)
       rig.dispose()
     }
-    scene.clear()
   }
+  scene.clear()
 }
 console.log(
   counts,

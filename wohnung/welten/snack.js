@@ -170,7 +170,7 @@ export function prepareSnack(rig, q, fridge) {
   const shoulder = d.upper + d.lower + d.ankle + 0.465 * scale
   const short = 1 - blend(scale, 0.615, 1)
   const stepX = 0.137 + 0.029 * short,
-    stepZ = 0.281 + 0.13 * short
+    stepZ = 0.281 + 0.154 * short
   const boost = Math.max(0, 1.275 - 0.06 * toCounter - shoulder) * work
   // Scale the little platform with the distance to the worktop, keeping
   // its lower edge on the floor. The dynamic group follows its wearer.
@@ -205,6 +205,9 @@ export function prepareSnack(rig, q, fridge) {
   rig.torso.rotation.x +=
     work *
     (0.06 + (0.3 + short * 0.135) * reach + Math.min(0.58, Math.max(0, shoulder - 1.42) * 1.15))
+  // Straighten over the plate when standing on the step. Keep the
+  // approach angle until the portions have cleared the door.
+  rig.torso.rotation.x -= work * toCounter * 0.16 * (1 - blend(shoulder, 1.12, 1.37))
   rig.head.rotation.x += work * 0.21
   rig.head.rotation.y += work * (0.24 - 0.45 * toCounter)
   fridge.set(open)
@@ -243,7 +246,7 @@ export function prepareSnack(rig, q, fridge) {
   const piece = pieces[index]
   hand.copy(piece.position)
   if (index < 2) hand.lerp(pieces[index + 1].position, blend(fraction, 0.69, 1))
-  hand.add(next.set(0.037 + 0.016 * toCounter, 0.056, 0.005))
+  hand.add(next.set(0.037 + 0.028 * toCounter, 0.056, 0.005))
   hand.lerp(
     next.copy(dish.position).add(target.set(0.105, -0.013 - 0.002 * lift, -0.039 + 0.005 * lift)),
     ease(0.782, 0.88),

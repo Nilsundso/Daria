@@ -120,6 +120,9 @@ const hand = (i) =>
 const plate = (i) => selected(i).getObjectByName('Snackteller')
 const seekPrep = (t) => ctx.step(t - save()[0][0].elapsed)
 wait(() => plate(0))
+assert.ok(ctx.interact('fridge'))
+command('main', 'Kühlschrank aus der Nähe')
+render(2)
 seekPrep(0.56)
 assert.ok(hand(0).distanceTo(rooms[0].fridge.grip()) < 0.025)
 seekPrep(1.04)
@@ -138,6 +141,33 @@ assert.ok(door.rotation.y === 0)
 const onCounter = plate(0).getWorldPosition(new V())
 assert.ok(Math.abs(onCounter.y - 1.09) < 0.001)
 assert.ok(onCounter.x > 3.5 && onCounter.x < 3.8 && onCounter.z > 3.5 && onCounter.z < 3.66)
+// Picking the actor does not distinguish an unobstructed plate from
+// one hidden by the head. The first mesh hit must belong to the bite.
+const visibleFood = []
+for (const time of [2.605, 3.42, 3.844]) {
+  seekPrep(time)
+  render(1, 0)
+  const meshes = []
+  scene.traverseVisible((o) => {
+    if (o.isMesh && o.material.depthWrite) meshes.push(o)
+  })
+  const ray = new T.Raycaster()
+  let count = 0
+  for (let i = 0; i < 3; i++) {
+    const piece = selected(0).getObjectByName('Häppchen-' + i)
+    const p = piece.getWorldPosition(new V())
+    const ndc = p.clone().project(ctx.camera)
+    assert.ok(Math.abs(ndc.x) < 0.8 && Math.abs(ndc.y) < 0.8)
+    ray.setFromCamera(ndc, ctx.camera)
+    const [hit] = ray.intersectObjects(meshes, false)
+    if (hit && piece.getObjectById(hit.object.id)) count++
+  }
+  visibleFood.push(count)
+}
+assert.ok(
+  Math.min(...visibleFood) >= 1 && Math.max(...visibleFood) >= 2,
+  id + ' snacks in view ' + visibleFood,
+)
 seekPrep(4.16)
 const tray = plate(0)
 ctx.step(1.35)
@@ -197,5 +227,6 @@ assert.equal(local.dinners, 1)
 assert.deepEqual(local.dishes, { 0: 'dal' })
 console.log(
   id,
+  visibleFood,
   'Kühlschrank, drei Snacks, beide Figuren, drei Neustarts, Abbruch, Verbrauch und Freigabe OK',
 )
