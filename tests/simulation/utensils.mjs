@@ -9,10 +9,14 @@ import { portionPose } from '../../wohnung/welten/portion.js'
 const { Vector3: V, MathUtils } = await import('three')
 const { rooms, group, scene } = await import('../../wohnung/model.js')
 const { avatar } = await import('../../wohnung/welten/avatar.js')
+const { refrigerator } = await import('../../wohnung/welten/fridge.js')
+const { prepareSnack, snackPose } = await import('../../wohnung/welten/snack.js')
 const { kitchen } = await import('../../wohnung/welten/kitchen.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const { sin, cos } = Math
 const counts = {
+  fridge: 0,
+  snackCarry: 0,
   stir: 0,
   mix: 0,
   turn: 0,
@@ -258,7 +262,47 @@ for (const style of ['traum', 'zuhause']) {
         assert.ok(!scene.getObjectByName(name).visible)
       }
     }
-    for (const a of actors) a.rig.dispose()
+    const appliance = refrigerator(group(scene, 2.74, 0, 3.339), style === 'zuhause', 0x444444)
+    for (const { i, rig } of actors) {
+      const { at } = activity('snackPrep', i)
+      const snack = i ? 'bread' : 'fruit'
+      const originals = rig.hands.map((h) => h.reach)
+      // Compare the true palm joint with the requested world point. During
+      // the approach and release the arms are intentionally interpolated.
+      for (const [side, h] of rig.hands.entries()) {
+        h.reach = (target, weight) => {
+          originals[side](target, weight)
+          if (weight === 1) contact('fridge', h.palm(), target, context)
+        }
+      }
+      for (let n = 0; n <= 420; n++) {
+        const progress = n / 420
+        rig.root.position.set(at[0], 0, at[1])
+        prepareSnack(rig, { key: 'snackPrep', snack, progress }, appliance)
+        const m = rig.dimensions
+        for (const side of ['negative', 'positive']) {
+          const ankle = location(rig.root.getObjectByName('ankle-' + side))
+          const gap = ankle.y - m.ankle - rig.root.position.y
+          assert.ok(gap >= -1e-5 && gap < 0.1, context + ' foot gap ' + gap)
+        }
+        if (n === 56) {
+          const handle = appliance.grip()
+          const hand = rig.hands[1].palm()
+          assert.ok(Math.hypot(hand.x - handle.x, hand.z - handle.z) < 1e-5)
+          assert.ok(hand.y >= 1.2 && hand.y <= 1.78)
+        }
+      }
+      const tray = location(rig.snack.dish)
+      const held = rig.hands.map((h) => h.palm())
+      for (const [side, h] of rig.hands.entries()) h.reach = originals[side]
+      rig.pose(0, 0, 0)
+      snackPose(rig, { key: 'eat', snack, carrying: true })
+      contact('snackCarry', location(rig.snack.dish), tray, context)
+      for (const [side, h] of rig.hands.entries())
+        contact('snackCarry', h.palm(), held[side], context)
+      snackPose(rig)
+      rig.dispose()
+    }
     scene.clear()
   }
 }

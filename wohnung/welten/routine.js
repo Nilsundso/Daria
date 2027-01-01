@@ -11,6 +11,7 @@ const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
 const rewind = (q) =>
+  q.key === 'snackPrep' ||
   q.key === 'portion' ||
   q.key === 'prepare' ||
   (q.key === 'bake' && q.elapsed < (q.unload ? duration(q) / 2 : transferStart + transferDuration))
@@ -241,7 +242,12 @@ export function routine(actors, items, events = {}) {
     for (const a of actors) {
       const q = heads[a.i]
       if (q?.progress !== 1) continue
-      a.queue.shift()
+      // Keep preparation and carrying in one queue slot. Queued and legacy
+      // eating tasks without the marker still start directly at the sofa.
+      if (q.key === 'snackPrep' && !q.cancelled) {
+        const layout = items().filter((f) => f.kind >= 12)
+        a.queue[0] = { ...activity('eat', a.i, null, layout), snack: q.snack, carrying: true }
+      } else a.queue.shift()
       a.status = 'idle'
       if (q.sync && !q.cancelled && a.i === 0) events.moment?.(q)
       events.end?.(a, q)
@@ -275,6 +281,7 @@ export function restoreAgenda(actors, room) {
       if (item.together) task.sync = ++order
       if (item.recipe) task.recipe = item.recipe
       if (item.snack) task.snack = item.snack
+      if (item.carrying) task.carrying = true
       if (item.unload) task.unload = true
       // Older kitchens could place furniture in front of the drawer.
       // Finish their queued meal with the original hob animation.

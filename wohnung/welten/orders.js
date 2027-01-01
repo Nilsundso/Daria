@@ -9,6 +9,7 @@ export const verbs = {
   film: ['Filmabend', 3],
   hold: ['Händchen halten', 4],
   sleep: ['Schlafen', 1],
+  snackPrep: ['Snack zubereiten', 0],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
   prepare: ['Backblech belegen', 3],
@@ -32,6 +33,7 @@ const times = {
   film: filmLength + 4,
   sleep: 14,
   serve: 3.6,
+  snackPrep: 4.2,
   prepare: 5.2,
   bake: bakeDuration,
   portion: 6.4,
@@ -50,6 +52,7 @@ function encode(q) {
   if (q.animal) item.animal = q.animal
   if (q.recipe) item.recipe = q.recipe
   if (q.snack) item.snack = q.snack
+  if (q.carrying) item.carrying = true
   if (q.unload) item.unload = true
   if (q.sync) item.together = true
   if (q.started) {
@@ -77,7 +80,15 @@ function validTask(item, index, room) {
   if (animal !== undefined && (key !== 'pet' || animal !== 'hippo')) return false
   if (
     item.snack !== undefined &&
-    (key !== 'eat' || typeof item.snack !== 'string' || !Object.hasOwn(snacks, item.snack))
+    (!['snackPrep', 'eat'].includes(key) ||
+      typeof item.snack !== 'string' ||
+      !Object.hasOwn(snacks, item.snack))
+  )
+    return false
+  if (key === 'snackPrep' && !item.snack) return false
+  if (
+    item.carrying !== undefined &&
+    (item.carrying !== true || key !== 'eat' || index !== 0 || !item.snack)
   )
     return false
   if ((key === 'prepare' || key === 'bake') && !baked(item.recipe)) return false
@@ -120,6 +131,7 @@ function validTask(item, index, room) {
       'recipe',
       'unload',
       'snack',
+      'carrying',
     ].includes(k),
   )
 }
@@ -139,6 +151,8 @@ export function validAgenda(room, world) {
     )
   )
     return false
+  // The door and the preparation surface are reserved by a single actor.
+  if (queues.every(([q]) => q?.key === 'snackPrep' && q.elapsed !== undefined)) return false
   // Pair IDs are reconstructed in order. Separate solo activities may
   // precede a pair on either side, but the paired subsequences must agree.
   const [a, b] = queues.map((queue) => queue.filter((q) => q.together))

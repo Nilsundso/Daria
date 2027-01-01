@@ -290,7 +290,11 @@ export function createDream() {
     }
     for (let j = 0; j < 3; j++)
       plant(room, -1.03 - j * 0.397, 7.36, 0.41 + 0.16 * j, 0, j === 1 ? ivory : cherry)
-    const p = group(scene, 0, 0, 0, 0, 7)
+    // Keep the pergola in a separate draw so its beams don't mask the
+    // characters when the user looks across the terrace into the kitchen.
+    const p = moving(group(scene, 0, 0, 0, 0, 7))
+    p.name = 'Terrassendach'
+    rooms[7].canopy = p
     for (const s of [-1, 1]) {
       const x = s > 0 ? 1.62 : -5.62
       box(p, x, 3.18, 9.24, 0.15, 0.17, 3.34, walnut, 0.034)

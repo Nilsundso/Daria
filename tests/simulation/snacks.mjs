@@ -17,6 +17,7 @@ import {
   $,
   dialog,
 } from './setup.mjs'
+const { rooms } = await import('../../wohnung/model.js')
 const V = T.Vector3
 const save = () => {
   assert.ok(ctx.save())
@@ -29,25 +30,53 @@ const wait = (check) => {
 const selected = (i) => scene.children.find((o) => o.userData.action === 'person' + i)
 const visible = (i) =>
   [0, 1, 2].filter((n) => selected(i).getObjectByName('Häppchen-' + n)?.visible)
-const frame = () =>
-  [0, 1].map((i) =>
+const door = scene.getObjectByName('Kühlschranktür')
+assert.ok(door)
+function frame() {
+  const plates = [0, 1].map((i) =>
     ['Snackteller', 'Häppchen-0', 'Häppchen-1', 'Häppchen-2'].map((name) => {
       const obj = selected(i).getObjectByName(name)
-      assert.ok(obj)
+      if (!obj) return null
       obj.updateWorldMatrix(true, false)
       return [obj.visible, ...obj.matrixWorld.toArray()]
     }),
   )
+  return { plates, angle: door.rotation.y, hunger: game.needs.map((v) => v[0]) }
+}
+function restart(stage) {
+  assert.equal(game.speed, 0)
+  save()
+  const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--journey'], {
+    encoding: 'utf8',
+    timeout: 60000,
+    input: JSON.stringify({ href: url.href, values: [...seen], frame: frame(), stage }),
+  })
+  assert.equal(child.status, 0, child.error?.message || child.stderr)
+}
 if (process.argv[2] === '--journey') {
   assert.equal(game.speed, 0)
   assert.deepEqual(frame(), state.frame)
   render(6)
   assert.deepEqual(frame(), state.frame)
-  command('#life', 'Weiter')
-  ctx.step(8)
+  if (state.stage === 'prepare') {
+    command('#life', game.avatars[0].name)
+    command('#life', 'Tagesablauf')
+    command('.routine', '1. Snack zubereiten · Käsebrote abbrechen')
+    dialog.close()
+    assert.deepEqual(frame(), state.frame)
+    command('#life', 'Weiter')
+    ctx.step(0.75)
+    assert.ok(!selected(0).getObjectByName('Snackteller'))
+    assert.ok(door.rotation.y === 0)
+    assert.equal(save()[1][0].snack, 'cucumber')
+  } else command('#life', 'Weiter')
+  ctx.step(28)
   assert.equal(save(), undefined)
   assert.ok(!scene.getObjectByName('Snackteller'))
-  assert.ok(!local.dinners && !game.bond)
+  assert.ok(!local.dinners && !game.bond && door.rotation.y === 0)
+  assert.ok(game.needs[1][0] > 50)
+  if (state.stage === 'prepare') assert.ok(game.needs[0][0] <= 10)
+  else assert.ok(game.needs[0][0] > 50)
   process.exit(0)
 }
 
@@ -82,18 +111,51 @@ assert.deepEqual(
   save().map((q) => q[0].snack),
   ['bread', 'cucumber'],
 )
-wait(() => [0, 1].every((i) => selected(i).getObjectByName('Snackteller')?.parent.visible))
+// The first actor opens a single door. The second keeps the order
+// until the working space is free.
+const hand = (i) =>
+  selected(i)
+    .getObjectByName('forearm-positive')
+    .localToWorld(id === 'traum' ? new V(0, -0.325, 0.012) : new V(0, -0.284, 0))
+const plate = (i) => selected(i).getObjectByName('Snackteller')
+const seekPrep = (t) => ctx.step(t - save()[0][0].elapsed)
+wait(() => plate(0))
+seekPrep(0.56)
+assert.ok(hand(0).distanceTo(rooms[0].fridge.grip()) < 0.025)
+seekPrep(1.04)
+assert.ok(door.rotation.y < -0.46)
+assert.ok(game.needs.every((n) => n[0] <= 10))
+assert.equal(save().filter(([q]) => q?.key === 'snackPrep' && q.elapsed !== undefined).length, 1)
+assert.ok(!plate(1))
+assert.ok(
+  hand(0).distanceTo(selected(0).getObjectByName('Häppchen-1').getWorldPosition(new V())) < 0.06,
+)
+command('#life', 'Pause')
+restart('prepare')
+command('#life', 'Weiter')
+seekPrep(2.52)
+assert.ok(door.rotation.y === 0)
+const onCounter = plate(0).getWorldPosition(new V())
+assert.ok(Math.abs(onCounter.y - 1.09) < 0.001)
+assert.ok(onCounter.x > 3.5 && onCounter.x < 3.8 && onCounter.z > 3.5 && onCounter.z < 3.66)
+seekPrep(4.16)
+const tray = plate(0)
+ctx.step(1.35)
+assert.equal(plate(0), tray)
+assert.ok(save()[0][0].carrying && !local.agenda[0][0].elapsed)
+assert.ok(game.needs.every((n) => n[0] <= 10))
+command('#life', 'Pause')
+restart('walk')
+command('#life', 'Weiter')
+wait(() => $('#now').textContent === 'Snack essen · Gurkentaler')
+assert.ok(game.needs[1][0] <= 10)
+ctx.step(0.5)
+assert.ok([0, 1].every((i) => plate(i)?.parent.visible))
 assert.ok(selected(0).getObjectByName('Snack · Käsebrote'))
 assert.ok(selected(1).getObjectByName('Snack · Gurkentaler'))
-assert.ok(game.needs.every((n) => n[0] > 10))
+assert.ok(game.needs[0][0] > 10 && game.needs[1][0] <= 10)
 command('#life', 'Pause')
-save()
-const child = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--journey'], {
-  encoding: 'utf8',
-  timeout: 60000,
-  input: JSON.stringify({ href: url.href, values: [...seen], frame: frame() }),
-})
-assert.equal(child.status, 0, child.error?.message || child.stderr)
+restart('eat')
 command('#life', 'Tagesablauf')
 command('.routine', '1. Snack essen · Gurkentaler abbrechen')
 dialog.close()
@@ -118,9 +180,7 @@ for (let n = 0; n < 3; n++) {
   assert.equal(visible(0).length, 3 - n)
   seek(0.29 + 0.139 * (n + 0.46))
   const piece = selected(0).getObjectByName('Häppchen-' + n)
-  const palm = selected(0)
-    .getObjectByName('forearm-positive')
-    .localToWorld(id === 'traum' ? new V(0, -0.325, 0.012) : new V(0, -0.284, 0))
+  const palm = hand(0)
   assert.ok(piece.getWorldPosition(new V()).distanceTo(palm) < 0.075)
   seek(0.29 + 0.139 * (n + 0.71))
   assert.equal(visible(0).length, 2 - n)
@@ -137,5 +197,5 @@ assert.equal(local.dinners, 1)
 assert.deepEqual(local.dishes, { 0: 'dal' })
 console.log(
   id,
-  'Kühlschrank, drei Snacks, beide Figuren, Neustart, Abbruch, Verbrauch und Freigabe OK',
+  'Kühlschrank, drei Snacks, beide Figuren, drei Neustarts, Abbruch, Verbrauch und Freigabe OK',
 )

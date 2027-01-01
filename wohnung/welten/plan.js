@@ -249,6 +249,10 @@ export function activity(key, i, where, layout = []) {
       at = pair(-3.2, -3.8, 1, 0, 0)
       finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
       break
+    case 'snackPrep':
+      // Both actors request the same grid cell. planWalks grants it in turn.
+      at = [3.4, 4.4, Math.PI]
+      break
     case 'prepare':
     case 'bake':
     case 'cook':
@@ -417,6 +421,7 @@ export function placementCheck(items, kind) {
     for (const [key, name] of [
       ['sleep', 'Bett'],
       ['sit', 'Wohnsofa'],
+      ['snackPrep', 'Kühlschrank'],
       ['cook', 'Herd'],
       ['portion', 'Anrichten'],
       ['dine', 'Esstisch'],

@@ -156,29 +156,28 @@ export function dreamKitchen() {
       ball(p, x + s * (span * 0.5 - 0.076), 0.677, 0.497, 0.022, 0.022, 0.023, brass)
     }
   }
-  function fridge(g) {
+  function fridge(g, door) {
     box(g, 0, 0.076, 0, 1.023, 0.113, 0.92, shadow, 0.017)
-    box(g, 0, 1.225, -0.021, 1.076, 2.214, 1.02, 0x44615d, 0.039)
-    for (const [y, h] of [
-      [0.444, 0.633],
-      [1.566, 1.56],
+    for (const [part, y, h] of [
+      [g, 0.444, 0.633],
+      [door, 1.566, 1.56],
     ]) {
-      box(g, 0, y, 0.532, 1.089, h, 0.146, enamel, 0.049)
-      box(g, 0, y + h / 2 - 0.029, 0.594, 0.981, 0.011, 0.013, porcelain, 0.004)
+      box(part, 0, y, 0.532, 1.089, h, 0.146, enamel, 0.049)
+      box(part, 0, y + h / 2 - 0.029, 0.594, 0.981, 0.011, 0.013, porcelain, 0.004)
     }
-    pull(g, -0.442, 1.49, 0.602, 0.578, true)
+    pull(door, 0.445, 1.49, 0.602, 0.578, true)
     pull(g, 0, 0.656, 0.602, 0.61)
-    const note = group(g, -0.166, 1.958, 0.612)
+    const note = group(door, -0.166, 1.958, 0.612)
     note.rotation.z = -0.106
     box(note, 0, 0, 0, 0.321, 0.322, 0.009, date)
     ball(note, 0, 0.144, 0.012, 0.034, 0.034, 0.02, petrol)
     // Keep the original secret and its picking ID on the fridge.
-    heart(g, 0.224, 1.184, 0.656, 0.134)
+    heart(door, 0.224, 1.184, 0.656, 0.134)
     for (const [x, y, a, c] of [
       [0.242, 1.728, 0.22, 0xffcb5b],
       [-0.118, 1.378, -0.19, porcelain],
     ]) {
-      const paper = group(g, x, y, 0.611)
+      const paper = group(door, x, y, 0.611)
       paper.rotation.z = a
       box(paper, 0, 0, 0, 0.262, 0.315, 0.01, c)
       for (let i = 0; i < 4; i++)

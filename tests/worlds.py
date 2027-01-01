@@ -4,10 +4,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 
-def smoke(page, width, height):
+def smoke(page, width, height, compare=None):
     page.set_viewport_size(dict(width=width, height=height))
     base = os.getenv('BASE_URL', 'http://127.0.0.1:8111/').rstrip('/') + '/'
-    page.goto(base + '?welt=zuhause')
+    page.goto(base + '?welt=' + (compare or 'zuhause'))
     ev = page.evaluate
 
     def button(name, scope='body'):
@@ -32,11 +32,20 @@ def smoke(page, width, height):
             button(name, '.landscapes')
         ready(world)
 
-    def screenshot(name):
+    def screenshot(name, editor=False):
         path = os.getenv('SHOTS')
         if path:
             Path(path).mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(Path(path) / f'{width}-{name}.jpg'),quality=92)
+            filename = f'{width}-{compare}-{name}' if compare else f'{width}-{name}'
+            dest = str(Path(path) / f'{filename}.jpg')
+            if editor:
+                page.locator('.studio-stage canvas').screenshot(
+                    path=dest, quality=92, style='.studio-stage div {visibility:hidden!important}')
+            elif compare:
+                page.screenshot(path=dest, quality=92,
+                                style='body > :not(canvas) {visibility:hidden!important}')
+            else:
+                page.screenshot(path=dest, quality=92)
 
     def pose_at(status, room, shot, seconds):
         # Advance only the application clock. Rendering still uses the
@@ -105,6 +114,38 @@ def smoke(page, width, height):
         button('Wohnung', '#shelf')
         page.wait_for_function('!home.shelf.active')
 
+    if compare:
+        # Use a new browser context for each world, with the same two default
+        # characters, clock, viewport and lighting. Keep the playthrough separate.
+        ready(compare)
+        assert ev("!!document.querySelector('body>canvas').getContext('webgl2')")
+        assert ev("data.local.sun === 1 && data.game.speed === 1")
+        if not ev('data.local.people'):
+            button('Figuren und Alltag', '#camera')
+            button('Figuren einblenden', 'main')
+        button('Pause', '#life')
+        for room, view in [(-1, 'uebersicht'), (1, 'wohnzimmer')]:
+            ev('room => home.ctx.view.focus(room,true)', room)
+            ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+            screenshot(view)
+        button('Welten', '#tools')
+        expect(page.locator('.landscapes')).to_contain_text('Knetmodus (Klassik)')
+        button('Figuren gestalten', 'main')
+        assert ev("document.querySelector('.studio-stage select').selectedIndex===Object.keys(data.worlds).indexOf(data.world)")
+        for mode in ['ganzkoerper','portraet']:
+            if mode == 'portraet':
+                button('Gesicht', '.studio-stage')
+            for i in [0,1]:
+                page.locator('.choices button').nth(i).click()
+                screenshot(f'{mode}-{i}', editor=True)
+        page.locator('.choices button').first.click()
+        button('Übernehmen', '.confirm')
+        assert ev("home.ctx.interact('cooking')")
+        button('Zusammen kochen', 'main')
+        pose_at('Kochen', 0, 'kueche', 2.2)
+        assert ev('data.local.agenda.every(([q])=>q.key==="cook" && Math.abs(q.elapsed-2.2)<.001)')
+        return
+
     ready('zuhause')
     assert not ev('data.local.people')
     screenshot('zuhause')
@@ -122,6 +163,9 @@ def smoke(page, width, height):
     assert ev("home.ctx.interact('fridge')")
     button('Snack auswählen', 'main')
     button('Gurkentaler', 'main')
+    pose_at('Snack zubereiten · Gurkentaler', 0, 'kuehlschrank', 1.04)
+    assert ev("model.scene.getObjectByName('Kühlschranktür').rotation.y < -.46")
+    closeup('Kühlschrank aus der Nähe', 'snack-zubereitung', [2.84,1.65,4.09], 'fridge')
     pose_at('Snack essen · Gurkentaler', 1, 'snack', 2.49)
     assert ev("model.scene.getObjectByName('Häppchen-0').visible && !data.local.dinners")
     finish_activity()
@@ -256,13 +300,14 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),
                                args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     for size in [(1250,800),(390,844)]:
-        page=browser.new_page(reduced_motion='reduce',has_touch=size[0]<500)
-        errors=[]
-        page.on('pageerror',lambda e: errors.append(str(e)))
-        page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
-        page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-        smoke(page,*size)
-        assert not errors,errors
-        print('Welten, Regal, Figuren, Einrichtung und Blöcke',size,'OK')
-        page.close()
+        for world in ([None,'zuhause','traum'] if os.getenv('SHOTS') else [None]):
+            page=browser.new_page(reduced_motion='reduce',has_touch=size[0]<500)
+            errors=[]
+            page.on('pageerror',lambda e: errors.append(str(e)))
+            page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+            page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
+            smoke(page,*size,compare=world)
+            assert not errors,errors
+            print(world or 'Welten, Regal, Figuren, Einrichtung und Blöcke',size,'OK')
+            page.close()
     browser.close()

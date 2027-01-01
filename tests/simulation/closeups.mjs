@@ -112,6 +112,10 @@ if (!local.people) {
   command('#camera', 'Figuren und Alltag')
   command('main', 'Figuren einblenden')
 }
+choose('Kühlschrank aus der Nähe', 'fridge')
+if (id === 'traum') assert.equal(scene.getObjectByName('Terrassendach').visible, false)
+check('fridge', [new T.Vector3(2.84, 1.65, 3.94)])
+check('secret', [new T.Vector3(2.964, 1.184, 3.995)])
 assert.ok(ctx.interact('cooking'))
 command('main', 'Zusammen kochen')
 jump('Anrichten', 3.32)
@@ -188,10 +192,11 @@ assert.ok(orbit.target.distanceTo(new T.Vector3(0.17, 1.09, 5.84)) < 0.01)
 command('#camera', 'Ansicht zurücksetzen')
 render(20)
 assert.equal(ctx.room(), -1)
+if (id === 'traum') assert.equal(scene.getObjectByName('Terrassendach').visible, true)
 assert.equal(game.bond, 2)
 assert.equal(local.dinners, 0)
 console.log(
   id,
   count,
-  'visible targets in three camera views, resize, free controls, pause and restored pour OK',
+  'visible targets in four camera views, resize, free controls, pause and restored pour OK',
 )

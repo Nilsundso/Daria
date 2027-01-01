@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { refrigerator } from './welten/fridge.js'
 import { gameBay, led as shelfLight, walnutGrain } from './regal/furniture.js'
 import {
   scene,
@@ -551,19 +552,20 @@ function kitchen(p) {
     return u
   }
   const fridge = group(p, 2.74, 0, 3.339, 0, 'fridge')
-  if (fittings) fittings.fridge(fridge)
+  const appliance = refrigerator(fridge, !fittings, fittings ? 0x44615d : ash)
+  rooms[0].fridge = appliance
+  const { door } = appliance
+  if (fittings) fittings.fridge(fridge, door)
   else {
-    box(fridge, 0, 1.209, 0, 1.097, 2.395, 1.064, ash, 0.083)
-    for (const [h, y] of [
-      [0.701, 0.385],
-      [1.592, 1.56],
-    ])
-      box(fridge, 0, y, 0.531, 1.076, h, 0.146, 0x69646a, 0.064)
+    box(fridge, 0, 0.385, 0.531, 1.076, 0.701, 0.146, 0x69646a, 0.064)
+    box(door, 0, 1.56, 0.531, 1.076, 1.592, 0.146, 0x69646a, 0.064)
+    for (const y of [1.223, 1.767]) box(door, 0.445, y, 0.624, 0.052, 0.043, 0.078, ash, 0.014)
+    box(door, 0.445, 1.495, 0.657, 0.052, 0.59, 0.052, ash, 0.02)
     box(fridge, 0, 2.663, 0, 0.972, 0.52, 0.755, ink, 0.05)
     box(fridge, -0.094, 2.653, 0.38, 0.675, 0.364, 0.022, 0x413b46)
     for (let i = 0; i < 18; i++) {
       const u = box(
-        fridge,
+        door,
         -0.378 + (i % 4) * 0.249,
         2.151 - Math.floor(i / 4) * 0.239,
         0.615,
@@ -575,7 +577,7 @@ function kitchen(p) {
       )
       u.rotation.z = random() * 0.402 - 0.2
     }
-    heart(fridge, 0.224, 1.184, 0.656, 0.134)
+    heart(door, 0.224, 1.184, 0.656, 0.134)
   }
   for (let i = 0; i < 3; i++) unit(3.616 + i * 0.705, 3.278, 0.704, 0)
   for (let i = 0; i < 4; i++) unit(5.713, 3.374 + 0.985 * i, 0.984, -pi / 2, i === 2)

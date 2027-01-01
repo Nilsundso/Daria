@@ -263,6 +263,14 @@ function aim(dt) {
   shelf.update(dt)
   const back = camera.position.clone().sub(orbit.target).normalize()
   const detail = camera.zoom > 1.3
+  const canopy = rooms[7].canopy
+  if (canopy) {
+    const visible = mode.eye || !detail || orbit.target.z >= 7.8 || back.z <= 0
+    if (canopy.visible !== visible) {
+      canopy.visible = visible
+      state.shadows = true
+    }
+  }
   // At close range, remove the rooms on the camera side of the dividing wall.
   for (const r of rooms) {
     if (!r.furniture) continue
