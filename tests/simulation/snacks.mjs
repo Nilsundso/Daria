@@ -92,6 +92,17 @@ if (!local.people) {
   command('main', 'Figuren einblenden')
 }
 assert.equal(fridge(), 'fridge')
+// Both entry points must collect the variety before queueing a task.
+command('#life', 'Tagesablauf')
+command('main', 'Snack zubereiten')
+assert.equal(save(), undefined)
+command('main', 'Zurück zum Tagesablauf')
+command('main', 'Snack zubereiten')
+command('main', 'Obstspieße')
+assert.deepEqual(save(), [[{ key: 'snackPrep', snack: 'fruit' }], []])
+command('#life', 'Tagesablauf')
+command('main', 'Aktionen beenden')
+assert.equal(save(), undefined)
 assert.ok(ctx.interact('fridge'))
 command('main', 'Snack auswählen')
 command('main', 'Zurück zum Kühlschrank')

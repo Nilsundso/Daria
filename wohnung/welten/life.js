@@ -277,6 +277,12 @@ export function initLife(ctx) {
     if (snack) toast(snacks[snack] + ' · Zum Tagesablauf hinzugefügt')
     report()
   }
+  function chooseSnack(back, returnTo) {
+    panel('Snack für ' + game.avatars[game.active].name, 'actions')
+    for (const [snack, label] of Object.entries(snacks))
+      button(main, label, () => push('snackPrep', false, null, { snack }))
+    button(main, back, returnTo)
+  }
   function settings() {
     panel('Figuren und Alltag', 'life')
     button(main, 'Figuren gestalten', ctx.editor)
@@ -398,7 +404,13 @@ export function initLife(ctx) {
       main.append(supper)
       button(main, 'Zusammen essen', () => push('dine', true))
     }
-    for (const k of Object.keys(verbs)) if (!pairedOnly(k)) button(main, verbs[k][0], () => push(k))
+    for (const k of Object.keys(verbs)) {
+      if (pairedOnly(k)) continue
+      button(main, verbs[k][0], () => {
+        if (k === 'snackPrep') chooseSnack('Zurück zum Tagesablauf', settings)
+        else push(k)
+      })
+    }
     for (const k of ['hold', 'dance', 'cook', 'film', 'hug', 'play', 'sleep'])
       button(main, pairedLabel(k), () => push(k, true))
   }
@@ -502,12 +514,9 @@ export function initLife(ctx) {
           key = both ? k.slice(1) : k
         if (key === 'dine' && dinnersLeft() < 1) return
         if (key === 'snack')
-          return button(main, 'Snack auswählen', () => {
-            panel('Snack für ' + game.avatars[game.active].name, 'actions')
-            for (const [snack, label] of Object.entries(snacks))
-              button(main, label, () => push('snackPrep', false, null, { snack }))
-            button(main, 'Zurück zum Kühlschrank', () => interact('fridge'))
-          })
+          return button(main, 'Snack auswählen', () =>
+            chooseSnack('Zurück zum Kühlschrank', () => interact('fridge')),
+          )
         if (key === 'cooking' && id === 'cooking')
           return button(main, 'Rezept auswählen', () => ctx.launch(key))
         if (verbs[key])
