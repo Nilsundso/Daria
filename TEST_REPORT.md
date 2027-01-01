@@ -35,6 +35,7 @@ node tests/simulation/room.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
+node tests/simulation/looks.mjs
 node tests/simulation/objects.mjs
 node tests/simulation/pose.mjs
 node tests/simulation/utensils.mjs
@@ -290,3 +291,41 @@ Die [neuen Grafikvorgaben](MASTER_PROMPT.md#grafikstil-und-knetmodus) sind noch 
 - Für Traumleben fehlen Vergleiche mit Spielaufnahmen aus Die Sims 4. Für den Knetmodus dienen die frühere [Übersicht](docs/wohnung/day.jpg) und das [Wohnzimmer](docs/wohnung/living.jpg) als Referenzen.
 - Beide Wohnwelten in Übersicht, Wohnzimmer und Küche sowie die Figuren in Ganzkörperansicht und Porträt aufnehmen. Pro Ansicht Referenz, Browserbild, Abweichungen und Ergebnis nach der Überarbeitung festhalten.
 - Im Weltenmenü die getrennten Vorschauen und die Wahl der Startwelt prüfen. Nach dem Wechsel zur klassischen Wohnung den Direktlink, bestehende Spielstände, die Bedienung ohne Figuren und das Originalregal kontrollieren.
+
+## 1. Januar 2027 · Figuren, Küche und Plattenspieler
+
+Code [dc84e9cf](https://github.com/Nilsundso/Daria/commit/dc84e9cfa9a9cc0bf42f0b8034876f8a1cb0a4b2) auf `feature/multiverse-v3`. Die unter [Wiederholung der Prüfungen](#wiederholung-der-prüfungen) aufgeführten 75 Logiktests und 26 weiteren Aufrufe bestanden. Kein Logiktest wurde übersprungen oder abgebrochen. Die Syntaxprüfung umfasste 96 JavaScript-Dateien in `wohnung` und `tests`, sieben Python-Dateien und 75 konstante JavaScript-Ausdrücke aus `tests/worlds.py`. Der Bilderstand [44e229fa](https://github.com/Nilsundso/Daria/commit/44e229fa08b9b036a94943ced14c8006b87d0116) ergänzt den Spielleitfaden und die Vorschau von Traumleben.
+
+### Was geprüft wurde
+
+| Bereich | Messung und Ergebnis |
+| --- | --- |
+| Welten und Editor | `looks.mjs` kontrollierte die drei Namen und den bisherigen Direktlink. Bei der kurzhaarigen Ausgangsfigur misst die Höhe vom Boden bis zur Frisur 6,19 Kopfhöhen in Traumleben und 2,74 im Knetmodus. Sechs Frisuren und drei Kombinationen der Editorwerte ergaben 18 Prüfungen von Körpergeometrie, Farbverlauf, Kopfmaßen, Freigabe und unveränderten Eingabedaten. |
+| Warteschlangen | `tests/snacks.mjs` prüfte das Speicherformat, unzulässige Kombinationen, die Reihenfolge bei gemeinsamem Zugriff, den Abbruch und volle Warteschlangen. Ein Auftrag wechselt nach dem Anrichten vom Kühlschrank zum Sofa und belegt dabei weiter genau einen Platz. |
+| Pausieren und Laden | `snacks.mjs` im Simulationsordner öffnete beide Kühlschränke und prüfte in jeder Wohnung drei Neustarts. Bei offener Tür, beim Tragen und beim Essen waren vor und nach dem Laden die Positionen und die Sichtbarkeit von Teller und Häppchen, der Türwinkel und die Hungerwerte gleich. Der Abbruch eines Auftrags lässt den zweiten unabhängig weiterlaufen. Die Vorräte am Esstisch und der Beziehungswert blieben erhalten. |
+| Hand- und Fußkontakte | `utensils.mjs` prüfte bei beiden Figuren in beiden Wohnstilen je 81 Kombinationen aus den Werten 0,75, 1 und 1,25 für Größe, Beinlänge, Körperbau und Schulterbreite. Jeweils 421 Zeitpunkte vom Griff zur Tür bis zum Tragen. 204.444 Vergleiche der Griffziele mit den Handflächen bei vollem Griff und 972 Vergleiche von Teller und Händen beim Übergang zum Tragen bestanden. Die größte Abweichung im gesamten Werkzeugtest lag unter 0,00001 Metern. Die Prüfung umfasst auch die Fußhöhe über der Stufe. Die Zielgenauigkeit sagt allein wenig über Fingerdruck oder natürliche Bewegungen aus. |
+| Nahansichten | `closeups.mjs` prüfte Herd, Ofen, Esstisch, Kühlschrank und Plattenspieler bei 1365 × 768, 390 × 844, 844 × 390 und 320 × 568. 68 Treffer im Knetmodus und 76 in Traumleben einschließlich der beiden Messingtasten. Nach dem Wechsel zur Küche verschwinden die Musikschalter. Das Herz am Kühlschrank blieb anwählbar. |
+| Musik | Beide Wohnungen bestanden mit nachgebildetem Audioplayer Start, Pause, Wiedereinstieg bei 90 Sekunden, sechs Titelwechsel einschließlich Rücksprung zum ersten Lied. In Traumleben wurden sechs verschiedene Etikettfarben, ein Viertelumlauf in 0,45 Sekunden, Nadelabstand an zwei Liedpositionen, Rückkehr des Tonarms und der Wechsel der Tastensymbole gemessen. `scene.mjs` prüfte zusätzlich die Zuordnung von Fernseher, Konsole, Lautsprecher und Plattenspieler in der Szene. |
+| Bestand | Beide Wohnungen durchliefen alle zwölf Rezepte, dazu Film, Servieren, Küchenklänge und die älteren Aktionen. In drei Szenen je 58 Hüllen herausgenommen und zurückgestellt. Kalenderpfade für 2000, 2023, 2024 und 2100 geprüft. Die Abfolge aus zwölf Programmstarts, ein lokaler Raum mit zwei WebSocket-Clients und die zwei simulierten Inselsitzungen bestanden. Externe Dienste und der Ton der MP3-Dateien bleiben ungeprüft. |
+
+### Bildvergleich der Wohnwelten
+
+Die folgenden Modellansichten wurden mit einem separaten Software-Renderer aus der Three.js-Geometrie berechnet. Beide Wohnstile haben pro Bildpaar denselben Blickwinkel und dieselbe Lichtquelle. Das Porträt ist je nach Kopfgröße enger oder weiter eingerahmt. Bildschirmoberfläche, WebGL-Materialien, echte Schattenberechnung und Gerätegeschwindigkeit können abweichen. Die verlinkten Fremdbilder dienten ausschließlich zum Vergleich.
+
+| Ansicht und Referenz | Eigene Modelle | Beobachtung und nächste Prüfung |
+| --- | --- | --- |
+| Übersicht · [ursprüngliche Wohnung](docs/wohnung/day.jpg), [Raumgestaltung](https://www.pcgamer.com/sims-4-build-tips/) | [Wohnungen nebeneinander](docs/welten/uebersicht.jpg) | Zimmer, Terrasse und Weg zum Teich liegen an denselben Stellen. Den größten Unterschied machen Böden, Wandpaneele und der Überbau der Terrasse. Die Winterbilder haben mit Schnee eine andere Helligkeit als die grüne V2-Referenz. Im Browser bei gleicher Jahreszeit, gleichem Licht und ohne Figuren wiederholen. |
+| Wohnzimmer · [V2](docs/wohnung/living.jpg), [Innenausstattung](https://www.pcgamer.com/sims-4-build-tips/) | [Obere Reihe](docs/welten/wohnvergleich.jpg) und [Plattenspieler](docs/welten/plattenspieler.jpg) | Das erste Modell teilte Fernsehmöbel und Plattenspieler mit dem Knetmodus. Nach dem Umbau sind Geflecht, geneigte Beine, die Einfassung der Bildschirmfläche und das Plattenfach mit eigenem Laufwerk erkennbar. Lesesessel und Couchtisch wirken weiterhin ähnlich. Polster, Nähte, Buchdetails und Reflexionen bei Tages- und Kunstlicht nacharbeiten. |
+| Kochen · [Küchenfronten und Geräte](https://www.simtimes.de/sims4/sets/kuechen-allerlei-set/), [gemeinsames Kochen](https://www.techradar.com/news/the-sims-4-will-finally-let-you-cook-as-a-family) | [Untere Reihe](docs/welten/wohnvergleich.jpg) und [Kochplätze](docs/welten/kochen.jpg) | Die gerahmten grünen Fronten, Küchenfliesen, Messinggriffe und Arbeitsplatte unterscheiden sich aus der Spielentfernung von der glatten klassischen Küche. Beide Figuren stehen beim gleichen Kochvorgang nach etwa 2,3 Spielsekunden an ihren Plätzen. Die Terrassenbalken störten anfangs den Blick auf die Arbeitsfläche. Sie werden bei Küchenfokus ausgeblendet. Finger, Ellbogen, Licht unter den Hängeschränken und Kollisionen aus anderen Blickwinkeln im Browser prüfen. |
+| Ganzkörper · [Figureneditor](https://en.softonic.com/articles/the-sims-4-create-a-sim-trailer) | [Obere Reihe](docs/welten/figurenvergleich.jpg) | Der kleinere Kopf, der längere Rumpf und die geformten Hände ergeben in Traumleben eine andere Silhouette als bei den Knetfiguren. Schultern und Knie wirken noch steif. Die T-Shirts zeigen wenig Faltenwurf. Beim Gehen und Sitzen auf alle Übergänge achten. |
+| Porträt · [Haare und Gesicht](https://simscommunity.info/2021/09/07/the-sims-4-has-sneakily-added-a-new-outfit-with-the-latest-update/) | [Untere Reihe](docs/welten/figurenvergleich.jpg) | Modellierte Wangen, Nasen, Augenlider und gebogene Haarpartien lösen die früheren einfachen Formen in Traumleben ab. Die Gesichtsausdrücke ähneln sich noch. Mehr Variation in der Mimik und feinere Übergänge an Haaransatz und Hals sind nötig. Die Vorlagen bleiben fiktiv. |
+
+### Nachprüfung am Kühlschrank
+
+In der ersten Nahansicht verdeckte der Kopf der Knetfigur zeitweise den Teller. Der [neue Blick von der Seite](docs/welten/kuehlschrank.jpg) verbessert die Sicht. Der neue Kamerawinkel liegt bei 1,33 Radiant seitlich und 0,8 Radiant über der Horizontalen. Kleine Figuren richten sich nach dem Herausnehmen etwas auf. Bei der erweiterten Prüfung verfehlte die Hand in drei Kombinationen den Zielpunkt am letzten Häppchen um bis zu 4,54 Millimeter. Eine angepasste Griffposition behob die Abweichung.
+
+Für die Startfigur prüfte `snacks.mjs` nach 2,605, 3,42 und 3,844 Spielsekunden, ob ein Strahl zum Mittelpunkt des jeweiligen Häppchens zuerst dessen eigene Geometrie trifft. Das gelang im Knetmodus für 2, 1 und 2 der drei Häppchen, in Traumleben für 3, 1 und 3. Hände und Kopf können beim Ablegen einzelne Häppchen weiterhin kurz verdecken. Der Test belegt die Sicht an den drei Zeitpunkten. Die Häppchen sind vorbereitet, das Schneiden von Zutaten ist noch offen.
+
+### Offene Abnahme
+
+Beim Versuch mit `python3 tests/worlds.py` beendete sich der Chromium-Starter mit Code 127. Das Programm `/usr/lib/chromium/chromium` fehlt. Der getrennte Browser erreichte den lokalen Testserver ebenfalls nicht. **Keine neuen Browseraufnahmen und keine Hörprobe.** Die Erweiterungen des Playwright-Skripts sind syntaktisch geprüft. Beim nächsten Browserlauf mit `SHOTS` sind 28 Vergleichsbilder vorgesehen. Für jede Kombination aus Wohnwelt und Fenstergröße sind dies Übersicht, Wohnzimmer, gemeinsames Kochen, zwei Ganzkörperansichten und zwei Porträts. Zusätzlich den Kühlschrank sowie echte Wiedergabe, Pause und Liedwechsel in der Nahansicht kontrollieren. Die Abnahme des Grafikziels, Leistungsmessungen, Touch, Controller, Smart-TV und zwei echte Geräte für den Bauraum stehen aus.

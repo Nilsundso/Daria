@@ -89,3 +89,12 @@
 
 - [Masterprompt ergänzt](MASTER_PROMPT.md#grafikstil-und-knetmodus). Für Traumleben ist der Grafikstil von Die Sims 4 verbindlich. Die klassische Wohnung soll als eigener Knetmodus wählbar bleiben. Blockabenteuer bleibt die dritte Welt.
 - Die Anforderungen an den Bildvergleich sind in Arbeitsplan, Übergabe und Prüfbericht vermerkt. Diese Änderung betrifft ausschließlich die Dokumentation.
+
+## 1. Januar 2027 · Traumleben und Knetmodus
+
+- [823d6697](https://github.com/Nilsundso/Daria/commit/823d6697d1121413b763a10f770c1c4c4be194fa) gibt den Figuren in Traumleben eigene Proportionen, modellierte Gesichtszüge, sechs Frisuren, Hände und Kleidung. Der Editor und die Weltenwahl kennzeichnen den Knetmodus. Der Direktlink und die bisherigen Speicherdaten bleiben gültig.
+- [5df44763](https://github.com/Nilsundso/Daria/commit/5df4476317710a4c367f9d91bce3dadd66690ae5) ergänzt in Traumleben eine eigene Küche mit Keramik, Arbeitsfläche aus Stein, gerahmten Fronten und Messingbeschlägen. Am Kühlschrank erinnern das Kalenderblatt und das Herz an den 18. August.
+- [421e8fdc](https://github.com/Nilsundso/Daria/commit/421e8fdc60e19d56717408e0e3bd61fc5b67a038) verbindet die Auswahl am Kühlschrank in beiden Wohnungen mit Öffnen der Tür, Anrichten und Tragen zum Sofa. Beide Figuren benutzen den Platz abwechselnd. Abbruch und Fortsetzung im Spielstand sind getrennt möglich.
+- [e6ae7b64](https://github.com/Nilsundso/Daria/commit/e6ae7b64250bb202a50fdf755b87f73187ab43a1) ergänzt ein Sideboard, Lautsprecher und einen Plattenspieler mit animiertem Tonarm und sechs Etiketten in Traumleben. Beide Wohnwelten erhalten eine Nahansicht für die lokale Musiksammlung.
+- [dc84e9cf](https://github.com/Nilsundso/Daria/commit/dc84e9cfa9a9cc0bf42f0b8034876f8a1cb0a4b2) korrigiert Sicht und Haltung am Kühlschrank und erweitert die Griffprüfungen auf 81 Kombinationen je Figur und Wohnstil.
+- [44e229fa](https://github.com/Nilsundso/Daria/commit/44e229fa08b9b036a94943ced14c8006b87d0116) aktualisiert die Vorschau und den [Spielleitfaden](docs/welten/SPIELEN.md#bildvergleich). Die Bilder zeigen Software-Renderings. [Testergebnisse und offene Sichtprüfung](TEST_REPORT.md#bildvergleich-der-wohnwelten).
