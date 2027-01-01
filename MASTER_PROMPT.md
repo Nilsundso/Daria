@@ -1,6 +1,61 @@
-MASTER-PROMPT – UNSER ZUHAUSE 3.0
+# MASTER-PROMPT – UNSER ZUHAUSE 3.0
 
-Eine persönliche 3D-Lebenssimulation mit drei interaktiven Welten
+Eine persönliche, interaktive 3D-Wohnung für Daria und Nils mit drei wählbaren Stilen
+
+## Aktueller Auftrag vom 1. Januar 2027
+
+**Die Wohnung ist die Benutzeroberfläche.** Wir möchten Dinge in unserem Zuhause anklicken oder antippen und darüber unsere Fotos, Musik, Spiele und gemeinsamen Ideen öffnen. Entscheidend ist, wie einladend die Räume wirken, wie gut man die Objekte erkennt und wie direkt sie sich bedienen lassen. Die Anwendung darf sich wie eine lebendige Spielwelt anfühlen. Ein vollständiges Spiel ist kein Ziel mehr, das wir für die Fertigstellung erreichen müssen.
+
+Diese Vorgabe ersetzt bei Widersprüchen die bisherigen Prioritäten, insbesondere in den Phasen 4, 8–18, 21, 24 und 26 sowie im alten Schlussabschnitt. Die 27 Phasen bleiben unten im ursprünglichen Wortlaut als Funktionskatalog erhalten. Vorhandene Simulation, Animationen, Einrichtung, Kreativmodus, Figuren und gemeinsames Bauen weiterverwenden und als freiwillige Vertiefung anbieten. Neue Spielmechaniken sind nachrangig. Keine bereits funktionierende persönliche Funktion entfernen. Das Projekt auf dem bestehenden GitHub-Branch `feature/multiverse-v3` fortführen.
+
+### Bedienung zuerst
+
+- Vom Raum zum Inhalt in einem Tipp für eindeutige Objekte oder mit einer klaren Auswahl direkt am Objekt. Mauszeiger, Fokus und Touch geben verständliche Rückmeldung. In der Nähe von Bildschirmrändern alle Aktionen erreichbar halten. Die Kamera bleibt beim Schließen am selben Ort. Bei kleinen Displays darf die Auswahl als kompaktes Menü am unteren Rand erscheinen.
+- Die persönlichen Aktionen stehen an erster Stelle. Sie funktionieren auch bei ausgeblendeten Figuren, angehaltener Zeit, vollem Aktionsplan oder versperrtem Weg. Bedürfnisse, Laufwege, Erfolge und Inventar dürfen nie Voraussetzung sein. Figurenaktionen und Kameraoptionen dürfen die persönlichen Ziele nicht verdrängen.
+- In allen Stilen denselben Datenbestand und die bewährten Funktionen verwenden. Neben der Wohnung einen leicht erreichbaren, beschrifteten Direktzugriff für kleine Bildschirme, Tastatur und schwer erkennbare Objekte erhalten. Keine Attrappen.
+
+| Objekt | Unmittelbar erreichbare Inhalte |
+| --- | --- |
+| Kalender, Bilderrahmen, Bett und Herz | Tagesfoto einschließlich Schaltjahr, Album und Jahrestag |
+| Plattenspieler | Sechs Lieder mit Begleittext, Wiedergabe und Spotify |
+| Sofa und Fernseher | Filmabend, Filmideen und Lagerfeuer |
+| Herd, Kühlschrank und Tisch | Persönliche Koch- und Date-Ideen |
+| Regal, Konsolen und Spieltisch | 58 fotografierte Hüllen, Spieleauswahl, Brett- und Minispiele |
+| Garten, Kühe und Nilpferde | Tierfotos und Tierquiz |
+
+### Drei eigenständige Bildwelten
+
+1. **Traumleben.** Die Sims 4 ist der konkrete visuelle Maßstab für die schräge Raumansicht, Möbelproportionen, Beleuchtung und besonders die Bedienung. Untersuche echte [Aufnahmen der Aktionsauswahl](https://simscommunity.info/2023/03/03/first-look-at-the-new-social-pie-menu-coming-to-base-game/) und [Wohnräume](https://www.simtimes.de/sims4/sets/leseecke-set/). Achte auf freie Bildmitte, lesbare helle Aktionsflächen um das Objekt, klare Farben für aktive Optionen, Porträts am Bildrand und kompakte Kamerawerkzeuge. Entwirf eigene Icons, Formen, Modelle und Anordnung für unsere Inhalte.
+2. **Blockabenteuer.** Orientiere dich anhand von [Spielansichten mit Werkzeugleiste](https://digitane.jp/online/topics/minecraft/27177/) und [Küstenhäusern](https://www.sportskeeda.com/minecraft/10-best-minecraft-beach-house-designs) an Minecraft. Halte Blockmaß, Pixelraster, kontrastreiche Auswahl, quadratische Materialfelder, Himmel, Vegetation und Licht konsistent. Die Wohnung muss schon aus der Übersicht anklickbar sein. Erkunden, Bauen und Sammeln sind freiwillig.
+3. **Unser Zuhause – Knetmodus.** Die [bisherige Wohnung](docs/wohnung/day.jpg) und das [Wohnzimmer](docs/wohnung/living.jpg) bleiben wiedererkennbar. Verbessere ausdrücklich den Detailgrad. Modelliere weich eingedrückte Polster, Kissen mit Kanten und Falten, handgeformte Blätter, kleine persönliche Dekostücke, feine matte Oberflächen und weiche Kontaktschatten. Die Details sollen auch in der Nahaufnahme überzeugen. Erhalte Grundriss, warme Farben, Kamerafahrten, Knetcharakter und den Direktlink `?welt=zuhause`.
+
+Vergleiche bei Änderungen echte Browserbilder mit den Vorbildern und dem vorherigen Stand. Prüfe Übersicht, Nahaufnahme und geöffnete Bedienoberfläche auf großem und kleinem Bildschirm. Dokumentiere konkrete Unterschiede. Fremde Screenshots dienen nur als Referenz. Keine Spielgrafiken, Figuren, Logos, Texturen oder Oberflächen kopieren. Eigene oder entsprechend lizenzierte Gestaltung verwenden.
+
+### Private App und Updates
+
+- Entwickle zuerst eine über HTTPS installierbare Web-App (PWA) für Android und iOS. Wir möchten die persönliche Adresse öffnen, die App selbst auf den Startbildschirm legen und über ihr Symbol in einem eigenen Fenster starten. Kein Store-Zwang. Schaffe passende Symbole, eine Installationshilfe für Chrome und Safari, Platz für sichere Bildschirmränder und gut erreichbare Touch-Ziele.
+- Aktualisierungen kommen über dieselbe private Adresse. Neue Version beim nächsten vollständigen Laden beziehen. Bei laufender Nutzung eine verfügbare Aktualisierung anzeigen und vor dem Neuladen speichern. Keine erzwungenen Neustarts bei ungesicherten Änderungen. Fehler beim Speichern oder Laden verständlich melden. Keine persönlichen Medien vorsorglich offline kopieren.
+- Vor einem Adresswechsel lokale Fotos, Favoriten, Spielstände und Einstellungen getrennt auf Übertragbarkeit prüfen. Ein Web-App-Update ist keine automatische Synchronisierung zwischen Geräten. Vorhandene Daten weder löschen noch ungefragt übertragen.
+
+### Zugang nur für uns
+
+- Anmeldung vor dem Ausliefern der Wohnung. Auch Unterseiten, Bilder, Cover, Kalender, Audio, direkte Dateilinks und gegebenenfalls gemeinsame Dienste serverseitig schützen. Nur unpersönliche Anmelde- und Installationsressourcen dürfen öffentlich sein. HTTPS, sichere befristete Sitzungen, Abmeldung und Begrenzung von Fehlversuchen vorsehen. Keine Passwörter im Quellcode, Chat, Client oder Repository.
+- Das öffentliche GitHub-Repository und die bisherige Pages-Adresse sind gesonderte Zugänge. Eine Passwortabfrage in JavaScript schützt sie nicht. Für die spätere private Inbetriebnahme alle öffentlichen Kopien, Medienpfade und die Versionsgeschichte berücksichtigen. Keine Behauptung über echten Live-Schutz vor erfolgreichem Test ohne Anmeldung. Bereits verteilte Kopien lassen sich nicht zurückholen.
+- Bestehende Sicherungen erhalten. Keine Änderung der Sichtbarkeit, kein Abschalten oder Veröffentlichen, kein Merge nach `main`, keine Kosten und keine Weitergabe persönlicher Daten an neue Dienste ohne ausdrückliche Freigabe. Bis dahin lokal und auf dem Entwicklungsbranch arbeiten.
+
+### Abnahme und Übergabe
+
+Prüfe für jede Welt den Weg vom Objekt bis zum echten Inhalt und zurück, auch ohne aktive Simulation. Teste Installation, erneuten Start, Aktualisierung, Datenbestand, abgelaufene Anmeldung, Abmeldung und direkte Medienaufrufe. Unterscheide lokale Tests, echte Android- und iOS-Geräte sowie den späteren privaten Betrieb. Halte offene Punkte in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) fest. Der [Startprompt für einen neuen Chat](STARTPROMPT.md) verweist immer auf diesen Auftrag. Die Merkliste für später bleibt erhalten. App und Grafikverbesserungen gehören ab jetzt zur laufenden Arbeit.
+
+### Neue Wünsche
+
+Hier können Daria und Nils mit Datum weiterschreiben. Ergänze, was sich ändern soll, in welcher Welt und woran man das Ergebnis erkennt. Übernimm ausdrücklich beschlossene Änderungen in den Arbeitsplan und vermerke, welche ältere Vorgabe sie ablösen.
+
+---
+
+## Frühere Vorgaben und vollständiger Funktionskatalog
+
+Die folgenden Abschnitte dokumentieren den bisherigen Auftrag. Für Reihenfolge, Bedienung und Abnahme gilt der aktuelle Auftrag oben.
 
 ## Grafikstil und Knetmodus
 
