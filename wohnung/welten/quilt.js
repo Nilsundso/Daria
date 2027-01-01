@@ -42,6 +42,9 @@ export function quilt(parent, side) {
     const foot = Math.min(1.54, length + 0.196)
     const width = Math.min(0.539, 0.337 + waist * 1.36)
     const start = foot - amount * (foot + 0.11 + 0.478 * size)
+    // Raise the fold before drawing it towards the shoulders. Scaling height
+    // with length lets the shoes break through halfway through the motion.
+    const loft = ease(amount, 0, 0.125)
     for (let j = 0; j <= rows; j++) {
       const v = j / rows
       const z = foot - v * (foot - start)
@@ -57,7 +60,7 @@ export function quilt(parent, side) {
         const fall = (1 - ease(drape, 0.59, 1)) * ease(v, 0, 0.118)
         const crease = 0.014 * sin(18 * u + 2.8 * sin(5 * v)) + 0.011 * cos(v * 10 * PI + 2 * u)
         const volume = (0.319 + bust * 0.114 + 0.095 * toes) * size + 0.046
-        const y = 1.265 + 0.034 * ease(z, 0.52, 0.67) + (volume * fall + hem + crease) * amount
+        const y = 1.265 + 0.034 * ease(z, 0.52, 0.67) + (volume * fall + hem + crease) * loft
         pos.setXYZ(j * (columns + 1) + i, side * x, y, z + amount * 0.028 * cos(u * 3.2))
       }
     }
