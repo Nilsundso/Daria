@@ -6,9 +6,25 @@ Dieser Stand läuft auf dem Entwicklungsbranch. Die bisherige Website bleibt unv
 python3 -m http.server 8111 --bind 127.0.0.1
 ```
 
-[Unser Zuhause](http://127.0.0.1:8111/?welt=zuhause) · [Traumleben](http://127.0.0.1:8111/?welt=traum) · [Blockabenteuer](http://127.0.0.1:8111/?welt=block)
+[Unser Zuhause – Knetmodus (Klassik)](http://127.0.0.1:8111/?welt=zuhause) · [Traumleben](http://127.0.0.1:8111/?welt=traum) · [Blockabenteuer](http://127.0.0.1:8111/?welt=block)
 
 Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direkten Öffnen der index.html vom Datenträger können Browser Modulimporte sperren. Der Link „Klassische Website“ führt zur früheren 2D-Oberfläche. „Unser Zuhause“ ist die bisherige 3D-Wohnung.
+
+## Bildvergleich
+
+**Links seht ihr Traumleben, rechts den Knetmodus.** Die beiden Figuren verwenden jeweils dieselben Einstellungen aus dem Editor. Es sind frei gestaltbare Entwürfe. Die Bilder zeigen die 3D-Modelle vom 1. Januar 2027, mit einem Software-Renderer berechnet. Licht, Schatten, Oberflächen und Kamera können im Browser anders wirken. Die Prüfung mit echten Spielaufnahmen steht aus.
+
+![Beide Startfiguren in voller Größe und als Porträt](figurenvergleich.jpg)
+
+Im Wohnzimmer unterscheiden sich unter anderem Sofa, Fernsehmöbel und Plattenspieler. In der Küche seht ihr beide Figuren im selben Moment beim Kochen. Oben steht das Wohnzimmer, unten die Küche.
+
+![Wohnzimmer und gemeinsames Kochen in beiden Wohnstilen](wohnvergleich.jpg)
+
+Der Grundriss und die Wege zwischen den Zimmern bleiben in beiden Welten erhalten. Zum Vergleich gibt es auch die ursprüngliche [Übersicht](../wohnung/day.jpg) und das [Wohnzimmer](../wohnung/living.jpg).
+
+![Beide Wohnungen mit winterlichem Garten](uebersicht.jpg)
+
+Die Bilder zum Kühlschrank und zum Plattenspieler weiter unten zeigen ebenfalls den aktuellen Stand. Die übrigen freigestellten Bewegungsbeispiele stammen aus früheren Entwicklungsständen und zeigen teilweise noch die früheren Figuren.
 
 ## Bedienung
 
@@ -16,7 +32,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 **Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
-**Unser Zuhause** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
+**Unser Zuhause – Knetmodus (Klassik)** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
 ![Traumleben, Software-Rendering](traum.jpg)
 
@@ -27,6 +43,14 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 Die kleinen Porträts folgen den Einstellungen im Editor, unter anderem Frisur, Brille, Bart und Kleidung. Die obere Reihe zeigt Beispiele für Traumleben, die untere für die klassische Wohnung.
 
 ![Beispiele für die Porträts in der Figurenleiste](portraets.png)
+
+### Musik am Plattenspieler
+
+Öffne **Kamerawinkel → Plattenspieler aus der Nähe**. Mit **Lied 1 abspielen** startest du das erste Lied. Wenn du schon Musik gehört hast, zeigt die Taste die gespeicherte Liednummer. Zum Weiterschalten tippe auf **Nächstes Lied**. Nach dem sechsten folgt wieder das erste. **Plattenspieler** öffnet die sechs Lieder mit ihren persönlichen Begleittexten und dem Link zur Playlist.
+
+In Traumleben kannst du auch die beiden Messingtasten direkt am Gerät antippen. Die Platte hat für jedes Lied ein anderes Etikett mit der Liednummer und dem 18. August. Die Nadel wandert im Laufe des Lieds nach innen. Beim Pausieren fährt der Tonarm zurück. Für Musik aus Spotify nutzt du weiterhin die separate Playlist.
+
+![Plattenspieler von Traumleben mit der ersten Platte und zwei Bedientasten](plattenspieler.jpg)
 
 ### Etwas zu zweit machen
 
@@ -46,11 +70,15 @@ Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn 
 
 ### Ein Snack auf dem Sofa
 
-Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur geht zum Sofa und nimmt dort drei Bissen. Du kannst der zweiten Figur einen anderen Snack geben und die Aktionen getrennt abbrechen. Die gemeinsamen Mahlzeiten am Esstisch bleiben dabei im Vorrat.
+Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur öffnet die Tür, nimmt die vorbereiteten Häppchen heraus, richtet sie auf der Arbeitsfläche an und trägt den Teller zum Sofa. Dort isst sie drei Bissen.
+
+Wähle **Kamerawinkel → Kühlschrank aus der Nähe**, um die Handgriffe zu sehen. Wenn beide Figuren einen Snack möchten, nutzen sie den Kühlschrank nacheinander. Du kannst einen Auftrag einzeln abbrechen. Die gemeinsamen Mahlzeiten am Esstisch bleiben im Vorrat.
+
+![Käsebrote holen, anrichten und mitnehmen, oben Traumleben und unten Knetmodus](kuehlschrank.jpg)
 
 ![Käsebrote auf dem Sofa, zwei freigestellte Modellansichten](snacks.jpg)
 
-Der Teller erscheint aktuell beim Hinsetzen. Das Öffnen des Kühlschranks und die Zubereitung fehlen noch. Ohne Figuren öffnet der Kühlschrank in der klassischen Wohnung die **Date-Ideen** wie bisher.
+Bei ausgeblendeten Figuren öffnet der Kühlschrank im Knetmodus weiterhin die **Date-Ideen**. Ältere Spielstände mit einem begonnenen Snack setzen die Aktion direkt am Sofa fort.
 
 ### Kochen und zusammen essen
 
@@ -86,7 +114,7 @@ Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 
 Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
-![Die beiden Kochplätze als freigestellte Modellansicht](kochen.jpg)
+![Die beiden Kochplätze in der neuen Küche von Traumleben](kochen.jpg)
 
 Nach dem gemeinsamen Kochen oder Backen beginnt **Anrichten** automatisch. Bei der Suppe tauchen beide ihre Kelle in den Topf und füllen die Schüsseln leicht zeitversetzt. Mit **Pause** könnt ihr die Bewegung anhalten und später sogar mitten im Gießen weitermachen.
 
