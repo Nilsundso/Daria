@@ -192,20 +192,21 @@ def application(host, port, secure, code):
         result.set_cookie('raum',session,httponly=True,secure=secure,samesite='Strict')
         return result
 
-    async def files(request):
-        path=request.match_info['name'] or 'index.html'
-        if '..' in path or not STATIC.fullmatch(path):
-            raise web.HTTPNotFound()
-        file=(ROOT/path).resolve()
-        if not file.is_relative_to(ROOT) or not file.is_file():
-            raise web.HTTPNotFound()
-        return web.FileResponse(file,headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'})
-
     app=web.Application(client_max_size=128,middlewares=[access])
     app.router.add_post('/beitritt',login)
     app.router.add_get('/insel',room.connect)
     app.router.add_get('/{name:.*}',files)
     return app
+
+
+async def files(request):
+    path=request.match_info['name'] or 'index.html'
+    if '..' in path or not STATIC.fullmatch(path):
+        raise web.HTTPNotFound()
+    file=(ROOT/path).resolve()
+    if not file.is_relative_to(ROOT) or not file.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(file,headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'})
 
 
 if __name__=='__main__':
