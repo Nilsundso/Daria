@@ -1,10 +1,14 @@
 # Prüfbericht · Unser Zuhause 3.0
 
+**Aktuell am 1. Januar 2027** · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
+
+Die älteren Einträge beschreiben den jeweiligen damaligen Stand. Die ersten Browseraufnahmen und die aktuelle Testbilanz stehen am Ende.
+
 ## Ausgangsstand ea027d1f
 
 Der rekursive Git-Baum enthält 640 Dateien. Die 365 Kalenderbilder, drei persönlichen Bilder, sechs lokalen Musikdateien und 117 Regaldateien sind im Ausgangsstand verzeichnet. Der ältere 3D-Branch liegt acht Commits hinter main. Die vorhandenen fünf Playwright-Dateien und die frühere Dokumentation wurden übernommen. Frühere Ergebnisse in WOHNUNG_V2.md betreffen ausschließlich die Vorgängerversion.
 
-Die aktuelle Arbeitsumgebung enthält einen Chromium-Starter ohne auszuführende Browserdatei. Das Öffnen lokaler Dateien im separaten Cloud-Browser ist gesperrt. Echte Browseraufnahmen stehen noch aus. Lokale Modellprüfungen und Szenenrenderings sind separat zu betrachten.
+Beim ersten Durchlauf fehlte die ausführbare Chromium-Datei. Der separate Browser konnte die lokalen Dateien nicht öffnen. Später gelangen [Browseraufnahmen in WebKit](#webgl-im-browser). Lokale Modellprüfungen und Szenenrenderings sind separat zu betrachten.
 Vier Node-Prüfungen zur Startwelt, Migration unbekannter Versionen (Ablehnung), Wiederherstellung und Speicherzugriff bestanden.
 
 ## Innenräume und Bewegung
@@ -48,6 +52,8 @@ do
   node tests/simulation/closeups.mjs "$id" || exit 1
   node tests/simulation/sounds.mjs "$id" || exit 1
   node tests/simulation/snacks.mjs "$id" || exit 1
+  node tests/simulation/reading.mjs "$id" || exit 1
+  node tests/simulation/dance.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
@@ -58,15 +64,16 @@ node tests/simulation/journey.mjs
 
 Die Szenentests verwenden standardmäßig `linkedom/worker`. Für die protokollierten Läufe zeigte `DOM_MODULE` auf die separat geladene worker.js von LinkeDOM als lokales ES-Modul (Git-Blob fa7dc792b82e558ed5265cbe5b175e7a859264cf). Three.js, Anwendungscode, Geometrie, Kamera, Projektion, Bewegungslogik, Eingabe-Handler und Speicherlogik werden ausgeführt. Ersetzt sind Browserfenster, HTML-Darstellung, Uhrsteuerung, WebGL-Ausgabe, Audioplayer und TextureLoader. Beim Laden der Hüllen prüft der Test die Existenz der Dateien und die Texturzuordnung.
 
-### Noch ausstehende Browserprüfung
+### Playwright mit Chromium
 
-Vollständige Projektdateien einschließlich der Medien, Python, Pillow, Playwright und eine ausführbare Chromium-Installation mit WebGL 2 werden benötigt. In einem Terminal den Server starten.
+Vollständige Projektdateien einschließlich der Medien, Python, aiohttp, Pillow, Playwright und eine ausführbare Chromium-Installation mit WebGL 2 werden benötigt. In einem Terminal den Server starten.
 
 ```sh
-python3 -m http.server 8111 --bind 127.0.0.1
+python3 tests/preview.py
+python3 tools/vorschau.py
 ```
 
-Im zweiten Terminal aus demselben Projektordner ausführen. Für abweichende Browserpfade die Umgebungsvariable CHROMIUM setzen.
+Der Vorschau-Server stellt die statischen Spieldateien und MP3-Teilabrufe bereit. Im zweiten Terminal aus demselben Projektordner ausführen. Für abweichende Browserpfade die Umgebungsvariable CHROMIUM setzen.
 
 ```sh
 export SHOTS=/tmp/daria-v3
@@ -326,6 +333,56 @@ In der ersten Nahansicht verdeckte der Kopf der Knetfigur zeitweise den Teller. 
 
 Für die Startfigur prüfte `snacks.mjs` nach 2,605, 3,42 und 3,844 Spielsekunden, ob ein Strahl zum Mittelpunkt des jeweiligen Häppchens zuerst dessen eigene Geometrie trifft. Das gelang im Knetmodus für 2, 1 und 2 der drei Häppchen, in Traumleben für 3, 1 und 3. Hände und Kopf können beim Ablegen einzelne Häppchen weiterhin kurz verdecken. Der Test belegt die Sicht an den drei Zeitpunkten. Die Häppchen sind vorbereitet, das Schneiden von Zutaten ist noch offen.
 
-### Offene Abnahme
+### Vor dem WebKit-Durchlauf
 
 Beim Versuch mit `python3 tests/worlds.py` beendete sich der Chromium-Starter mit Code 127. Das Programm `/usr/lib/chromium/chromium` fehlt. Der getrennte Browser erreichte den lokalen Testserver ebenfalls nicht. **Keine neuen Browseraufnahmen und keine Hörprobe.** Die Erweiterungen des Playwright-Skripts sind syntaktisch geprüft. Beim nächsten Browserlauf mit `SHOTS` sind 28 Vergleichsbilder vorgesehen. Für jede Kombination aus Wohnwelt und Fenstergröße sind dies Übersicht, Wohnzimmer, gemeinsames Kochen, zwei Ganzkörperansichten und zwei Porträts. Zusätzlich den Kühlschrank sowie echte Wiedergabe, Pause und Liedwechsel in der Nahansicht kontrollieren. Die Abnahme des Grafikziels, Leistungsmessungen, Touch, Controller, Smart-TV und zwei echte Geräte für den Bauraum stehen aus.
+
+## WebGL im Browser
+
+**1. Januar 2027** · [Geprüfter Spielcode](https://github.com/Nilsundso/Daria/commit/738ab91c3296603ae45d0b93e1ccd45d4bdb1495) · [Browserbilder und Menükarten](https://github.com/Nilsundso/Daria/commit/3a8f09d9c398eef6ba11ca8e067d81040ff1bd7e)
+
+**79 Logiktests, 30 weitere Node-Aufrufe und ein Python-Test der lokalen Vorschau bestanden.** Die Befehle oben enthalten jetzt die Lese- und Tanzläufe für beide Wohnungen. Im separaten Szenentest enthielt der Knetmodus 235 Meshes mit 271.432 Dreiecken, Traumleben 300 mit 431.028 und die Blockwelt 109 mit 23.362. Gezählt wird die jeweilige Prüfszene einschließlich unsichtbarer Geometrien. Die Werte hängen vom geladenen Zustand ab.
+
+**Browseraufbau.** WebKitGTK 2.54.3 auf virtuellem X-Bildschirm mit Mesa-Softwaregrafik, WebGL 2 und Projektdateien auf der Loopback-Adresse. Getrennte Profile für die Bildpaare. Für die Funktionsprüfungen blieb das Profil beim Wechsel der Welten erhalten. JavaScript im geladenen Spiel steuerte Schaltflächen, Ereignisse und Spielzeit. Die Aufnahmen zeigen das gezeichnete Browserfenster oder den sichtbaren Ausschnitt des Editors. Die nachfolgenden Prüfungen wurden mit einem lokalen WebKit-Testaufbau ausgeführt.
+
+| Bereich | Ergebnis in WebKit |
+| --- | --- |
+| [Weltenwahl](docs/welten/browser/390-traum-auswahl.jpg) und [Editor](docs/welten/browser/390-traum-editor.jpg) | Alle drei neuen Karten mit je 620 × 400 Pixeln dekodiert. Testweise den Namen im Editor geändert und nach einem Wechsel geprüft. Aus einer pausierten Lesepose über die Insel zurückgekehrt, aus einem pausierten Tanz über die klassische Wohnung. Die Zeiten der Aufträge waren jeweils identisch. Nach Fortsetzung zählte der Tanz genau einmal. |
+| Klassische Wohnung | 21 Zielpunkte in sieben Zimmern, Kalenderpfade über vier Jahre, Tagesfoto, drei Galeriebilder mit Vergrößerung, vier Plattformfilter, 25 Brettspiele, Minispiele, beide Tiergruppen mit je zehn Tieren, Quiz, Rezept- und Datefilter. Die Navigation passte in fünf Fenster von 320 × 480 bis 870 × 600. Tour bis zum Ende, Türen, Kameratasten, Mausrad, Nacht und Schnee geprüft. |
+| Hüllen | In jeder Welt 58 Entnahmen und Rückgaben mit geladenen Vorder- und Rückseiten. Die Bildbreite der beiden Texturen, Rückgabe ins Regal, Suche, Drehen, Zoom und unterbrochene Übergänge wurden kontrolliert. Insgesamt 174 Entnahmen und 348 geladene Seiten. Die optische Lesbarkeit jeder einzelnen Hülle auf dem Fernseher bleibt offen. |
+| [Musik](docs/welten/browser/880-musik-spielt.jpg) | Die Wiedergabezeit aller sechs MP3s lief jeweils über 0,25 Sekunden. Pause, Fortsetzen und Titelsprung von 6 auf 1 funktionierten. OpenAL mit virtueller Ausgabe. Lautstärke, Mischung und Qualität wurden nicht abgehört. |
+| Küche und gemeinsamer Abend | Die Kühlschranktür öffnete sich bei den Gurkentalern in beiden Wohnungen. In Traumleben wurden Händchenhalten, Suppe, Pancakes, Ofengericht, Anrichten, Transport, Essen und Filmabend einschließlich Großbild fortgesetzt. Nach dem Film waren acht gemeinsame Momente verbucht. |
+| Einrichtung und Insel | Hocker platziert, zurückgenommen und wiederhergestellt. Die eigene Einrichtung blieb beim Wechsel getrennt. Spielekiste über die Suche gewählt und gesetzt, das Regal mit 58 Titeln von dort geöffnet und die Kiste wieder abgebaut. Schiefer und Schnellplatz 4 über einen erneuten Weltenwechsel geprüft. |
+
+**Grenzen.** Alle sechs [Playwright-Skripte](#playwright-mit-chromium) wurden gestartet. Der Chromium-Starter brach jeweils vor dem ersten Seitenaufruf mit Code 127 ab. Die Datei `/usr/lib/chromium/chromium` fehlt. Die WebKit-Prüfungen decken die genannten Aktionen ab. Ein vollständiger Playwright-Durchlauf, echte Touch- und Controller-Eingaben, Lautsprechertest, Smart-TV, Speicher- und Bildratenmessung auf Zielhardware und zwei physische Geräte stehen aus. Die normale Bildrate wurde beim Ansteuern bestimmter Animationsphasen durch gezielte Schritte der Spieluhr umgangen.
+
+### Browserbilder und Referenzen
+
+Die Links **breit** und **schmal** beziehen sich auf Fenster mit 1250 × 800 und 390 × 844 Pixeln. Für Porträts und Ganzkörperansichten wurde jeweils die Zeichenfläche des Editors aufgenommen. Die sieben Vergleichspaare pro Größe zeigen die beiden Standardfiguren mit der Grafikstufe Mittel, bei sommerlichem Tageslicht und ohne Menüs. Die Küche zeigt jeweils 2,2 Spielsekunden nach Beginn des Kochens. Alle externen Links sind reine Bildreferenzen.
+
+| Motiv und Referenz | Traumleben | Knetmodus | Bildbefund und nächste Korrektur |
+| --- | --- | --- | --- |
+| Übersicht · [V2](docs/wohnung/day.jpg) und [Raumaufteilung](https://www.independent.co.uk/games/the-sims-video-20th-anniversary-ea-video-game-pc-a9315516.html) | [breit](docs/welten/browser/1250-traum-uebersicht.jpg) · [schmal](docs/welten/browser/390-traum-uebersicht.jpg) | [breit](docs/welten/browser/1250-zuhause-uebersicht.jpg) · [schmal](docs/welten/browser/390-zuhause-uebersicht.jpg) | In der [Klassikansicht ohne Figuren](docs/welten/browser/1250-zuhause-uebersicht-v2.jpg) stimmen Lage und Zuschnitt von Wohnung, Terrasse und Garten mit V2 überein. Aus großer Höhe ähneln sich beide Wohnungen stärker als in den Zimmern. Bad und Schlafbereich brauchen eigene Materialien und Möbel. |
+| Wohnzimmer · [V2](docs/wohnung/living.jpg) und [Leseecke](https://www.simtimes.de/sims4/sets/leseecke-set/) | [breit](docs/welten/browser/1250-traum-wohnzimmer.jpg) · [schmal](docs/welten/browser/390-traum-wohnzimmer.jpg) | [breit](docs/welten/browser/1250-zuhause-wohnzimmer.jpg) · [schmal](docs/welten/browser/390-zuhause-wohnzimmer.jpg) | Die [klassische Ausgangsansicht](docs/welten/browser/1250-zuhause-wohnen-v2.jpg) behält Sofa, Tisch und Regal. In Traumleben unterscheiden sich jetzt Rückenpolster, Holz, Sessel und Buch. Tageslicht lässt die Kanten der Sitzkissen noch recht gleichmäßig erscheinen. |
+| Kochen · [Gemeinsames Kochen](https://www.techradar.com/news/the-sims-4-will-finally-let-you-cook-as-a-family) | [breit](docs/welten/browser/1250-traum-kueche.jpg) · [schmal](docs/welten/browser/390-traum-kueche.jpg) | [breit](docs/welten/browser/1250-zuhause-kueche.jpg) · [schmal](docs/welten/browser/390-zuhause-kueche.jpg) | Grüne Rahmenfronten und Fliesen in Traumleben, weichere Geräte und größere Köpfe im Knetmodus. Aus der Raumkamera verdeckt der Kühlschrank teilweise die Arbeit an der Salatschüssel. Neue zweite Ansicht und Korrektur des Rührarms siehe unten. |
+| Daria · [Ganzkörperansicht](https://levelskip.com/simulation/The-Sims-4-Complete-Guide-to-Create-A-Sim-CAS-Mode) | [breit](docs/welten/browser/1250-traum-ganzkoerper-0.jpg) · [schmal](docs/welten/browser/390-traum-ganzkoerper-0.jpg) | [breit](docs/welten/browser/1250-zuhause-ganzkoerper-0.jpg) · [schmal](docs/welten/browser/390-zuhause-ganzkoerper-0.jpg) | Längerer Rumpf, schmalere Schuhe und kleinere Kopfform in Traumleben. Der Übergang an den Ärmeln ist sehr rund. Stoffspannung an Schultern und Saum stärker ausarbeiten. |
+| Nils · [Ganzkörperansicht](https://levelskip.com/simulation/The-Sims-4-Complete-Guide-to-Create-A-Sim-CAS-Mode) | [breit](docs/welten/browser/1250-traum-ganzkoerper-1.jpg) · [schmal](docs/welten/browser/390-traum-ganzkoerper-1.jpg) | [breit](docs/welten/browser/1250-zuhause-ganzkoerper-1.jpg) · [schmal](docs/welten/browser/390-zuhause-ganzkoerper-1.jpg) | Die Proportionen trennen die Stile klar. Innerhalb von Traumleben wirken beide T-Shirts sehr ähnlich. Schnitt und Falten beim Anheben der Arme stärker differenzieren. |
+| Daria · [Gesichtsansicht](https://1.bp.blogspot.com/--jtqI4W0NSc/U-OxbjI_WmI/AAAAAAAAAo0/ZF4Q3Bem338/s1600/156-140P4100946.jpg) | [breit](docs/welten/browser/1250-traum-portraet-0.jpg) · [schmal](docs/welten/browser/390-traum-portraet-0.jpg) | [breit](docs/welten/browser/1250-zuhause-portraet-0.jpg) · [schmal](docs/welten/browser/390-zuhause-portraet-0.jpg) | Sommersprossen, geformte Brauen und längere Haarpartien sind sichtbar. In der Nahansicht wirkt der Haaransatz hart. Augenlider und die Verbindung zur Schläfe verfeinern. |
+| Nils · [Gesichtsansicht](https://1.bp.blogspot.com/--jtqI4W0NSc/U-OxbjI_WmI/AAAAAAAAAo0/ZF4Q3Bem338/s1600/156-140P4100946.jpg) | [breit](docs/welten/browser/1250-traum-portraet-1.jpg) · [schmal](docs/welten/browser/390-traum-portraet-1.jpg) | [breit](docs/welten/browser/1250-zuhause-portraet-1.jpg) · [schmal](docs/welten/browser/390-zuhause-portraet-1.jpg) | Der Seitenscheitel ist erkennbar. Mund, Wangen und Kiefer wirken bei beiden Figuren ähnlich. Die Mimik braucht mehr Variation. Für Knetfiguren gibt es in V2 keine direkte Figurenvorlage. |
+| Beide Kochplätze · [Küchenansicht](https://www.techradar.com/news/the-sims-4-will-finally-let-you-cook-as-a-family) | [breit](docs/welten/browser/1250-traum-kochplaetze.jpg) · [schmal](docs/welten/browser/390-traum-kochplaetze.jpg) | [breit](docs/welten/browser/1250-zuhause-kochplaetze.jpg) · [schmal](docs/welten/browser/390-zuhause-kochplaetze.jpg) | Der höhere, seitliche Blick zeigt Salat und Topf gleichzeitig. Die Figuren stehen über Eck und schauen überwiegend von der Kamera weg. Eine Sicht auf Gesicht und Werkzeuge gleichzeitig bleibt schwierig. |
+| Tanz am Fenster · [Wohnzimmer V2](docs/wohnung/living.jpg) | [breit](docs/welten/browser/1250-traum-tanz.jpg) · [schmal](docs/welten/browser/390-traum-tanz.jpg) | [breit](docs/welten/browser/1250-zuhause-tanz.jpg) · [schmal](docs/welten/browser/390-zuhause-tanz.jpg) | Beim ersten Blick vom Garten lagen Pflanzen und Lichterkette vor dem Paar. Von der Sofaseite aus sind Hände und Schritte sichtbar. Bei umgestellten Möbeln weiter auf verdeckte Füße achten. |
+| Kühlschrank · [frühere Modellansicht](docs/welten/kuehlschrank.jpg) | [breit](docs/welten/browser/1250-traum-snack.jpg) · [schmal](docs/welten/browser/390-traum-snack.jpg) | [breit](docs/welten/browser/1250-zuhause-snack.jpg) · [schmal](docs/welten/browser/390-zuhause-snack.jpg) | Die Tür ist geöffnet, der Teller liegt neben der Figur. Hand und Griff können sich teilweise verdecken. Weitere Blickwinkel für besonders große und kleine Figuren prüfen. |
+
+**Blockabenteuer.** Auf der [Insel ohne Menüs](docs/welten/browser/1250-block-insel.jpg) und in der [Spielansicht](docs/welten/browser/1250-block-start.jpg) sind Holz, Strand und Wasser getrennt lesbar. Die [Küstenreferenz](https://www.sportskeeda.com/minecraft/10-best-minecraft-beach-house-designs) zeigt mehr Abstufungen in Vegetation, Fassaden und Ufer. Im ersten Bild nach dem Start sind die äußeren Geländeteile noch unvollständig. Die gezeigten Aufnahmen entstanden nach 40 weiteren Bildern. Die sichtbaren Randstücke beim Start priorisieren und auf schwacher Hardware messen.
+
+### Korrekturen und erneute Prüfung
+
+| Aufgabe | Vorher | Nachher |
+| --- | --- | --- |
+| Lesen | [Früherer Sessel](docs/welten/browser/sessel-vorher.jpg) mit direktem Musikzugang. Beim ersten Sitzversuch störten ein Blatt im Blickfeld, offene Knie und der Abstand zum Buch. | [Sessel nach dem Umbau](docs/welten/browser/sessel-nachher.jpg) mit [Leselampe](docs/welten/browser/1250-sessel-leer.jpg), Armlehnen, Nähten, aufeinander abgestimmten Handgriffen und angepasster Kamerarichtung. [Tag](docs/welten/browser/1250-lesen.jpg) und [Nacht](docs/welten/browser/1250-lesen-nacht.jpg) sowie [schmal bei Tag](docs/welten/browser/390-lesen.jpg) und [Nacht](docs/welten/browser/390-lesen-nacht.jpg). |
+| Tisch | [Einfarbige Buchstapel](docs/welten/browser/tisch-vorher.jpg) auf dunkler Fläche. | [Gleicher Ausschnitt](docs/welten/browser/tisch-nachher.jpg) mit Maserung, Lesezeichen und aufgeschlagener Doppelseite. Die Nahansicht folgt dem Tisch [breit](docs/welten/browser/1250-couchtisch.jpg) und [schmal](docs/welten/browser/390-couchtisch.jpg). |
+| Rühren | [Der Ellbogen trat durch das T-Shirt](docs/welten/browser/kueche-vorher.jpg), obwohl Hand und Löffel korrekt verbunden waren. | [Gleiche Küche nach Korrektur](docs/welten/browser/1250-traum-kueche.jpg) und [neue Kameraposition](docs/welten/browser/1250-traum-kochplaetze.jpg). Bei 2.800 geprüften Stellungen lag der Ellenbogen des Rührarms mehr als 0,21 Einheiten seitlich der Körpermitte im lokalen Koordinatensystem des Rumpfs. Kollisionen des gesamten Stoffs sind damit noch nicht ausgeschlossen. |
+
+- **Leseplatz.** Beide Figuren reservieren denselben Zugang nacheinander. In vier simulierten Fenstergrößen wurden sechs Ziele und der Tisch in allen vier Drehungen geprüft. Zwei neue Prozesse reproduzierten die pausierte Lesepose. Unzulässige gleichzeitige Belegungen und Sesselaufträge im Knetmodus werden verworfen.
+- **Tanz.** Für beide Wohnstile und drei Kombinationen von Körpermaßen wurden 6.744 Fußpositionen und 2.052 Handkontakte während der vollen Griffphase gemessen. Weitere Tests prüfen freie und verstellte Tanzflächen, den Standfuß sowie Abbruch vor und nach der Mitte. Je Wohnung gelangen drei Neustarts während Drehung, Schritt und Abbruch.
+- **Speichern und Audio.** Beim Einstieg über die Uhr fehlte die Snacksorte. Ein Regressionstest reproduzierte den ungültigen Auftrag. Beide Zugänge wählen jetzt zuerst die Sorte. Der einfache Python-Dateiserver lieferte bei einem MP3-Teilabruf die ganze Datei, worauf WebKit die Wiedergabe abbrach. Die lokale Vorschau nutzt den Dateihandler des Bauraums. Für alle sechs Dateien wurden HTTP 206, der angeforderte Bereich und die tatsächlichen Bytes kontrolliert. Raum und Anmeldung werden in der Vorschau nicht gestartet.

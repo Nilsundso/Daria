@@ -1,10 +1,12 @@
 # Unser Zuhause 3.0 ausprobieren
 
-Dieser Stand läuft auf dem Entwicklungsbranch. Die bisherige Website bleibt unverändert. Im entpackten Repository reicht ein lokaler Webserver, etwa mit Python 3 im Projektordner.
+Diese Version liegt im [Entwicklungszweig](https://github.com/Nilsundso/Daria/tree/feature/multiverse-v3). Die öffentliche Website bleibt unverändert. Für die lokale Vorschau mit Musik brauchst du Python 3 und das Paket `aiohttp`, das auch der optionale Bauraum verwendet. Starte im entpackten Projektordner den Vorschau-Server.
 
 ```sh
-python3 -m http.server 8111 --bind 127.0.0.1
+python3 tools/vorschau.py
 ```
+
+Der Server läuft nur auf diesem Rechner. Er unterstützt das Springen innerhalb einer MP3. Der Bauraum bleibt dabei ausgeschaltet. Falls du schon einen Webserver mit Unterstützung für Teilabrufe hast, kannst du den ebenfalls verwenden.
 
 [Unser Zuhause – Knetmodus (Klassik)](http://127.0.0.1:8111/?welt=zuhause) · [Traumleben](http://127.0.0.1:8111/?welt=traum) · [Blockabenteuer](http://127.0.0.1:8111/?welt=block)
 
@@ -12,31 +14,45 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ## Bildvergleich
 
-**Links seht ihr Traumleben, rechts den Knetmodus.** Die beiden Figuren verwenden jeweils dieselben Einstellungen aus dem Editor. Es sind frei gestaltbare Entwürfe. Die Bilder zeigen die 3D-Modelle vom 1. Januar 2027, mit einem Software-Renderer berechnet. Licht, Schatten, Oberflächen und Kamera können im Browser anders wirken. Die Prüfung mit echten Spielaufnahmen steht aus.
+Diese Aufnahmen stammen direkt aus dem Spiel im Browser. Beide Wohnstile zeigen denselben Sommertag, dieselben fiktiven Startfiguren und dieselben Kamerapositionen. Alle Motive findet ihr im [breiten und schmalen Fenster](../../TEST_REPORT.md#browserbilder-und-referenzen).
 
-![Beide Startfiguren in voller Größe und als Porträt](figurenvergleich.jpg)
+| Im Spiel | Traumleben | Unser Zuhause · Knetmodus |
+| --- | --- | --- |
+| Wohnung und Garten | ![Traumleben von oben](browser/1250-traum-uebersicht.jpg) | ![Knetwohnung von oben](browser/1250-zuhause-uebersicht.jpg) |
+| Wohnzimmer | ![Sofa mit Steppung und Leseecke](browser/1250-traum-wohnzimmer.jpg) | ![Klassisches Sofa mit Bücherregal](browser/1250-zuhause-wohnzimmer.jpg) |
+| Gemeinsames Kochen | ![Topf und Salatschüssel in Traumleben](browser/1250-traum-kochplaetze.jpg) | ![Die klassische Küche mit beiden Figuren](browser/1250-zuhause-kochplaetze.jpg) |
 
-Im Wohnzimmer unterscheiden sich unter anderem Sofa, Fernsehmöbel und Plattenspieler. In der Küche seht ihr beide Figuren im selben Moment beim Kochen. Oben steht das Wohnzimmer, unten die Küche.
+Im [Editor](browser/390-traum-editor.jpg) könnt ihr beide Figuren verändern. Der [Vergleich der Porträts und Ganzkörperansichten](../../TEST_REPORT.md#browserbilder-und-referenzen) zeigt die beiden Stile ohne Menüs. Die früheren Modellbilder von [Figuren](figurenvergleich.jpg), [Wohnzimmer und Küche](wohnvergleich.jpg) und [Wohnung im Winter](uebersicht.jpg) dokumentieren den vorherigen Stand.
 
-![Wohnzimmer und gemeinsames Kochen in beiden Wohnstilen](wohnvergleich.jpg)
+## Lesen und Tanzen
 
-Der Grundriss und die Wege zwischen den Zimmern bleiben in beiden Welten erhalten. Zum Vergleich gibt es auch die ursprüngliche [Übersicht](../wohnung/day.jpg) und das [Wohnzimmer](../wohnung/living.jpg).
+**In Traumleben** wählst du oben Daria oder Nils aus. Tippe auf den Sessel neben dem Plattenspieler oder auf das Buch auf dem Couchtisch. Mit **Im Sessel lesen** geht die Figur zum Regal, setzt sich und blättert um. Wenn beide lesen möchten, wartet die zweite Figur, bis der Sessel wieder frei ist.
 
-![Beide Wohnungen mit winterlichem Garten](uebersicht.jpg)
+![Daria im Lesesessel neben dem Plattenspieler](browser/1250-lesen.jpg)
 
-Die Bilder zum Kühlschrank und zum Plattenspieler weiter unten zeigen ebenfalls den aktuellen Stand. Die übrigen freigestellten Bewegungsbeispiele stammen aus früheren Entwicklungsständen und zeigen teilweise noch die früheren Figuren.
+Unter **Kamerawinkel → Lesesessel aus der Nähe** siehst du die Leseecke auch [bei Nacht](browser/1250-lesen-nacht.jpg). Tippe auf die Leuchte am Sessel, um sie zusammen mit dem Regal zu schalten. Über **Kamerawinkel → Buch auf dem Couchtisch** entdeckst du den 18. August. Die Kamera findet das Buch auch dann, wenn du den Tisch verschoben oder gedreht hast.
+
+![Auf dem Couchtisch liegt das Buch vom 18. August](browser/1250-couchtisch.jpg)
+
+**In beiden Wohnungen** kannst du am Plattenspieler oder über die Uhr **Zusammen tanzen** auswählen. Im Knetmodus zuerst unter **Figuren und Alltag** die Figuren einblenden. Sobald beide angekommen sind, drehen sie sich zueinander, fassen sich an den Händen und machen acht Schritte. Über **Kamerawinkel → Tanz aus der Nähe** siehst du die Bewegung vor dem Fenster. Einen Musiktitel kannst du getrennt auswählen.
+
+| Traumleben | Knetmodus |
+| --- | --- |
+| ![Tanz in Traumleben](browser/1250-traum-tanz.jpg) | ![Tanz im Knetmodus](browser/1250-zuhause-tanz.jpg) |
+
+Du kannst beim Lesen oder Tanzen pausieren und die Welt wechseln. Wenn du zurückkehrst, setzt **Weiter** die Bewegung fort. Ein abgebrochener Tanz zählt nicht als gemeinsamer Moment.
 
 ## Bedienung
 
-![Unser Zuhause, Software-Rendering](zuhause.jpg)
+![Unser Zuhause im Browser](zuhause.jpg)
 
 **Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
 
 **Unser Zuhause – Knetmodus (Klassik)** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
-![Traumleben, Software-Rendering](traum.jpg)
+![Traumleben im Browser](traum.jpg)
 
-**Traumleben** startet im Wohnzimmer. Tippe auf ein Porträt, um die Figur zu steuern. Die goldene Umrandung zeigt deine Auswahl. Über die schmale Linie unter dem Aktionsnamen siehst du den Fortschritt. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
+**Traumleben** zeigt eure Wohnung mit den beiden Figuren. Tippe auf ein Porträt, um die Figur zu steuern. Die goldene Umrandung zeigt deine Auswahl. Über die schmale Linie unter dem Aktionsnamen siehst du den Fortschritt. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
 
 ![Fiktive Startfiguren in Traumleben, Software-Rendering](figuren.jpg)
 
@@ -50,7 +66,9 @@ Die kleinen Porträts folgen den Einstellungen im Editor, unter anderem Frisur, 
 
 In Traumleben kannst du auch die beiden Messingtasten direkt am Gerät antippen. Die Platte hat für jedes Lied ein anderes Etikett mit der Liednummer und dem 18. August. Die Nadel wandert im Laufe des Lieds nach innen. Beim Pausieren fährt der Tonarm zurück. Für Musik aus Spotify nutzt du weiterhin die separate Playlist.
 
-![Plattenspieler von Traumleben mit der ersten Platte und zwei Bedientasten](plattenspieler.jpg)
+![Plattenspieler von Traumleben während der Wiedergabe](browser/880-musik-spielt.jpg)
+
+[Detailansicht des Modells](plattenspieler.jpg)
 
 ### Etwas zu zweit machen
 
@@ -70,7 +88,7 @@ Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn 
 
 ### Ein Snack auf dem Sofa
 
-Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur öffnet die Tür, nimmt die vorbereiteten Häppchen heraus, richtet sie auf der Arbeitsfläche an und trägt den Teller zum Sofa. Dort isst sie drei Bissen.
+Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** oder **Tagesablauf → Snack zubereiten** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur öffnet die Tür, nimmt die vorbereiteten Häppchen heraus, richtet sie auf der Arbeitsfläche an und trägt den Teller zum Sofa. Dort isst sie drei Bissen.
 
 Wähle **Kamerawinkel → Kühlschrank aus der Nähe**, um die Handgriffe zu sehen. Wenn beide Figuren einen Snack möchten, nutzen sie den Kühlschrank nacheinander. Du kannst einen Auftrag einzeln abbrechen. Die gemeinsamen Mahlzeiten am Esstisch bleiben im Vorrat.
 
@@ -82,7 +100,7 @@ Bei ausgeblendeten Figuren öffnet der Kühlschrank im Knetmodus weiterhin die *
 
 ### Kochen und zusammen essen
 
-Über **Kamerawinkel** kommst du direkt zu **Herd von oben**, **Backofen von der Seite** und **Esstisch aus der Nähe**. Mit den Figuren kannst du die passenden Ansichten auch am Herd und am servierten Essen auswählen. Ziehen oder Zoomen gibt dir die freie Steuerung zurück. Mit **0** geht es zur Übersicht.
+Über **Kamerawinkel** kommst du direkt zu **Beide Kochplätze**, **Herd von oben**, **Backofen von der Seite** und **Esstisch aus der Nähe**. Mit den Figuren kannst du die passenden Ansichten auch am Herd und am servierten Essen auswählen. Ziehen oder Zoomen gibt dir die freie Steuerung zurück. Mit **0** geht es zur Übersicht.
 
 Tippe in **Traumleben** auf den Herd und dann auf **Rezept auswählen**. In der klassischen Wohnung blendest du vorher die Figuren ein. Wähle eine Kategorie, öffne das Rezept und tippe auf **Dieses Rezept zusammen kochen**. Du kannst auch über **Kochideen** oder **Überrasch uns** zur passenden Rezeptseite kommen. Auf der Insel und bei ausgeblendeten Figuren kannst du weiterhin alle Rezepte lesen.
 
@@ -148,7 +166,7 @@ Wenn ihr mehrere Gerichte vorbereitet, esst ihr sie in der Reihenfolge der Zuber
 
 Über das Stiftsymbol **Einrichten** kannst du ein zusätzliches Möbelstück aussuchen, färben und drehen. Grün zeigt einen freien Platz. Bei Rot steht im Bedienfeld, was im Weg ist. Das Spiel prüft auch den Zugang zu Türen, Sitzmöbeln, Bett, Herd und Bad. Steht ein Raumteiler im Weg, kannst du zum Beispiel einen Türbogen an derselben Stelle ausprobieren. Zum Umstellen ein hinzugefügtes Stück anklicken. Bei Hocker, Sessel und Sofa gibt es auch die Wahl zwischen Sitzen, Lesen und Spielen. Einrichtungsänderungen lassen sich im laufenden Spiel rückgängig machen. Unter **Typ → Bestand** kannst du auch das Wohnsofa, den Couchtisch und das Doppelbett mit den Nachttischen umstellen und drehen. Die übrige Grundausstattung ist fest eingebaut. **Ausgangszustand** setzt die Einrichtung zurück.
 
-![Blockabenteuer, Software-Rendering](block.jpg)
+![Blockabenteuer im Browser](block.jpg)
 
 **Blockabenteuer** öffnet die Inselübersicht. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
 
