@@ -22,6 +22,7 @@ import {
 } from '../model.js'
 import { plant, cup, picture, pattern } from '../decor.js'
 import { local } from './save.js'
+import { dreamKitchen } from './dream-kitchen.js'
 import { furnish } from './furnish.js'
 
 const brass = 0xcb9957,
@@ -151,11 +152,14 @@ export function createDream() {
       },
     })
   }
+  const kitchen = dreamKitchen()
   const design = {
     movable,
+    kitchen,
     floor: (id) => ([0, 6].includes(id) ? tile : boards),
     wall(g, axis, line, from, to, openings, inside) {
       if (openings.length || to - from < 1.6) return
+      kitchen.wall(g, axis, line, from, to)
       const w = to - from
       const tint =
         (axis === 'x' && line === -6) || (axis === 'z' && line === -6) ? plaster : 0xe6c8a9
@@ -283,12 +287,6 @@ export function createDream() {
         puff.position.y = 0.35 + f * 0.79
         puff.material.opacity = 0.26 * (1 - f)
       })
-    }
-    const kitchen = rooms[0].furniture
-    for (let j = 0; j < 7; j++) {
-      const z = 4.172 + j * 0.342
-      cyl(kitchen, 5.972, 1.24, z, 0.095, 0.312, j % 2 ? pine : ivory, 0.106)
-      cyl(kitchen, 5.972, 1.411, z, 0.103, 0.052, walnut)
     }
     for (let j = 0; j < 3; j++)
       plant(room, -1.03 - j * 0.397, 7.36, 0.41 + 0.16 * j, 0, j === 1 ? ivory : cherry)
