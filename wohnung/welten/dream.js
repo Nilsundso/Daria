@@ -22,6 +22,7 @@ import {
 } from '../model.js'
 import { plant, cup, picture, pattern } from '../decor.js'
 import { local } from './save.js'
+import { quilt } from './quilt.js'
 import { mediaUnit, turntable } from './dream-lounge.js'
 import { readingChair, coffeeTable } from './reading.js'
 import { dreamKitchen } from './dream-kitchen.js'
@@ -241,12 +242,23 @@ export function createDream() {
     },
     bedding(g) {
       movable(14, g)
+      rooms[2].quilts = [quilt(g, 1), quilt(g, -1)]
       for (let j = -6; j <= 6; j++) {
         box(g, j * 0.222, 1.25, 1.078, 0.237, 0.103, 0.89, j % 5 ? blanket : ivory, 0.048)
         box(g, j * 0.222, 0.94, 1.532, 0.231, 0.659, 0.073, j % 5 ? blanket : ivory, 0.039)
       }
-      for (const s of [-1, 1])
-        box(g, s * 0.678, 1.25, -0.927, 0.823, 0.377, 0.495, woven, 0.166).rotation.x = 0.174
+      rooms[2].pillows = [1, -1].map((s) => {
+        const pillow = moving(group(g, s * 0.678, 1.25, -0.927))
+        box(pillow, 0, 0, 0, 0.823, 0.377, 0.495, woven, 0.166)
+        pillow.rotation.x = 0.174
+        return (u, key) => {
+          const close = key === 'cuddle' ? u : 0
+          const upright = key === 'bedRead' ? u : 0
+          pillow.position.set(s * (0.678 - 0.34 * close), 1.25 + 0.226 * u, -0.927 + 0.24 * u + 0.166 * upright)
+          pillow.rotation.x = 0.174 - 0.71 * u - 0.481 * upright
+          pillow.scale.x = 1 - 0.19 * close
+        }
+      })
     },
   }
   function build() {

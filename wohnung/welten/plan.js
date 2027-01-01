@@ -1,3 +1,5 @@
+import { atBed } from './bed.js'
+
 // Rectangles in the apartment's x,z axes. The two openings to the kitchen
 // and terrace, and the bedroom, bath and utility doors stay walkable.
 const scale = 5
@@ -250,6 +252,9 @@ export function activity(key, i, where, layout = []) {
         -Math.PI / 2,
       ]
       break
+    case 'bedRead':
+    case 'rest':
+    case 'cuddle':
     case 'sleep':
       at = pair(-3.2, -3.8, 1, 0, 0)
       finish = [-3.85 + 1.35 * i, 1.27, -1.69, Math.PI]
@@ -304,8 +309,8 @@ export function activity(key, i, where, layout = []) {
       at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
       break
   }
-  if (finish && ['sit', 'read', 'play', 'eat', 'hug', 'film', 'sleep'].includes(key)) {
-    const sleeping = key === 'sleep'
+  const sleeping = atBed(key)
+  if (finish && (sleeping || ['sit', 'read', 'play', 'eat', 'hug', 'film'].includes(key))) {
     const f = layout.find((o) => o.kind === (sleeping ? 14 : 12))
     if (f) {
       const yaw = (f.rot * Math.PI) / 2,

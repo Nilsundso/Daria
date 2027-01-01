@@ -2,6 +2,7 @@ import { walkingGrid, activity, seatAction, ovenClear } from './plan.js'
 import { duration, seated } from './orders.js'
 import { planWalks } from './walking.js'
 import { route } from './gait.js'
+import { atBed } from './bed.js'
 import { baked } from './meals.js'
 import { transferStart, transferDuration } from './baking.js'
 export { turn } from './gait.js'
@@ -11,9 +12,9 @@ const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
 // Some actions animate the turn from the actual arrival angle.
-const faceOnArrival = (q) => !seated(q.key) && q.key !== 'serve' && q.key !== 'dance'
+const faceOnArrival = (q) => !seated(q.key) && !atBed(q.key) && q.key !== 'serve' && q.key !== 'dance'
 const rewind = (q) =>
-  (q.key === 'dance' && q.elapsed < duration(q) / 2) ||
+  ((q.key === 'dance' || atBed(q.key)) && q.elapsed < duration(q) / 2) ||
   q.key === 'snackPrep' ||
   q.key === 'portion' ||
   q.key === 'prepare' ||
@@ -48,7 +49,7 @@ export function routine(actors, items, events = {}) {
         item.cancelled = true
         // Rewind preparation from the visible pose. Reflecting the
         // clock halfway through would move a portion to the wrong side.
-        if (item.unload || item.key === 'dance' || rewind(item)) return true
+        if (item.unload || item.key === 'dance' || atBed(item.key) || rewind(item)) return true
         if (item.key === 'bake') {
           // After docking, map the original seven-second oven cycle to
           // its matching closing pose without reloading the tray.
@@ -223,7 +224,7 @@ export function routine(actors, items, events = {}) {
         }
         continue
       }
-      const speed = q.cancelled && (q.unload || q.key === 'dance') ? 2 : 1
+      const speed = q.cancelled && (q.unload || q.key === 'dance' || atBed(q.key)) ? 2 : 1
       q.elapsed = Math.min(duration(q), q.elapsed + dt * speed)
       q.progress = q.elapsed / duration(q)
       if (!q.cancelled) events.perform?.(a, q, dt)

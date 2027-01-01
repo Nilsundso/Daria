@@ -121,6 +121,12 @@ export function danceHands(first, second, weight, sway) {
   contact(first, second, weight, 0, 0.105 - 0.154 * sway, 0.081)
 }
 
+// In bed the first actor is on the positive local X side. Their inner
+// hands meet above the blanket, in front of the reclining shoulders.
+export function cuddleHands(first, second, weight) {
+  if (weight > 0) contact(first, second, weight, 0, -0.023, -0.285)
+}
+
 export function joinHands(first, second, weight, seated = false) {
   if (weight <= 0) return
   contact(first, second, weight, 1, seated ? 0.28 : 0.49, seated ? 0.355 : 0.18)

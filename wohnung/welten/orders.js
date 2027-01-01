@@ -10,6 +10,9 @@ export const verbs = {
   film: ['Filmabend', 3],
   hold: ['Händchen halten', 4],
   sleep: ['Schlafen', 1],
+  rest: ['Im Bett entspannen', 1],
+  bedRead: ['Im Bett lesen', 3],
+  cuddle: ['Im Bett kuscheln', 4],
   snackPrep: ['Snack zubereiten', 0],
   eat: ['Snack essen', 0],
   cook: ['Kochen', 0],
@@ -33,6 +36,9 @@ export const filmLength = 20
 const times = {
   film: filmLength + 4,
   sleep: 14,
+  rest: 14,
+  bedRead: 16,
+  cuddle: 16,
   serve: 3.6,
   snackPrep: 4.2,
   prepare: 5.2,
@@ -42,7 +48,7 @@ const times = {
 export const duration = (q) => (q.unload ? fullBake : times[q.key] ?? 7)
 export const seated = (key) => ['sit', 'read', 'nook', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
 export const pairedOnly = (key) =>
-  ['hold', 'hug', 'dine', 'film', 'serve', 'prepare', 'bake', 'portion'].includes(key)
+  ['hold', 'hug', 'cuddle', 'dine', 'film', 'serve', 'prepare', 'bake', 'portion'].includes(key)
 const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep'])
 const seats = new Set(['sit', 'read', 'play'])
 

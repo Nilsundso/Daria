@@ -6,7 +6,7 @@ import { panel, field } from './menu.js'
 import { perspective, detailButton } from './perspective.js'
 import { avatar } from './avatar.js'
 import { portrait } from './portrait.js'
-import { danceHands, joinHands } from './contacts.js'
+import { cuddleHands, danceHands, joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { kitchenAudio } from './kitchen-sound.js'
 import { routine, turn, restoreAgenda } from './routine.js'
@@ -14,6 +14,7 @@ import { verbs, snacks, captureAgenda, seated, pairedOnly, duration } from './or
 import { snackPose, prepareSnack, eaten } from './snack.js'
 import { cinema } from './cinema.js'
 import { approach } from './seating.js'
+import { atBed, bedPose } from './bed.js'
 import { walkingPose } from './gait.js'
 import { dancePose, stepRoom } from './dance.js'
 import { bakingPose } from './baking.js'
@@ -25,7 +26,7 @@ import { activity, walkable, seatAction, catalog, clearSpot, ovenClear } from '.
 const needs = ['Satt', 'Energie', 'Hygiene', 'Spaß', 'Nähe', 'Blase']
 const targets = {
   sofa: ['Sofa', 'sit', 'read', '+hug', '+hold', '+film', 'tv'],
-  bed: ['Bett', 'sleep', '+sleep', 'album', 'anniversary'],
+  bed: ['Bett', 'sleep', '+sleep', 'rest', 'bedRead', '+cuddle', 'album', 'anniversary'],
   fridge: ['Kühlschrank', 'snack', 'drink', '+dine', 'cooking', 'date'],
   cooking: ['Küche', 'cook', '+cook', '+dine', 'cooking', 'date'],
   supper: ['Essen für zwei', '+dine', 'date', 'cooking'],
@@ -44,6 +45,8 @@ const targets = {
 const pairedLabel = (k) =>
   k === 'film'
     ? 'Kino zu zweit'
+    : k === 'cuddle'
+    ? 'Zusammen im Bett kuscheln'
     : k === 'hold'
     ? verbs[k][0]
     : 'Zusammen ' + verbs[k][0].toLowerCase()
@@ -257,6 +260,9 @@ export function initLife(ctx) {
       }
     })
     state.bath = false
+    rooms[2].tidyBed(0)
+    rooms[2].quilts?.forEach((cover) => cover(0))
+    rooms[2].pillows?.forEach((pillow) => pillow(0))
     project()
     rooms[0].fridge.set(0)
     drawKitchen(actors, local.people && !!local.dinners, atTable(local))
@@ -414,7 +420,7 @@ export function initLife(ctx) {
         else push(k)
       })
     }
-    for (const k of ['hold', 'dance', 'cook', 'film', 'hug', 'play', 'sleep'])
+    for (const k of ['hold', 'dance', 'cook', 'film', 'hug', 'play', 'sleep', 'cuddle'])
       button(main, pairedLabel(k), () => push(k, true))
   }
   function seat(id) {
@@ -529,7 +535,7 @@ export function initLife(ctx) {
           button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
       })
-      if (['cooking', 'supper', 'fridge', 'music'].includes(id)) detailButton(view, id)
+      if (['cooking', 'supper', 'fridge', 'music', 'bed'].includes(id)) detailButton(view, id)
       if (id === 'pages' || id === 'nook') detailButton(view, 'nook')
       if (id === 'music' || id === 'nook') detailButton(view, 'dance')
       if (id === 'games') detailButton(view, 'pages')
@@ -571,6 +577,14 @@ export function initLife(ctx) {
       : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = (action === 'cook' || action === 'bake') && a.i === 0 && baked(q.recipe) && !q.hob
+    if (atBed(action)) {
+      const m = a.rig.dimensions
+      const frame = bedPose(p, q.finish, progress, m, a.i ? -1 : 1, action)
+      root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+      root.rotation.y = frame.yaw
+      a.rig.pose(Math.min(q.elapsed, duration(q) - q.elapsed), dt, 0, action, progress, frame)
+      return frame
+    }
     if (action === 'dance') {
       q.space ??= stepRoom(q.sync ? actors.map((a) => a.p) : [p], obstacles())
       const m = a.rig.dimensions
@@ -633,17 +647,27 @@ export function initLife(ctx) {
   }
   let elapsed = 0
   function drawActors(step) {
-    let preparing = false
+    let preparing = false,
+      clearBed = 0,
+      cuddle = 0
     for (const a of actors) {
-      animate(a, step, elapsed)
+      const bed = animate(a, step, elapsed)
+      rooms[2].quilts?.[a.i](bed?.cover ?? 0, a.rig.dimensions)
+      rooms[2].pillows?.[a.i](bed?.pillow ?? 0, a.queue[0]?.key)
+      if (bed) {
+        clearBed = Math.max(clearBed, bed.clear)
+        if (a.queue[0].key === 'cuddle') cuddle = bed.weight
+      }
       const q = a.queue[0]
       if (q?.key === 'snackPrep' && q.started) {
         preparing = true
       } else snackPose(a.rig, q)
     }
+    const shared = actors[0].queue[0]
+    rooms[2].tidyBed(clearBed, shared?.key === 'cuddle' && shared.started)
+    if (cuddle) cuddleHands(actors[0].rig, actors[1].rig, cuddle)
     if (!preparing) rooms[0].fridge.set(0)
     drawKitchen(actors, !!local.dinners, atTable(local))
-    const shared = actors[0].queue[0]
     project(shared)
     if (shared?.started && shared.sync && shared.key === 'dance') {
       const { weight, sway } = actors[0].dance

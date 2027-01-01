@@ -430,6 +430,8 @@ export function avatar(person, style, marker = false) {
       : (phase + (dt * speed) / (stride * root.scale.y)) % 2
     const weight = dt > 0 ? Math.min(1, dt * 11) : 1
     motion = T.MathUtils.lerp(motion, moving ? 1 : 0, weight)
+    const inBed = frame?.bed
+    if (act === 'bedRead') act = 'read'
     const dance = act === 'dance',
       sit = seated(act)
     const sleep = act === 'sleep',
@@ -458,7 +460,7 @@ export function avatar(person, style, marker = false) {
     halo.visible = !(sit || sleep) || blend < 0.1
     halo.position.y = dance ? -root.position.y / root.scale.y : 0
     body.position.y = hip
-    body.rotation.x = sleep ? -PI * 0.5 * blend : 0
+    body.rotation.x = sleep && !frame ? -PI * 0.5 * blend : 0
     const sway = frame?.sway ?? 0
     const beat = frame?.beat ?? 0
     torso.rotation.y = dance ? 0.18 * sway * blend : -swing * 0.28
@@ -469,6 +471,20 @@ export function avatar(person, style, marker = false) {
     head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 * blend : 0)
     head.position.z = 0.005
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
+    if (inBed) {
+      // Recline the upper body independently of the knees. Both heels stay
+      // on the cover while the shoulders lower onto the pillow.
+      const recline = sleep ? (life ? 1.42 : 1.48) : act === 'read' ? 0.45 : 0.97
+      torso.rotation.x = -recline * blend
+      torso.rotation.z *= 1 - blend
+      head.rotation.x += 0.082 * blend
+      head.rotation.y += 0.146 * blend
+      if (act === 'cuddle') {
+        torso.rotation.z = 0.126 * frame.side * blend
+        head.rotation.y -= (0.146 + 0.37 * frame.side) * blend
+        head.rotation.x += 0.18 * blend
+      }
+    }
     if (life) express(t, act, blend)
     else {
       eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
@@ -482,6 +498,12 @@ export function avatar(person, style, marker = false) {
       a.rotation.x = reach ? -0.88 - 0.22 * sin(t * 5 + s) : sit ? -0.82 : s * swing
       fore.rotation.x = reach ? -1 + 0.42 * sin(t * 4) : sit ? -0.66 : -0.15 - motion * 0.23
       fore.rotation.z = 0
+      if (inBed) {
+        a.rotation.x = -0.078
+        a.rotation.z = s * 0.19
+        fore.rotation.x = -0.56
+        fore.rotation.z = -s * 0.74
+      }
       if (dance) {
         a.rotation.x = -0.42 - 0.18 * beat
         a.rotation.z = s * (0.73 + s * 0.34 * sway)
@@ -544,6 +566,18 @@ export function avatar(person, style, marker = false) {
       halo.visible = !!frame.walking || dance
       if (frame.walking) body.position.y = frame.height / root.scale.y
       solveSteps(legs, root.scale.y, upper, lower, frame)
+      if (inBed) {
+        for (const [i, leg] of legs.entries()) {
+          leg.foot.rotateX(frame.toes[i])
+          if (!frame.brace) continue
+          const hand = hands[i]
+          const palm = hand.shoulder()
+          palm.y = frame.support
+          palm.x += 0.045 * root.scale.y * (leg.s * cos(frame.yaw) - sin(frame.yaw))
+          palm.z -= 0.045 * root.scale.y * (leg.s * sin(frame.yaw) + cos(frame.yaw))
+          hand.reach(palm, frame.brace, 0.49)
+        }
+      }
       return
     }
     if (!block) {

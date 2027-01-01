@@ -369,7 +369,7 @@ export function dreamFace(head, p, suit) {
   // Derive every weight from the current action and clock, including after a
   // jump in simulation time. The editor can preview a face without moving limbs.
   function express(t, act, weight) {
-    const joy = ['dance', 'wave', 'hold', 'hug'].includes(act) ? weight : 0
+    const joy = ['dance', 'wave', 'hold', 'hug', 'cuddle'].includes(act) ? weight : 0
     const focus = ['read', 'cook', 'prepare', 'bake', 'portion', 'play'].includes(act) ? weight : 0
     const rest = act === 'sleep' ? weight : 0
     const tick = t % 4

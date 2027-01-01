@@ -482,6 +482,7 @@ function salon(p) {
 }
 function bedroom(p) {
   const bed = group(p, -3.18, 0, -1.799, pi, design ? 'bed' : 'anniversary')
+  rooms[2].bed = bed
   shadow(bed, 0, 0, 4.323, 4.665)
   box(bed, 0, 0.4, 0, 2.964, 0.56, 3.193, linen, 0.132)
   box(bed, 0, 0.87, -1.527, 3.093, 1.546, 0.294, 0xe1cfba, 0.115)
@@ -505,6 +506,24 @@ function bedroom(p) {
   const note = group(bed, -0.431, 1.306, 0.33, -0.15, 'anniversary')
   box(note, 0, 0, 0, 0.51, 0.041, 0.354, milk, 0.019)
   heart(note, 0, 0.031, 0, 0.08, 'anniversary').rotation.x = -pi / 2
+  // Keep both personal actions reachable while the two sleeping places
+  // are in use. The album and letter share the strip between the blankets.
+  moving(album)
+  moving(note)
+  rooms[2].tidyBed = (u, together) => {
+    // At the original footboard, push the desk chair into the desk recess
+    // while feet turn and clear the mattress. Leave it alone in other rooms.
+    const front = 1.54
+    const dx = bed.position.x + front * Math.sin(bed.rotation.y) + 4.097
+    const dz = bed.position.z + front * Math.cos(bed.rotation.y) + 4.187
+    const move = Math.hypot(dx, dz) < 1.72 ? u : 0
+    deskChair.position.set(-4.097 - 0.304 * move, 0, -4.187 - 0.567 * move)
+    const edge = together ? 1.16 * u : 0
+    album.position.set(0.573 * (1 - u) + edge, 1.272 + 0.031 * u, 0.41 + (together ? -0.3 : 0.59) * u)
+    album.rotation.y = 0.18 * (1 - u)
+    note.position.set(-0.431 * (1 - u) - edge, 1.306 + 0.017 * u, 0.33 - 0.056 * u)
+    note.rotation.y = -0.15 * (1 - u)
+  }
   const fluffy = cyl(p, -1.08, 0.04, -1.4, 0.648, 0.069, ivory)
   fluffy.scale.z *= 1.33
   for (let j = 0; j < 2; j++) {
@@ -542,7 +561,8 @@ function bedroom(p) {
   }
   box(desk, 0, 0.96, 0.157, 0.723, 0.062, 0.28, ink, 0.029)
   for (let i = -4; i <= 4; i++) box(desk, i * 0.074, 0.995, 0.157, 0.056, 0.014, 0.194, ash)
-  chair(p, -4.097, -4.187, -0.1, ink, true)
+  const deskChair = moving(chair(p, -4.097, -4.187, -0.1, ink, true))
+  deskChair.name = 'Schreibtischstuhl'
   box(p, -5.618, 1.54, -5.451, 0.68, 3.08, 0.964, milk)
   for (const z of [-3.47, -1.67]) plant(p, -5.836, z, 0.31, 0.945)
   for (let i = 0; i < 15; i++)

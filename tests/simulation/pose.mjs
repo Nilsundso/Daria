@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict'
 import './geometry.mjs'
 import { activity, seatAction } from '../../wohnung/welten/plan.js'
+import { bedPose } from '../../wohnung/welten/bed.js'
 import { approach } from '../../wohnung/welten/seating.js'
 import { route, walkingPose } from '../../wohnung/welten/gait.js'
 import { dancePose } from '../../wohnung/welten/dance.js'
 const { avatar } = await import('../../wohnung/welten/avatar.js')
-const { joinHands, danceHands } = await import('../../wohnung/welten/contacts.js')
+const { cuddleHands, joinHands, danceHands } = await import('../../wohnung/welten/contacts.js')
 const { snackPose } = await import('../../wohnung/welten/snack.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const T = await import('three')
@@ -14,6 +15,8 @@ const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, x + ' ≠ ' 
 const vec = () => new T.Vector3()
 const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
 let holds = 0,
+  bedFeet = 0,
+  bedGrips = 0,
   danceSteps = 0,
   danceGrips = 0,
   snackContacts = 0,
@@ -53,6 +56,34 @@ for (const style of ['traum', 'zuhause']) {
     ],
   ]) {
     const rigs = game.avatars.map((person, i) => avatar({ ...person, ...shapes[i] }, style))
+    for (let rot = 0; rot < 4; rot++) {
+      const layout = [{ kind: 14, x: -2.75, z: -2, rot }]
+      for (let n = 0; n <= 140; n++) {
+        const progress = n / 140
+        const action = rot % 2 ? 'sleep' : 'cuddle'
+        const frames = rigs.map((rig, i) => {
+          const { root, dimensions: m } = rig
+          const { at: [x, z], finish } = activity(action, i, null, layout)
+          const frame = bedPose([x, 0, z, 0.63], finish, progress, m, i ? -1 : 1, action)
+          root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+          root.rotation.y = frame.yaw
+          rig.pose(14 * Math.min(progress, 1 - progress), 0, 0, action, progress, frame)
+          for (const [j, key] of ['negative', 'positive'].entries()) {
+            const shoe = root.getObjectByName('ankle-' + key)
+            near(shoe.getWorldPosition(vec()).distanceTo(vec().copy(frame.feet[j])), 0)
+            near(shoe.getWorldDirection(vec()).y, -Math.sin(frame.toes[j]))
+            bedFeet++
+          }
+          return frame
+        })
+        if (action === 'cuddle' && frames[0].weight === 1) {
+          cuddleHands(...rigs, 1)
+          const separation = rigs[0].hands[0].palm().distanceTo(rigs[1].hands[1].palm())
+          near(separation, 0.072 * Math.min(...rigs.map((r) => r.root.scale.y)), 0.003)
+          bedGrips++
+        }
+      }
+    }
     for (let n = 0; n <= 280; n++) {
       const progress = n / 280
       const frames = rigs.map((rig, i) => {
@@ -225,6 +256,6 @@ for (const style of ['traum', 'zuhause']) {
   }
 }
 console.log(
-  { holds, steps, seats, curves, garments, snackContacts, danceSteps, danceGrips },
+  { holds, steps, seats, curves, garments, snackContacts, danceSteps, danceGrips, bedFeet, bedGrips },
   'Hand positions, release, level planted soles and seat contacts OK',
 )

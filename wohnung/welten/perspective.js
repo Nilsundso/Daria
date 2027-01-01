@@ -7,6 +7,13 @@ import { panel } from './menu.js'
 // Keep the line of sight alongside the worktop. Looking over the
 // characters' shoulders hides the bowls behind their heads.
 const closeups = {
+  bed: {
+    label: 'Doppelbett aus der Nähe',
+    room: 2,
+    elevation: 1.135,
+    width: 5.2,
+    height: 5.38,
+  },
   dance: {
     label: 'Tanz aus der Nähe',
     room: 3,
@@ -56,7 +63,7 @@ const closeups = {
     room: 0,
     center: [5.17, 1.22, 5.349],
     yaw: 0,
-    elevation: 1.08,
+    elevation: 1.135,
     width: 2.45,
     height: 2.48,
   },
@@ -90,12 +97,20 @@ const closeups = {
 }
 export function detailButton(view, name) {
   if ((name === 'nook' || name === 'pages') && world !== 'traum') return
-  if (name === 'dance' && !local.people) return
+  if ((name === 'dance' || name === 'bed') && !local.people) return
   const shot = closeups[name]
   button(main, shot.label, () => {
     dialog.close()
     const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (name === 'pages') {
+    if (name === 'bed') {
+      const { position, rotation } = rooms[2].bed
+      const angle = rotation.y
+      view.focus(shot.room, instant, {
+        ...shot,
+        center: [position.x + 0.64 * Math.sin(angle), 1.15, position.z + 0.64 * Math.cos(angle)],
+        yaw: angle - 0.56,
+      })
+    } else if (name === 'pages') {
       const { position, rotation } = rooms[1].coffee
       view.focus(shot.room, instant, {
         ...shot,
