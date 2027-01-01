@@ -19,6 +19,19 @@ function roundtrip(save, actors) {
 }
 const shared = (key, extra = {}) => ({ key, together: true, ...extra })
 
+test('Nur in Traumleben kann jeweils eine Figur im Lesesessel sitzen', () => {
+  const data = fresh()
+  const waiting = { key: 'nook' }
+  const reading = { key: 'nook', elapsed: 3 }
+  data.worlds.traum.agenda = [[reading], [waiting]]
+  assert.doesNotThrow(() => parse(JSON.stringify(data)))
+  data.worlds.traum.agenda[1] = [reading]
+  assert.throws(() => parse(JSON.stringify(data)))
+  delete data.worlds.traum.agenda
+  data.worlds.zuhause.agenda = [[waiting], []]
+  assert.throws(() => parse(JSON.stringify(data)))
+})
+
 test('Alte Spielstände und inaktive Wohnwelten brauchen keine Warteschlangen', () => {
   const data = fresh()
   const original = JSON.stringify(data)

@@ -17,7 +17,7 @@ import {
 } from '../model.js'
 import { button, $, toast } from '../interface.js'
 import { catalog, placementCheck, history, dimensions } from './plan.js'
-import { local } from './save.js'
+import { local, world } from './save.js'
 import { field } from './menu.js'
 
 export function piece(f) {
@@ -212,7 +212,7 @@ export function furnish(ctx, finishes, fixtures) {
     const items = local.furniture
       .filter((_, i) => i !== index)
       .concat(local.layout.filter((f) => f.kind !== draft.kind))
-    check = placementCheck(items, draft.kind)
+    check = placementCheck(items, draft.kind, world)
     if (draft.kind >= 12) {
       const g = fixtures.get(draft.kind).g
       ghost = g.clone(true)
@@ -385,8 +385,8 @@ export function furnish(ctx, finishes, fixtures) {
       objects[index].visible = false
       preview()
       controls()
-    } else if (['sofa', 'bed', 'games'].includes(id)) {
-      selectFixture({ sofa: 12, bed: 14, games: 13 }[id])
+    } else if (['sofa', 'bed', 'games', 'pages'].includes(id)) {
+      selectFixture({ sofa: 12, bed: 14, games: 13, pages: 13 }[id])
     } else toast('Wähle ein Stück im Katalog oder tippe auf ein bewegliches Möbel.')
     return true
   }

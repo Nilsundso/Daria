@@ -5,6 +5,7 @@ export const snacks = { fruit: 'Obstspieße', bread: 'Käsebrote', cucumber: 'Gu
 export const verbs = {
   sit: ['Hinsetzen', 1],
   read: ['Lesen', 3],
+  nook: ['Im Sessel lesen', 3],
   hug: ['Kuscheln', 4],
   film: ['Filmabend', 3],
   hold: ['Händchen halten', 4],
@@ -39,7 +40,7 @@ const times = {
   portion: 6.4,
 }
 export const duration = (q) => (q.unload ? fullBake : times[q.key] ?? 7)
-export const seated = (key) => ['sit', 'read', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
+export const seated = (key) => ['sit', 'read', 'nook', 'play', 'eat', 'hug', 'dine', 'film'].includes(key)
 export const pairedOnly = (key) =>
   ['hold', 'hug', 'dine', 'film', 'serve', 'prepare', 'bake', 'portion'].includes(key)
 const pairs = new Set(['sit', 'cook', 'dance', 'play', 'sleep'])
@@ -151,8 +152,10 @@ export function validAgenda(room, world) {
     )
   )
     return false
-  // The door and the preparation surface are reserved by a single actor.
-  if (queues.every(([q]) => q?.key === 'snackPrep' && q.elapsed !== undefined)) return false
+  if (world !== 'traum' && queues.some((queue) => queue.some((q) => q.key === 'nook'))) return false
+  // Only one person can use the kitchen counter or the reading chair at a time.
+  for (const key of ['snackPrep', 'nook'])
+    if (queues.every(([q]) => q?.key === key && q.elapsed !== undefined)) return false
   // Pair IDs are reconstructed in order. Separate solo activities may
   // precede a pair on either side, but the paired subsequences must agree.
   const [a, b] = queues.map((queue) => queue.filter((q) => q.together))

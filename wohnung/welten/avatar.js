@@ -323,9 +323,13 @@ export function avatar(person, style, marker = false) {
       const bare = cut === 1 || suit.skirt,
         denim = bare ? skin : pants
       const r = 0.103 * chest
+      // Round off the two cloth sections beyond their shared pivot. With
+      // an open end the seat was visible through the knee at a right angle.
       tailored(
         thigh,
         [
+          [-upper - 0.082, 0, 0],
+          [-upper - 0.07, r * 0.409, 0.044],
           [-upper - 0.036, r * 0.65, 0.071],
           [-upper + 0.022, r * 0.78, 0.086],
           [-upper * 0.62, r * 0.951, 0.108],
@@ -356,6 +360,8 @@ export function avatar(person, style, marker = false) {
           [-0.02, r * 0.786, 0.085],
           [0.038, r * 0.746, 0.084],
           [0.068, r * 0.58, 0.067],
+          [0.082, r * 0.336, 0.041],
+          [0.088, 0, 0],
         ],
         denim,
       )
@@ -415,12 +421,25 @@ export function avatar(person, style, marker = false) {
   // Props follow a wrist or the chest and share their owner's pose.
   const book = joint(torso, 0, 0.305, 0.276),
     pad = joint(torso, 0, 0.285, 0.289)
+  book.name = 'Lesebuch'
+  const leaf = life && joint(book, 0, 0, -0.009)
+  if (life) {
+    leaf.name = 'Buchseite'
+    soft(leaf, 0.09, 0, 0, 0.179, 0.218, 0.002, 0xfff3d9, 0)
+    book.position.set(0, 0.324, 0.357)
+    soft(book, 0, 0, 0.041, 0.032, 0.241, 0.034, 0x174445, 0.01)
+  }
   const mug = joint(arms[1].fore, 0, -0.291, 0.124),
     brush = joint(arms[1].fore, 0, -0.305, 0.087)
   for (const s of [-1, 1]) {
-    const page = group(book, s * 0.092, 0, 0, -s * 0.26)
-    soft(page, 0, 0, 0, 0.198, 0.237, 0.035, 0x964033, 0.006)
+    const page = group(book, s * 0.092, 0, 0, s * (life ? 0.26 : -0.26))
+    soft(page, 0, 0, 0, 0.198, 0.237, 0.035, life ? 0x285858 : 0x964033, 0.006)
     soft(page, 0, 0.004, -0.02, 0.191, 0.221, 0.02, 0xffe6bc, 0.005)
+    if (life) {
+      for (const y of [-0.093, 0.093])
+        soft(page, 0, y, 0.018, 0.155, 0.005, 0.003, 0xffd697, 0)
+      soft(page, 0, 0.018, 0.018, 0.057, 0.057, 0.004, 0xedb460, 0).rotation.z = PI / 4
+    }
     soft(pad, s * 0.117, 0, 0, 0.137, 0.101, 0.112, 0x263344, 0.045)
     for (const j of [-1, 1])
       round(pad, s * 0.11 + j * 0.023, 0.051, 0, 0.016, 0.009, 0.016, j === 1 ? 0xea6856 : 0x97cfd5)
@@ -431,7 +450,8 @@ export function avatar(person, style, marker = false) {
   ring(mug, 0.077, 0, 0, 0.048, 0.011, 0x439c95).rotation.x = 0
   soft(brush, 0, 0, 0, 0.017, 0.217, 0.024, 0xef9944, 0.006)
   soft(brush, 0, 0.091, 0.012, 0.024, 0.055, 0.041, 0xfff9dd)
-  book.rotation.x = -0.57
+  book.rotation.x = life ? 0.64 : -0.57
+  const grips = [-1, 1].map((s) => new T.Vector3(s * 0.178, -0.065, -0.013))
   const halo = joint(root)
   shadow(halo, 0, 0, 1.12, 0.86, 0.036)
   const active = joint(halo)
@@ -488,6 +508,7 @@ export function avatar(person, style, marker = false) {
     torso.rotation.x = ['water', 'pet'].includes(act) ? 0.43 * blend : 0
     head.rotation.y = 0.093 * sin(t * 1.44)
     head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 * blend : 0)
+    head.position.z = 0.005
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
     eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
     smile.scale.x = dance || wave || act === 'hold' || act === 'hug' ? 1 + 0.34 * blend : 1
@@ -539,6 +560,15 @@ export function avatar(person, style, marker = false) {
         )
         fore.rotation.z *= blend
       }
+    }
+    if (life && book.visible) {
+      const flip = T.MathUtils.smoothstep(progress, 0.446, 0.56)
+      leaf.rotation.y = 0.26 + (PI - 0.52) * flip
+      head.rotation.x += 0.223 * blend
+      head.position.z += 0.057 * blend
+      head.rotation.y += 0.08 * sin(progress * PI * 11) * blend
+      for (const [i, hand] of hands.entries())
+        hand.reach(book.localToWorld(grips[i].clone()), T.MathUtils.smoothstep(blend, 0.45, 0.94))
     }
     if (frame) {
       torso.rotation.x += frame.lean

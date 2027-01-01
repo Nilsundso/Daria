@@ -30,6 +30,8 @@ const targets = {
   supper: ['Essen für zwei', '+dine', 'date', 'cooking'],
   tv: ['Fernseher', '+film', 'tv', 'camp', '+sit'],
   music: ['Plattenspieler', 'music', 'spotify', '+dance', '+hold'],
+  nook: ['Lesesessel', 'nook', 'music', 'spotify', '+dance', '+hold'],
+  pages: ['Unser Buch', 'nook', 'games', 'boards', 'shelf', '+play'],
   games: ['Spieletisch', 'games', 'boards', 'shelf', '+play'],
   plant: ['Gummibaum', 'water'],
   bath: ['Regendusche', 'wash', 'bath'],
@@ -405,7 +407,7 @@ export function initLife(ctx) {
       button(main, 'Zusammen essen', () => push('dine', true))
     }
     for (const k of Object.keys(verbs)) {
-      if (pairedOnly(k)) continue
+      if (pairedOnly(k) || (k === 'nook' && world !== 'traum')) continue
       button(main, verbs[k][0], () => {
         if (k === 'snackPrep') chooseSnack('Zurück zum Tagesablauf', settings)
         else push(k)
@@ -491,6 +493,8 @@ export function initLife(ctx) {
         bed: 'anniversary',
         fridge: 'date',
         sofa: 'tv',
+        nook: 'music',
+        pages: 'games',
         plant: 'secret',
         wc: 'bath',
         sink: 'bath',
@@ -509,6 +513,7 @@ export function initLife(ctx) {
     if (targets[id]) {
       const [name, ...opts] = targets[id]
       panel(id === 'supper' ? recipeTitle(atTable(local)) || name : name, 'actions')
+      if (id === 'pages') detailButton(view, 'pages')
       opts.forEach((k) => {
         const both = k.startsWith('+'),
           key = both ? k.slice(1) : k
@@ -524,6 +529,8 @@ export function initLife(ctx) {
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
       })
       if (['cooking', 'supper', 'fridge', 'music'].includes(id)) detailButton(view, id)
+      if (id === 'pages' || id === 'nook') detailButton(view, 'nook')
+      if (id === 'games') detailButton(view, 'pages')
       if (id === 'cooking') detailButton(view, 'oven')
       return true
     }
@@ -549,10 +556,10 @@ export function initLife(ctx) {
     const q = a.queue[0],
       p = a.p,
       root = a.rig.root
-    const action = q?.started ? q.key : 'idle'
+    const action = q?.started ? (q.key === 'nook' ? 'read' : q.key) : 'idle'
     const progress = q?.progress || 0
     // Breathing, gaze and hand contacts share the saved action clock.
-    const poseTime = ['snackPrep', 'eat', 'dine', 'cook', 'prepare', 'bake', 'film'].includes(
+    const poseTime = ['read', 'snackPrep', 'eat', 'dine', 'cook', 'prepare', 'bake', 'film'].includes(
       action,
     )
       ? q.elapsed

@@ -229,6 +229,11 @@ export function activity(key, i, where, layout = []) {
   const pair = (x, z, dx, dz, angle) => [x + i * dx, z + i * dz, angle]
   let at, finish
   switch (key) {
+    case 'nook':
+      // The fixed armchair faces local -Z. Both readers reserve the same approach.
+      at = [-3.6, 6, Math.PI - 1.28]
+      finish = [-4.37, 0.631, 6.194, at[2]]
+      break
     case 'sit':
     case 'read':
     case 'hug':
@@ -375,7 +380,7 @@ function tile(x, z) {
   return col + row * stride
 }
 const neighbours = [-1, 1, -stride, stride]
-export function placementCheck(items, kind) {
+export function placementCheck(items, kind, world) {
   const size = stride * rows,
     base = new Uint8Array(size),
     seen = new Uint8Array(size),
@@ -434,6 +439,8 @@ export function placementCheck(items, kind) {
         if (!reachable(activity(key, i, null, layout).at))
           return 'Der Zugang ist versperrt · ' + name
     }
+    if (world === 'traum' && !reachable(activity('nook', 0).at))
+      return 'Der Zugang ist versperrt · Lesesessel'
     for (const seat of layout)
       if (seat.kind <= 2) {
         for (let i = 0; i < (seat.kind === 2 ? 2 : 1); i++)

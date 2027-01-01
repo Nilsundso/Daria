@@ -339,6 +339,11 @@ function library(p) {
     strip.color.set(shelfLight.on ? 0xffcb70 : 0x71533d)
   })
   const seat = group(p, -4.59, 0, 6.26, -1.28, 'music')
+  if (design?.readingChair) design.readingChair(seat, walnutStain)
+  else classicChair(seat)
+  foliage(p, -3.11, 7.37)
+}
+function classicChair(seat) {
   shadow(seat, 0, 0, 2.14, 1.7)
   for (const s of [-1, 1])
     for (const a of [-1, 1]) cyl(seat, s * 0.43, 0.173, a * 0.387, 0.043, 0.346, walnut, 0.069)
@@ -352,7 +357,6 @@ function library(p) {
   }
   ball(seat, 0, 1.1, 0.024, 0.386, 0.371, 0.163, rose)
   ball(seat, 0, 1.1, -0.14, 0.056, 0.056, 0.027, mauve)
-  foliage(p, -3.11, 7.37)
 }
 function salon(p) {
   library(p)
@@ -405,24 +409,30 @@ function salon(p) {
       ).rotation.set(-0.19, s * 0.359, s * 0.31)
     }
   }
-  const coffee = table(p, -3.996, 2.243, 0.926, 1.789, 0.621, 0x473431)
+  const coffee = design?.coffeeTable
+    ? group(p, -3.996, 0, 2.243)
+    : table(p, -3.996, 2.243, 0.926, 1.789, 0.621, 0x473431)
+  rooms[1].coffee = coffee
   coffee.userData.action = 'games'
   design?.movable(13, coffee)
-  box(coffee, 0, 0.27, 0, 0.789, 0.07, 1.612, walnut, 0.032)
+  if (design?.coffeeTable) design.coffeeTable(coffee)
+  else {
+    box(coffee, 0, 0.27, 0, 0.789, 0.07, 1.612, walnut, 0.032)
+    for (let i = 0; i < 3; i++)
+      box(
+        coffee,
+        0.139,
+        0.648 + i * 0.046,
+        0.046,
+        0.314,
+        0.043,
+        0.245,
+        [rust, ivory, gold][i],
+        0.02,
+      ).rotation.y = 0.18 * i
+  }
   flame(coffee, -0.176, 0.621, 0.428)
-  cup(coffee, 0.133, 0.627, -0.539)
-  for (let i = 0; i < 3; i++)
-    box(
-      coffee,
-      0.139,
-      0.648 + i * 0.046,
-      0.046,
-      0.314,
-      0.043,
-      0.245,
-      [rust, ivory, gold][i],
-      0.02,
-    ).rotation.y = 0.18 * i
+  cup(coffee, 0.133, design?.coffeeTable ? 0.63 : 0.627, -0.539)
   lamp(p, -1.249, 0.577, 0, true)
   const dining = table(p, 0.723, 5.847, 2.269, 1.11, 0.963, honey)
   dining.userData.action = 'date'

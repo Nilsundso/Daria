@@ -23,6 +23,7 @@ import {
 import { plant, cup, picture, pattern } from '../decor.js'
 import { local } from './save.js'
 import { mediaUnit, turntable } from './dream-lounge.js'
+import { readingChair, coffeeTable } from './reading.js'
 import { dreamKitchen } from './dream-kitchen.js'
 import { furnish } from './furnish.js'
 
@@ -158,6 +159,8 @@ export function createDream() {
     movable,
     kitchen,
     mediaUnit,
+    coffeeTable,
+    readingChair: (seat, grain) => readingChair(seat, fabric(0xd58a4c), grain),
     deck(g) {
       mode.attachPlayer = turntable(g)
     },

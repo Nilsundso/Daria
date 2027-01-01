@@ -1,12 +1,28 @@
 import * as T from 'three'
-import { game, local } from './save.js'
+import { game, local, world } from './save.js'
 import { $, button, dialog, main, toast } from '../interface.js'
-import { state } from '../model.js'
+import { rooms, state } from '../model.js'
 import { panel } from './menu.js'
 
 // Keep the line of sight alongside the worktop. Looking over the
 // characters' shoulders hides the bowls behind their heads.
 const closeups = {
+  nook: {
+    label: 'Lesesessel aus der Nähe',
+    room: 3,
+    center: [-4.52, 1.02, 5.87],
+    yaw: 1.73,
+    elevation: 0.36,
+    width: 3.64,
+    height: 3.74,
+  },
+  pages: {
+    label: 'Buch auf dem Couchtisch',
+    room: 1,
+    elevation: 1.12,
+    width: 1.64,
+    height: 2.34,
+  },
   music: {
     label: 'Plattenspieler aus der Nähe',
     record: true,
@@ -55,10 +71,19 @@ const closeups = {
   },
 }
 export function detailButton(view, name) {
+  if ((name === 'nook' || name === 'pages') && world !== 'traum') return
   const shot = closeups[name]
   button(main, shot.label, () => {
     dialog.close()
-    view.focus(shot.room, matchMedia('(prefers-reduced-motion: reduce)').matches, shot)
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (name === 'pages') {
+      const { position, rotation } = rooms[1].coffee
+      view.focus(shot.room, instant, {
+        ...shot,
+        center: [position.x, 0.65, position.z],
+        yaw: rotation.y + 0.23,
+      })
+    } else view.focus(shot.room, instant, shot)
   })
 }
 
