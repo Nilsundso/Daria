@@ -11,6 +11,7 @@ export function audioKit(ctx) {
     next = 0
   const music = document.querySelector('audio')
   state.bookmark = game.bookmark
+  ctx.mode.attachPlayer?.(music)
   const capture = () => {
     if (music.dataset.track === undefined) return
     if (music.ended) game.bookmark = state.bookmark = null

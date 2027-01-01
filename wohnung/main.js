@@ -114,7 +114,7 @@ function focus(id, instant = false, composition = null) {
   if (rooms[id]?.obstruction) rooms[id].obstruction.visible = false
   state.shadows = true
   selected = id
-  selectRoom(id, focus)
+  selectRoom(id, focus, composition?.record)
   document.body.classList.toggle('focused', id !== -1)
   goal = destination(id)
   if (instant) {

@@ -7,6 +7,16 @@ import { panel } from './menu.js'
 // Keep the line of sight alongside the worktop. Looking over the
 // characters' shoulders hides the bowls behind their heads.
 const closeups = {
+  music: {
+    label: 'Plattenspieler aus der Nähe',
+    record: true,
+    room: 3,
+    center: [-4.912, 0.77, 4.494],
+    yaw: 1.027,
+    elevation: 0.827,
+    width: 1.61,
+    height: 1.72,
+  },
   fridge: {
     label: 'Kühlschrank aus der Nähe',
     room: 0,

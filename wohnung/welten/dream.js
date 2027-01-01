@@ -22,6 +22,7 @@ import {
 } from '../model.js'
 import { plant, cup, picture, pattern } from '../decor.js'
 import { local } from './save.js'
+import { mediaUnit, turntable } from './dream-lounge.js'
 import { dreamKitchen } from './dream-kitchen.js'
 import { furnish } from './furnish.js'
 
@@ -156,6 +157,10 @@ export function createDream() {
   const design = {
     movable,
     kitchen,
+    mediaUnit,
+    deck(g) {
+      mode.attachPlayer = turntable(g)
+    },
     floor: (id) => ([0, 6].includes(id) ? tile : boards),
     wall(g, axis, line, from, to, openings, inside) {
       if (openings.length || to - from < 1.6) return

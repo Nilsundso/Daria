@@ -191,6 +191,21 @@ if (id === 'zuhause') {
   assert.ok(local.people)
   render(3)
 } else if (id === 'traum') {
+  ctx.view.focus(1, true)
+  render(2)
+  for (const [expected, position] of [
+    ['tv', [-5.393, 1.82, 1.922]],
+    ['spotify', [-5.32, 1.11, 0.459]],
+    ['ps5', [-5.097, 0.59, 1.922]],
+    ['music', [-4.912, 0.94, 4.494]],
+  ]) {
+    const v = new T.Vector3(...position).project(ctx.camera)
+    const actual = at({
+      clientX: ((1 + v.x) * innerWidth) / 2,
+      clientY: ((1 - v.y) * innerHeight) / 2,
+    })
+    assert.equal(actual, expected)
+  }
   const lamp = lights.find((o) => o.design)
   assert.ok(ctx.interact(lamp))
   const tint = $('main input[type=color]')

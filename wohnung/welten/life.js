@@ -514,7 +514,7 @@ export function initLife(ctx) {
           button(main, both ? pairedLabel(key) : verbs[key][0], () => push(key, both, id))
         else button(main, key === 'camp' ? 'Lagerfeuer' : title(key), () => ctx.launch(key))
       })
-      if (['cooking', 'supper', 'fridge'].includes(id)) detailButton(view, id)
+      if (['cooking', 'supper', 'fridge', 'music'].includes(id)) detailButton(view, id)
       if (id === 'cooking') detailButton(view, 'oven')
       return true
     }

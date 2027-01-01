@@ -22,6 +22,7 @@ import {
 const { camera, orbit } = ctx
 const top = 'Herd von oben',
   side = 'Backofen von der Seite',
+  turntable = 'Plattenspieler aus der Nähe',
   table = 'Esstisch aus der Nähe'
 const sizes = [
   [1365, 768],
@@ -46,7 +47,7 @@ function choose(label, source) {
   else command('#camera', 'Kamerawinkel')
   command('main', label)
   assert.ok(!dialog.open)
-  assert.equal(ctx.room(), label === table ? 1 : 0)
+  assert.equal(ctx.room(), label === turntable ? 3 : label === table ? 1 : 0)
   render(2)
 }
 function size(w, h) {
@@ -112,7 +113,77 @@ if (!local.people) {
   command('#camera', 'Figuren und Alltag')
   command('main', 'Figuren einblenden')
 }
+choose(turntable, 'music')
+check('music', [new T.Vector3(-4.912, 0.897, 4.494)])
+if (id === 'traum')
+  for (const key of ['recordToggle', 'recordNext'])
+    check(key, [location(key).add(new T.Vector3(0, 0.016, 0))])
+const audio = $('audio')
+audio.play = () => {
+  audio.onplay()
+  return Promise.resolve()
+}
+audio.pause = () => audio.onpause()
+audio.currentTime = 0
+audio.duration = 180
+command('#actions', 'Lied 1 abspielen')
+assert.equal(audio.dataset.track, '0')
+const disc = scene.getObjectByName('Schallplatte')
+const arm = scene.getObjectByName('Tonarm')
+assert.equal(Boolean(arm && disc), id === 'traum')
+const distance = () => {
+  const needle = location('Tonabnehmer'),
+    center = location('Schallplatte')
+  return Math.hypot(needle.x - center.x, needle.z - center.z)
+}
+render(10)
+if (disc) {
+  assert.ok(
+    !scene.getObjectByName('Abspielen').visible && scene.getObjectByName('Pausieren').visible,
+  )
+  assert.ok(Math.abs(distance() - 0.306) < 1e-5)
+  audio.currentTime = 0.45
+  render()
+  assert.ok(Math.abs(disc.rotation.y + Math.PI / 2) < 1e-5)
+}
+audio.currentTime = 90
+render(2)
+if (disc) assert.ok(Math.abs(distance() - 0.2155) < 1e-5)
+command('#actions', 'Lied 1 pausieren')
+const angle = disc?.rotation.y
+render(10)
+if (disc) {
+  assert.ok(
+    scene.getObjectByName('Abspielen').visible && !scene.getObjectByName('Pausieren').visible,
+  )
+  assert.equal(arm.rotation.y, 0.12)
+  assert.equal(disc.rotation.y, angle)
+}
+assert.ok(ctx.save())
+assert.deepEqual(game.bookmark, [0, 90])
+// The deck can resume a bookmark if a fresh document has no media source.
+audio.removeAttribute('src')
+delete audio.dataset.track
+audio.currentTime = 0
+command('#actions', 'Lied 1 abspielen')
+audio.onloadedmetadata()
+assert.equal(audio.currentTime, 90)
+const labels = new Set()
+for (let n = 0; n < 6; n++) {
+  if (disc) {
+    const sticker = disc.children.find((o) => o.material?.map).material.map.image
+    labels.add(String(sticker.getContext('2d').getImageData(76, 149, 1, 1).data))
+  }
+  command('#actions', 'Nächstes Lied')
+  render()
+  assert.equal(audio.dataset.track, String((n + 1) % 6))
+  assert.ok(audio.src.endsWith('Musik' + (((n + 1) % 6) + 1) + '.mp3'))
+}
+if (disc) assert.equal(labels.size, 6)
+command('#actions', 'Lied 1 pausieren')
+assert.equal(dialog.open, false)
 choose('Kühlschrank aus der Nähe', 'fridge')
+assert.ok(!$('#recordToggle'))
 if (id === 'traum') assert.equal(scene.getObjectByName('Terrassendach').visible, false)
 check('fridge', [new T.Vector3(2.84, 1.65, 3.94)])
 check('secret', [new T.Vector3(2.964, 1.184, 3.995)])
@@ -198,5 +269,5 @@ assert.equal(local.dinners, 0)
 console.log(
   id,
   count,
-  'visible targets in four camera views, resize, free controls, pause and restored pour OK',
+  'visible targets in five camera views, six local tracks, resize, free controls, pause and restored pour OK',
 )

@@ -131,6 +131,8 @@ const names = {
   secret: '♥',
 }
 export function title(id) {
+  if (id === 'recordToggle') return playbackLabel()
+  if (id === 'recordNext') return 'Nächstes Lied'
   return typeof id === 'object'
     ? (id.door ? 'Tür ' : 'Licht ') + (id.on ? (id.door ? 'schließen' : 'aus') : 'an')
     : rooms[id]?.name || names[id]
@@ -162,17 +164,45 @@ const movies = [
   'Jeder sucht einen Trailer aus. Schaut beide an und stimmt mit geschlossenen Augen ab.',
 ]
 const seenAnimals = new Set()
-audio.onplay = () => (state.music = true)
-audio.onpause = () => (state.music = false)
+function trackIndex() {
+  return Number(audio.dataset.track ?? state.bookmark?.[0] ?? 0)
+}
+function playbackLabel() {
+  return 'Lied ' + (trackIndex() + 1) + (state.music ? ' pausieren' : ' abspielen')
+}
+function reflectPlayback(active) {
+  state.music = active
+  const key = $('#recordToggle')
+  if (!key) return
+  const text = playbackLabel()
+  key.setAttribute('aria-label', text)
+  key.title = text
+  key.querySelector('span').textContent = text
+}
+audio.onplay = () => reflectPlayback(true)
+audio.onpause = audio.onended = () => reflectPlayback(false)
+function playLocal() {
+  const source = audio.src
+  audio.play().catch((error) => {
+    if (source !== audio.src || error?.name === 'AbortError') return
+    reflectPlayback(false)
+    toast('Bitte starte das Lied im Player.')
+  })
+}
+function startTrack(i, seconds = 0) {
+  audio.src = 'Musik' + (i + 1) + '.mp3'
+  audio.dataset.track = String(i)
+  audio.onloadedmetadata = () => {
+    if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds
+  }
+  reflectPlayback(false)
+  playLocal()
+}
 function player() {
   show('Unser Soundtrack', '<p>Ein Lied, eine Erinnerung, ganz viel Liebe.</p>')
+  if (audio.dataset.track !== undefined) $('main p').textContent = songs[trackIndex()]
   function start(i, seconds = 0) {
-    audio.src = 'Musik' + (i + 1) + '.mp3'
-    audio.dataset.track = String(i)
-    audio.onloadedmetadata = () => {
-      if (seconds > 0 && seconds < audio.duration) audio.currentTime = seconds
-    }
-    audio.play().catch(() => toast('Bitte starte das Lied im Player.'))
+    startTrack(i, seconds)
     $('main p').textContent = songs[i]
   }
   const bookmark = state.bookmark
@@ -243,6 +273,12 @@ export function action(id) {
   switch (id) {
     case 'shelf':
       return openShelf()
+    case 'recordToggle':
+      if (state.music) return audio.pause()
+      if (audio.dataset.track === undefined) return startTrack(trackIndex(), state.bookmark?.[1])
+      return playLocal()
+    case 'recordNext':
+      return startTrack((trackIndex() + 1) % songs.length)
     case 'music':
       return player()
     case 'spotify': {
@@ -331,13 +367,17 @@ export function action(id) {
       break
   }
 }
-export function selectRoom(id, focus) {
+export function selectRoom(id, focus, record = false) {
   document
     .querySelectorAll('nav button')
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === String(id)))
   const a = $('#actions')
   a.replaceChildren()
-  for (const key of rooms[id]?.actions || []) button(a, names[key], () => action(key))
+  const keys = record ? ['recordToggle', 'recordNext', 'music'] : rooms[id]?.actions || []
+  for (const key of keys) {
+    const control = button(a, title(key), () => action(key))
+    if (key === 'recordToggle') control.id = key
+  }
   if (id === 5) button(a, 'Hauswirtschaft', () => focus(8))
   if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0

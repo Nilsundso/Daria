@@ -358,23 +358,27 @@ function salon(p) {
   library(p)
   const media = group(p, -5.77, 0, 1.922, pi / 2, 'tv')
   const led = light(media, 0, 1.79, 0.188, 0x58baff, 2, 2.43)
-  box(media, 0, 0.588, 0.171, 3.335, 0.586, 0.62, walnut, 0.057)
-  box(media, 0, 0.58, 0.48, 1.24, 0.381, 0.036, ink)
+  if (design?.mediaUnit) design.mediaUnit(media)
+  else {
+    box(media, 0, 0.588, 0.171, 3.335, 0.586, 0.62, walnut, 0.057)
+    box(media, 0, 0.58, 0.48, 1.24, 0.381, 0.036, ink)
+    box(media, 0, 1.819, 0.31, 2.53, 1.473, 0.11, ink, 0.048)
+    for (const s of [-1, 1])
+      rod(media, [s * 0.85, 0.886, 0.38], [s * 0.73, 1.128, 0.311], 0.034, ink)
+    const speaker = group(media, 1.4, 0.899, 0.256, 0, 'spotify')
+    box(speaker, 0, 0.159, 0, 0.411, 0.323, 0.32, ink, 0.052)
+    box(speaker, 0, 0.16, 0.17, 0.363, 0.248, 0.021, oak)
+    for (const s of [-1, 1]) ball(speaker, 0.092 * s, 0.163, 0.185, 0.077, 0.077, 0.023, ink)
+  }
   const ps = group(media, 0, 0.59, 0.56, 0, 'ps5')
   box(ps, 0, 0, 0, 0.872, 0.158, 0.24, ink, 0.055)
   for (const s of [-1, 1]) box(ps, 0, s * 0.081, 0, 0.921, 0.048, 0.29, milk, 0.02)
-  box(media, 0, 1.819, 0.31, 2.53, 1.473, 0.11, ink, 0.048)
-  for (const s of [-1, 1]) rod(media, [s * 0.85, 0.886, 0.38], [s * 0.73, 1.128, 0.311], 0.034, ink)
   const screen = box(media, 0, 1.82, 0.375, 2.429, 1.372, 0.021, art)
   rooms[1].screen = screen
   moving(screen, () => {
     screen.visible = state.tv || screen.material !== art
     led.intensity = screen.visible ? 4.7 : 1.324
   })
-  const speaker = group(media, 1.4, 0.899, 0.256, 0, 'spotify')
-  box(speaker, 0, 0.159, 0, 0.411, 0.323, 0.32, ink, 0.052)
-  box(speaker, 0, 0.16, 0.17, 0.363, 0.248, 0.021, oak)
-  for (const s of [-1, 1]) ball(speaker, 0.092 * s, 0.163, 0.185, 0.077, 0.077, 0.023, ink)
   rug(p, -4, 2.24, 2.53, 3.68, '#839885', '#aeae83')
   const sofa = group(p, -2.389, 0, 2.296, pi / 2, design ? 'sofa' : 'tv')
   if (design) design.sofa(sofa)
@@ -454,6 +458,7 @@ function salon(p) {
   })
   // Small record deck alongside the reading corner.
   const deck = group(p, -4.912, 0, 4.494, 0.09, 'music')
+  if (design?.deck) return design.deck(deck)
   cyl(deck, 0, 0.411, 0, 0.385, 0.802, walnut)
   cyl(deck, 0, 0.844, 0, 0.508, 0.095, honey)
   const disk = group(deck, 0, 0.912, 0)
