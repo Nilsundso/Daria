@@ -39,13 +39,35 @@ ctx.editor()
 assert.equal($('.studio-stage select option').textContent, 'Unser Zuhause – Knetmodus (Klassik)')
 assert.equal(all('.sections button').length, 5)
 command('.sections', 'Outfits')
-assert.equal(all('.controls select').length, 2)
+assert.equal(all('.controls select').length, id === 'traum' ? 3 : 2)
+if (id === 'traum') {
+  const motif = all('.controls select')[2]
+  assert.equal(motif.querySelectorAll('option').length, 3)
+  motif.selectedIndex = 2
+  motif.onchange()
+  assert.equal(all('.controls select')[2].selectedIndex, 2)
+}
+command('.sections', 'Gesicht')
+assert.equal(all('.controls input[type=range]').length, id === 'traum' ? 10 : 6)
+if (id === 'traum') {
+  const [mood, makeup] = all('.controls select')
+  mood.selectedIndex = 3
+  mood.onchange()
+  makeup.selectedIndex = 1
+  makeup.onchange()
+}
 command('.sections', 'Profil')
 const name = $('.controls input[type=text]')
 name.value = 'Testfigur'
 name.oninput()
 command('.confirm', 'Übernehmen')
 assert.equal(game.avatars[game.active].name, 'Testfigur')
+if (id === 'traum') {
+  const p = game.avatars[game.active]
+  assert.equal(p.clothes[p.outfit].print, 2)
+  assert.equal(p.makeup, 1)
+  assert.equal(p.expression, undefined)
+}
 if (id !== 'block') {
   assert.equal($('#life [aria-label="Testfigur"] span').textContent, 'Testfigur')
   assert.equal(all('#life canvas').length, 2)

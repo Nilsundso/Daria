@@ -29,8 +29,12 @@ export function editor(ctx) {
   const rim = new T.DirectionalLight(0xdce9ff, 2.45)
   rim.position.set(-3, 3, -4)
   scene.add(sun, fill, rim)
+  function cancelRepaint() {
+    if (repaint !== undefined) cancelAnimationFrame(repaint)
+    repaint = undefined
+  }
   function update() {
-    cancelAnimationFrame(repaint)
+    cancelRepaint()
     const life = style === 'traum'
     canvas.parentElement.classList.toggle('daylight', life)
     sun.position.set(life ? -3 : 3, 5, life ? 6 : 4)
@@ -132,8 +136,9 @@ export function editor(ctx) {
           type === 'range' ? input.valueAsNumber : type === 'checkbox' ? input.checked : input.value
         if (type === 'text') return
         // Coalesce rapid pointer changes into a single geometry rebuild per frame.
-        cancelAnimationFrame(repaint)
+        cancelRepaint()
         repaint = requestAnimationFrame(() => {
+          repaint = undefined
           update()
           draw()
         })
@@ -245,7 +250,7 @@ export function editor(ctx) {
   dialog.addEventListener(
     'close',
     () => {
-      cancelAnimationFrame(repaint)
+      cancelRepaint()
       resize.disconnect()
       rig?.dispose()
       renderer.dispose()
