@@ -6,7 +6,7 @@ import { panel, field } from './menu.js'
 import { perspective, detailButton } from './perspective.js'
 import { avatar } from './avatar.js'
 import { portrait } from './portrait.js'
-import { joinHands } from './contacts.js'
+import { danceHands, joinHands } from './contacts.js'
 import { kitchen } from './kitchen.js'
 import { kitchenAudio } from './kitchen-sound.js'
 import { routine, turn, restoreAgenda } from './routine.js'
@@ -15,6 +15,7 @@ import { snackPose, prepareSnack, eaten } from './snack.js'
 import { cinema } from './cinema.js'
 import { approach } from './seating.js'
 import { walkingPose } from './gait.js'
+import { dancePose, stepRoom } from './dance.js'
 import { bakingPose } from './baking.js'
 import { servingPose } from './serving.js'
 import { portionPose } from './portion.js'
@@ -530,6 +531,7 @@ export function initLife(ctx) {
       })
       if (['cooking', 'supper', 'fridge', 'music'].includes(id)) detailButton(view, id)
       if (id === 'pages' || id === 'nook') detailButton(view, 'nook')
+      if (id === 'music' || id === 'nook') detailButton(view, 'dance')
       if (id === 'games') detailButton(view, 'pages')
       if (id === 'cooking') detailButton(view, 'oven')
       return true
@@ -566,6 +568,16 @@ export function initLife(ctx) {
       : t
     if ((q || a.distance) && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) state.shadows = true
     const oven = (action === 'cook' || action === 'bake') && a.i === 0 && baked(q.recipe) && !q.hob
+    if (action === 'dance') {
+      q.space ??= stepRoom(q.sync ? actors.map((a) => a.p) : [p], obstacles())
+      const m = a.rig.dimensions
+      const frame = dancePose(p, q.at[2], progress, m, q.space)
+      root.position.set(frame.x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+      root.rotation.y = frame.yaw
+      a.dance = frame
+      a.rig.pose(q.elapsed, dt, 0, action, progress, frame)
+      return
+    }
     if (action === 'serve' || action === 'portion') {
       const m = a.rig.dimensions
       const frame =
@@ -630,6 +642,10 @@ export function initLife(ctx) {
     drawKitchen(actors, !!local.dinners, atTable(local))
     const shared = actors[0].queue[0]
     project(shared)
+    if (shared?.started && shared.sync && shared.key === 'dance') {
+      const { weight, sway } = actors[0].dance
+      danceHands(actors[0].rig, actors[1].rig, weight, sway)
+    }
     if (shared?.started && shared.sync && (shared.key === 'hold' || shared.key === 'hug')) {
       const progress = Math.min(shared.progress, 1 - shared.progress)
       joinHands(

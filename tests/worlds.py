@@ -67,14 +67,14 @@ def smoke(page, width, height, compare=None):
         ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
         screenshot(shot)
 
-    def closeup(label, shot, world_point, action):
+    def closeup(label, shot, world_point, action=None):
         button('Kamerawinkel', '#camera')
         button(label, 'main')
         page.wait_for_function("""([xyz,action])=>{
           const point=home.camera.position.clone().fromArray(xyz).project(home.camera)
           return data.game.speed===0 && home.camera.zoom>4.5 &&
             Math.abs(point.x)<.8 && Math.abs(point.y)<.7 &&
-            home.at({clientX:(1+point.x)*innerWidth/2,clientY:(1-point.y)*innerHeight/2})===action
+            (!action || home.at({clientX:(1+point.x)*innerWidth/2,clientY:(1-point.y)*innerHeight/2})===action)
         }""",arg=[world_point,action])
         page.wait_for_function("""async()=>{
           const p=home.camera.position.clone(), z=home.camera.zoom
@@ -120,6 +120,12 @@ def smoke(page, width, height, compare=None):
         ready(compare)
         assert ev("!!document.querySelector('body>canvas').getContext('webgl2')")
         assert ev("data.local.sun === 1 && data.game.speed === 1")
+        ev("""async()=>{
+          home.ctx.view.setQuality(2)
+          const garden=await import('./wohnung/garden.js')
+          garden.season(1)
+          home.ctx.view.season(1)
+        }""")
         if not ev('data.local.people'):
             button('Figuren und Alltag', '#camera')
             button('Figuren einblenden', 'main')
@@ -144,6 +150,20 @@ def smoke(page, width, height, compare=None):
         button('Zusammen kochen', 'main')
         pose_at('Kochen', 0, 'kueche', 2.2)
         assert ev('data.local.agenda.every(([q])=>q.key==="cook" && Math.abs(q.elapsed-2.2)<.001)')
+        finish_activity()
+        assert ev("home.ctx.interact('music')")
+        button('Zusammen tanzen', 'main')
+        pose_at('Tanzen', 3, 'tanz', 2.66)
+        closeup('Tanz aus der Nähe', 'tanz-detail', [-2.2, 1, 5.6])
+        finish_activity()
+        assert ev("home.ctx.save() && data.game.bond===2 && !data.local.agenda")
+        if compare == 'traum':
+            assert ev("home.ctx.interact('pages')")
+            button('Im Sessel lesen', 'main')
+            pose_at('Im Sessel lesen', 3, 'lesen', 3.1)
+            closeup('Lesesessel aus der Nähe', 'lesesessel', [-4.3,1,6.2])
+            closeup('Buch auf dem Couchtisch', 'couchtisch', [-3.93,.695,2.228], 'pages')
+            finish_activity()
         return
 
     ready('zuhause')

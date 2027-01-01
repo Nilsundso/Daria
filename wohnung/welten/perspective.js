@@ -7,6 +7,15 @@ import { panel } from './menu.js'
 // Keep the line of sight alongside the worktop. Looking over the
 // characters' shoulders hides the bowls behind their heads.
 const closeups = {
+  dance: {
+    label: 'Tanz aus der Nähe',
+    room: 3,
+    center: [-2.2, 0.94, 5.6],
+    yaw: 2.56,
+    elevation: 0.56,
+    width: 3.65,
+    height: 4.32,
+  },
   nook: {
     label: 'Lesesessel aus der Nähe',
     room: 3,
@@ -72,6 +81,7 @@ const closeups = {
 }
 export function detailButton(view, name) {
   if ((name === 'nook' || name === 'pages') && world !== 'traum') return
+  if (name === 'dance' && !local.people) return
   const shot = closeups[name]
   button(main, shot.label, () => {
     dialog.close()

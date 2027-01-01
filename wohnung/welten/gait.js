@@ -75,20 +75,23 @@ export function route(path, from) {
 }
 
 function pivot(walk, m) {
-  const center = walk.point(0)
-  const pairs = ceil(abs(walk.rotate) / 1.34)
-  const clock = (walk.elapsed / walk.duration) * pairs * 2
-  center.yaw = walk.from + (walk.rotate * clock) / (pairs * 2)
+  return pivotStep(walk.point(0), walk.from, walk.rotate, walk.elapsed / walk.duration, m)
+}
+
+export function pivotStep(center, from, rotate, progress, m) {
+  const pairs = max(1, ceil(abs(rotate) / 1.34))
+  const clock = progress * pairs * 2
+  const facing = from + rotate * progress
   const feet = [-1, 1].map((s) => {
-    const lead = s * walk.rotate > 0 ? 0 : 1
+    const lead = s * rotate > 0 ? 0 : 1
     const n = max(0, Math.floor((clock - lead) / 2))
     const u = ease(min(1, max(0, clock - lead - n * 2)))
-    const yaw = walk.from + (walk.rotate * (n + u)) / pairs
+    const yaw = from + (rotate * (n + u)) / pairs
     const foot = ankleAt({ ...center, yaw }, s, m)
     foot.y += 0.051 * m.scale * 4 * u * (1 - u)
     return foot
   })
-  return { ...center, feet, phase: 0 }
+  return { ...center, yaw: facing, feet, phase: 0 }
 }
 
 // Cache the alternating footholds once per route and set of proportions.

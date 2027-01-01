@@ -501,12 +501,16 @@ export function avatar(person, style, marker = false) {
     mug.visible = act === 'drink' && blend > 0.45
     brush.visible = act === 'brush' && blend > 0.45
     halo.visible = !(sit || sleep) || blend < 0.1
+    halo.position.y = dance ? -root.position.y / root.scale.y : 0
     body.position.y = hip
     body.rotation.x = sleep ? -PI * 0.5 * blend : 0
-    torso.rotation.y = dance ? sin(t * 5) * 0.49 * blend : -swing * 0.28
-    torso.rotation.z = dance ? cos(t * 6) * 0.17 * blend : life ? 0.02 * sin(0.93 * t) : 0
+    const sway = frame?.sway ?? 0
+    const beat = frame?.beat ?? 0
+    torso.rotation.y = dance ? 0.18 * sway * blend : -swing * 0.28
+    torso.rotation.z = dance ? 0.11 * sway * blend : life ? 0.02 * sin(0.93 * t) : 0
     torso.rotation.x = ['water', 'pet'].includes(act) ? 0.43 * blend : 0
     head.rotation.y = 0.093 * sin(t * 1.44)
+    if (dance) head.rotation.y -= torso.rotation.y * 0.87
     head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 * blend : 0)
     head.position.z = 0.005
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
@@ -516,10 +520,16 @@ export function avatar(person, style, marker = false) {
     for (const { a, fore, s } of arms) {
       // Reset all axes, including twist left by the previous frame's IK.
       a.rotation.y = fore.rotation.y = 0
-      a.rotation.z = s * (dance ? 1 + sin(t * 4 + s) * 0.67 : 0.097)
+      a.rotation.z = s * 0.097
       a.rotation.x = reach ? -0.88 - 0.22 * sin(t * 5 + s) : sit ? -0.82 : s * swing
       fore.rotation.x = reach ? -1 + 0.42 * sin(t * 4) : sit ? -0.66 : -0.15 - motion * 0.23
       fore.rotation.z = 0
+      if (dance) {
+        a.rotation.x = -0.42 - 0.18 * beat
+        a.rotation.z = s * (0.73 + s * 0.34 * sway)
+        fore.rotation.x = -1.12 + 0.23 * beat
+        fore.rotation.z = s * 0.25
+      }
       if (wave && s === 1) {
         a.rotation.z = 2.19 + 0.078 * sin(t * 4)
         fore.rotation.z = 0.82 + 0.48 * sin(t * 8)
@@ -573,7 +583,7 @@ export function avatar(person, style, marker = false) {
     if (frame) {
       torso.rotation.x += frame.lean
       head.rotation.x -= frame.lean * 0.4
-      halo.visible = !!frame.walking
+      halo.visible = !!frame.walking || dance
       if (frame.walking) body.position.y = frame.height / root.scale.y
       solveSteps(legs, root.scale.y, upper, lower, frame)
       return
@@ -582,16 +592,14 @@ export function avatar(person, style, marker = false) {
       stepPose(legs, body, upper, lower, phase, stride, motion, ankle)
     }
     if (sit) body.position.y -= upper * blend
-    if (dance) body.position.y += 0.077 * Math.abs(sin(t * 5)) * blend
     for (const { thigh, shin, foot, s } of legs) {
       if (block) {
         thigh.rotation.x = -s * swing
         shin.rotation.x = Math.max(0, -sin(phase * PI) * s) * motion * 0.57
       }
-      if (sit || dance) {
-        const angle = sit ? -PI * 0.5 : -0.28 + 0.26 * sin(t * 5 + s)
-        thigh.rotation.x = T.MathUtils.lerp(thigh.rotation.x, angle, blend)
-        shin.rotation.x = T.MathUtils.lerp(shin.rotation.x, sit ? PI * 0.5 : 0.36, blend)
+      if (sit) {
+        thigh.rotation.x = T.MathUtils.lerp(thigh.rotation.x, -PI * 0.5, blend)
+        shin.rotation.x = T.MathUtils.lerp(shin.rotation.x, PI * 0.5, blend)
         foot.rotation.x *= 1 - blend
       }
       if (act === 'jump') {

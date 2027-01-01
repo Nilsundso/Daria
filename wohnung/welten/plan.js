@@ -278,7 +278,8 @@ export function activity(key, i, where, layout = []) {
       at = pair(4.6, 5.4, -0.8, -1, i ? Math.PI : Math.PI / 2)
       break
     case 'dance':
-      at = pair(-2.8, 5.5, 1.28, 0, i ? -1.57 : 1.57)
+      // Face each other on exact navigation cells, within arm's reach.
+      at = pair(-2.6, 5.6, 0.8, 0, (i ? -1 : 1) * Math.PI / 2)
       break
     case 'hold':
       at = pair(-2.6, 5.4, 1, 0, i ? -0.18 : 0.18)

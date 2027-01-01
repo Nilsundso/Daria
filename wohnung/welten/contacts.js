@@ -93,18 +93,17 @@ export function armContact(torso, { a, fore, s }, life) {
 
 // Find one reachable point for the pair, with a small offset between
 // their palm centres. The forward axis follows a rotated sofa as well.
-export function joinHands(first, second, weight, seated = false) {
-  if (weight <= 0) return
-  const right = first.hands[1],
-    left = second.hands[0]
+function contact(first, second, weight, hand, down, out) {
+  const right = first.hands[hand],
+    left = second.hands[1 - hand]
   const a = right.shoulder(),
     b = left.shoulder()
   const span = second.root.position.clone().sub(first.root.position).setY(0).normalize()
   const forward = new V().crossVectors(span, new V(0, 1, 0))
   const scale = Math.min(first.root.scale.y, second.root.scale.y)
   const target = a.lerp(b, 0.5)
-  target.y -= (seated ? 0.28 : 0.49) * scale
-  target.addScaledVector(forward, (seated ? 0.355 : 0.18) * scale)
+  target.y -= down * scale
+  target.addScaledVector(forward, out * scale)
   const offset = span.multiplyScalar(-0.036 * scale),
     other = offset.clone().negate()
   for (let n = 0; n < 3; n++) {
@@ -113,6 +112,18 @@ export function joinHands(first, second, weight, seated = false) {
   }
   right.reach(target.clone().add(offset), weight)
   left.reach(target.add(other), weight)
+}
+
+// Partners face one another. Raise one pair of hands as the other lowers.
+export function danceHands(first, second, weight, sway) {
+  if (weight <= 0) return
+  contact(first, second, weight, 1, 0.105 + 0.154 * sway, -0.081)
+  contact(first, second, weight, 0, 0.105 - 0.154 * sway, 0.081)
+}
+
+export function joinHands(first, second, weight, seated = false) {
+  if (weight <= 0) return
+  contact(first, second, weight, 1, seated ? 0.28 : 0.49, seated ? 0.355 : 0.18)
   first.head.rotation.y += weight * (seated ? 0.23 : 0.49)
   second.head.rotation.y -= weight * (seated ? 0.23 : 0.49)
 }

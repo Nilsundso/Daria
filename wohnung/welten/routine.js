@@ -10,7 +10,10 @@ const point = (path, i) => path[Math.min(path.length - 1, i)]
 const front = (a) => a.queue[0]
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const shared = (a, b) => !!a?.sync && a.sync === b?.sync
+// Some actions animate the turn from the actual arrival angle.
+const faceOnArrival = (q) => !seated(q.key) && q.key !== 'serve' && q.key !== 'dance'
 const rewind = (q) =>
+  (q.key === 'dance' && q.elapsed < duration(q) / 2) ||
   q.key === 'snackPrep' ||
   q.key === 'portion' ||
   q.key === 'prepare' ||
@@ -45,7 +48,7 @@ export function routine(actors, items, events = {}) {
         item.cancelled = true
         // Rewind preparation from the visible pose. Reflecting the
         // clock halfway through would move a portion to the wrong side.
-        if (item.unload || rewind(item)) return true
+        if (item.unload || item.key === 'dance' || rewind(item)) return true
         if (item.key === 'bake') {
           // After docking, map the original seven-second oven cycle to
           // its matching closing pose without reloading the tray.
@@ -195,7 +198,7 @@ export function routine(actors, items, events = {}) {
       }
       if (!q.started && (!ready[i] || (q.sync && !ready[1 - i]))) {
         a.status = enRoute ? (trip.targets[i] && trip.hold !== i ? 'walk' : 'yield') : 'wait'
-        if (ready[i] && !seated(q.key) && q.key !== 'serve') a.p[3] = q.at[2]
+        if (ready[i] && faceOnArrival(q)) a.p[3] = q.at[2]
         continue
       }
       if (q.key === 'go') {
@@ -206,7 +209,7 @@ export function routine(actors, items, events = {}) {
       if (!q.started) {
         q.started = true
         q.elapsed = 0
-        if (!seated(q.key) && q.key !== 'serve') a.p[3] = q.at[2]
+        if (faceOnArrival(q)) a.p[3] = q.at[2]
         events.begin?.(a, q)
       }
       a.status = q.cancelled ? 'stop' : 'active'
@@ -220,7 +223,7 @@ export function routine(actors, items, events = {}) {
         }
         continue
       }
-      const speed = q.cancelled && q.unload ? 2 : 1
+      const speed = q.cancelled && (q.unload || q.key === 'dance') ? 2 : 1
       q.elapsed = Math.min(duration(q), q.elapsed + dt * speed)
       q.progress = q.elapsed / duration(q)
       if (!q.cancelled) events.perform?.(a, q, dt)
@@ -242,6 +245,7 @@ export function routine(actors, items, events = {}) {
     for (const a of actors) {
       const q = heads[a.i]
       if (q?.progress !== 1) continue
+      if (q.key === 'dance') a.p[3] = q.at[2]
       // Keep preparation and carrying in one queue slot. Queued and legacy
       // eating tasks without the marker still start directly at the sofa.
       if (q.key === 'snackPrep' && !q.cancelled) {

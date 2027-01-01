@@ -4,8 +4,9 @@ import './geometry.mjs'
 import { activity, seatAction } from '../../wohnung/welten/plan.js'
 import { approach } from '../../wohnung/welten/seating.js'
 import { route, walkingPose } from '../../wohnung/welten/gait.js'
+import { dancePose } from '../../wohnung/welten/dance.js'
 const { avatar } = await import('../../wohnung/welten/avatar.js')
-const { joinHands } = await import('../../wohnung/welten/contacts.js')
+const { joinHands, danceHands } = await import('../../wohnung/welten/contacts.js')
 const { snackPose } = await import('../../wohnung/welten/snack.js')
 const { game } = await import('../../wohnung/welten/save.js')
 const T = await import('three')
@@ -13,6 +14,8 @@ const near = (x, y, tol = 1e-6) => assert.ok(Math.abs(x - y) < tol, x + ' ≠ ' 
 const vec = () => new T.Vector3()
 const palms = ([a, b]) => [a.hands[1].palm(), b.hands[0].palm()]
 let holds = 0,
+  danceSteps = 0,
+  danceGrips = 0,
   snackContacts = 0,
   steps = 0,
   seats = 0,
@@ -50,6 +53,35 @@ for (const style of ['traum', 'zuhause']) {
     ],
   ]) {
     const rigs = game.avatars.map((person, i) => avatar({ ...person, ...shapes[i] }, style))
+    for (let n = 0; n <= 280; n++) {
+      const progress = n / 280
+      const frames = rigs.map((rig, i) => {
+        const { root, dimensions: m } = rig
+        const { at: [x, z, yaw] } = activity('dance', i)
+        const frame = dancePose([x, 0, z, i ? 0 : -Math.PI / 2], yaw, progress, m)
+        root.position.set(x, frame.height - m.upper - m.lower - m.ankle, frame.z)
+        root.rotation.y = frame.yaw
+        rig.pose(7 * progress, 1 / 40, 0, 'dance', progress, frame)
+        for (const [j, key] of ['negative', 'positive'].entries()) {
+          const shoe = root.getObjectByName('ankle-' + key)
+          near(shoe.getWorldPosition(vec()).distanceTo(vec().copy(frame.feet[j])), 0)
+          near(shoe.getWorldDirection(vec()).y, 0)
+          danceSteps++
+        }
+        return frame
+      })
+      const { weight, sway } = frames[0]
+      danceHands(...rigs, weight, sway)
+      if (weight === 1) {
+        for (const i of [0, 1]) {
+          const a = rigs[0].hands[i].palm()
+          const b = rigs[1].hands[1 - i].palm()
+          near(a.distanceTo(b), 0.072 * Math.min(...rigs.map((r) => r.root.scale.y)), 0.003)
+          near(a.y, b.y, 0.003)
+          danceGrips++
+        }
+      }
+    }
     const prepare = (key, layout = []) => {
       for (const [i, rig] of rigs.entries()) {
         const { at, finish } = activity(key, i, null, layout)
@@ -193,6 +225,6 @@ for (const style of ['traum', 'zuhause']) {
   }
 }
 console.log(
-  { holds, steps, seats, curves, garments, snackContacts },
+  { holds, steps, seats, curves, garments, snackContacts, danceSteps, danceGrips },
   'Hand positions, release, level planted soles and seat contacts OK',
 )
