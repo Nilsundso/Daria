@@ -50,6 +50,11 @@ for (const mask of [
   { freckles: false },
   { eye: 1.16 },
   { face: 1.14 },
+  { mouth: 1.21 },
+  { jaw: 1.17 },
+  { tilt: 0.9 },
+  { cheek: 0.9 },
+  { makeup: 3 },
   { outfit: 4 },
 ])
   assert.ok(!base.equals(paint({ ...a, ...mask })), JSON.stringify(mask))

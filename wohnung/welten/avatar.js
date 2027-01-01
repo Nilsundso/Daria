@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { armContact, stepPose, solveSteps } from './contacts.js'
-import { hand, shirt } from './dream-clothes.js'
+import { hand, neck, shirt, skirt, sleeve, trainer } from './dream-clothes.js'
 import { dreamFace } from './dream-face.js'
 import { seated } from './orders.js'
 import { ball, box, cyl, group, ring, rod, moving, batch, shadow, material } from '../model.js'
@@ -68,21 +68,11 @@ export function avatar(person, style, marker = false) {
   root.scale.setScalar(person.height * (mini ? 0.82 : 1))
   const head = joint(torso, 0, life ? 0.779 : 0.865, 0.005)
   head.scale.set(((mini ? 1.32 : 1) * person.face) / chest, mini ? 1.28 : 1, mini ? 1.26 : 1)
-  let eyeRow, smile
+  let eyeRow, smile, express
   if (life) {
     head.scale.multiplyScalar(0.14)
-    ;({ eyeRow, smile } = dreamFace(head, person, suit))
-    tailored(
-      torso,
-      [
-        [0.492, 0.109, 0.096],
-        [0.567, 0.081, 0.077],
-        [0.618, 0.056, 0.057, -0.008],
-        [0.687, 0.056, 0.06, -0.012],
-        [0.759, 0.074, 0.057, -0.018],
-      ],
-      skin,
-    )
+    ;({ smile, express } = dreamFace(head, person, suit))
+    neck(torso, skin)
   } else {
     round(head, 0, 0, 0, 0.234, 0.275, 0.219, skin)
     if (!block) round(head, 0, -0.093, 0.022, 0.209, 0.181, 0.192, skin)
@@ -233,6 +223,7 @@ export function avatar(person, style, marker = false) {
   }
   if (suit.skirt) {
     if (block) soft(torso, 0, -0.086, 0, 0.52, 0.33, 0.324, pants)
+    else if (life) skirt(torso, suit)
     else cyl(torso, 0, -0.093, 0, 0.313, dress ? 0.4 : 0.32, pants, 0.197).scale.z *= 0.66
   }
   for (const s of [-1, 1]) {
@@ -256,30 +247,7 @@ export function avatar(person, style, marker = false) {
         ],
         cuff ? top : skin,
       )
-      const len = cuff ? 0.302 : 0.142
-      tailored(
-        a,
-        [
-          [-len, r + 0.013, 0.079],
-          [-len + 0.019, r + 0.014, 0.08],
-          [-len + 0.042, r + 0.011, 0.081],
-          [-0.054, r + 0.019, 0.086],
-          [-0.009, r + 0.021, 0.09],
-          [0.038, 0.065, 0.08],
-          [0.058, 0.046, 0.058],
-          [0.067, 0.023, 0.039],
-          [0.069, 0.002, 0.003],
-        ],
-        top,
-      )
-      tailored(
-        a,
-        [
-          [-len - 0.004, r + 0.014, 0.08],
-          [-len + 0.009, r + 0.015, 0.082],
-        ],
-        rim,
-      )
+      sleeve(a, suit, r, s)
       tailored(
         fore,
         [
@@ -345,7 +313,8 @@ export function avatar(person, style, marker = false) {
           thigh,
           [
             [-0.233, 0.114 * chest, 0.131],
-            [-0.047, 0.118 * chest, 0.132],
+            [-0.087, 0.112 * chest, 0.126],
+            [-0.047, 0.102 * chest, 0.11],
             [0, 0.098 * chest, 0.111],
           ],
           pants,
@@ -373,21 +342,7 @@ export function avatar(person, style, marker = false) {
         ],
         bare ? shoe : shade(pants, 1.33),
       )
-      soft(foot, 0, 0.009, 0.05, 0.139, 0.112, 0.283, shoe, 0.058)
-      soft(foot, 0, -0.051, 0.05, 0.149, 0.047, 0.291, sole, 0.021)
-      round(foot, 0, 0.008, 0.128, 0.071, 0.046, 0.077, shoe)
-      for (let j = 0; j < 3; j++)
-        soft(
-          foot,
-          0,
-          0.066 - j * 0.004,
-          0.067 + j * 0.026,
-          0.085,
-          0.011,
-          0.014,
-          shade(shoe, 0.54),
-          0.005,
-        )
+      trainer(foot, shoe, top)
     } else {
       soft(
         thigh,
@@ -514,8 +469,11 @@ export function avatar(person, style, marker = false) {
     head.rotation.x = 0.043 * sin(t * 2.35) + (sit ? 0.159 * blend : 0)
     head.position.z = 0.005
     torso.position.y = life ? 0.008 * sin(t * 2.35) : 0
-    eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
-    smile.scale.x = dance || wave || act === 'hold' || act === 'hug' ? 1 + 0.34 * blend : 1
+    if (life) express(t, act, blend)
+    else {
+      eyeRow.scale.y = sleep && blend > 0.65 ? 0.08 : Math.abs((t % 4) - 2) < 0.073 ? 0.09 : 1
+      smile.scale.x = dance || wave || act === 'hold' || act === 'hug' ? 1 + 0.34 * blend : 1
+    }
     smile.scale.y = 1
     for (const { a, fore, s } of arms) {
       // Reset all axes, including twist left by the previous frame's IK.
@@ -615,6 +573,7 @@ export function avatar(person, style, marker = false) {
     head,
     torso,
     smile,
+    express,
     halo,
     hands,
     dimensions: {

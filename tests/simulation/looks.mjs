@@ -38,12 +38,17 @@ for (const factor of [0.65, 1, 1.35]) {
       style,
       outfit: style % 5,
       beard: style % 3,
+      makeup: style % 4,
       glasses: style === 3,
     })
     for (const key of [
       'height',
       'build',
       'face',
+      'tilt',
+      'jaw',
+      'cheek',
+      'mouth',
       'eye',
       'brow',
       'nose',
@@ -64,6 +69,10 @@ for (const factor of [0.65, 1, 1.35]) {
       meshes.push(o)
       for (const field of Object.values(o.geometry.attributes))
         assert.ok(field.array.every(Number.isFinite))
+      for (const target of o.geometry.morphAttributes.position || []) {
+        assert.equal(target.count, o.geometry.attributes.position.count)
+        assert.ok(target.array.every(Number.isFinite))
+      }
       o.geometry.computeBoundingSphere()
       assert.ok(Number.isFinite(o.geometry.boundingSphere.radius))
     })
@@ -83,3 +92,54 @@ for (const factor of [0.65, 1, 1.35]) {
   assert.equal(shapes.size, 6)
 }
 console.log({ classic, life, variants }, 'body heights in heads, finite meshes and cleanup OK')
+
+// Exercise the final merged geometry. A smile should move the corners of
+// the mouth, with almost no vertical displacement at its centre.
+const vertex = new T.Vector3()
+function heights(mesh) {
+  const out = []
+  for (let i = 0; i < mesh.geometry.attributes.position.count; i++)
+    out.push(mesh.getVertexPosition(i, vertex).y)
+  return out
+}
+for (const index of [0, 1]) {
+  const p = character(index)
+  if (index) {
+    for (const k of ['mouth', 'jaw', 'tilt', 'cheek', 'makeup']) delete p[k]
+    for (const o of p.clothes) delete o.print
+  }
+  const rig = avatar(p, 'traum')
+  rig.pose(1, 0, 0)
+  const lips = rig.smile.children.find((o) => o.isMesh)
+  const neutral = heights(lips)
+  const x = lips.geometry.attributes.position
+  const corner = neutral.findIndex((_, i) => x.getX(i) > 0.2)
+  const center = neutral.findIndex((_, i) => Math.abs(x.getX(i)) < 0.001)
+  assert.ok(corner >= 0 && center >= 0)
+  const targets = []
+  rig.head.traverse((o) => {
+    if (o.isMesh && o !== lips && o.morphTargetInfluences) targets.push(o)
+  })
+  assert.equal(targets.length, 2)
+  rig.pose(2, 0, 0)
+  const lids = targets.find((m) => m.morphTargetInfluences[0] === 1)
+  assert.ok(lids)
+  const closed = heights(lids)
+  rig.pose(1.94, 0, 0)
+  const partial = lids.morphTargetInfluences[0]
+  assert.ok(partial > 0 && partial < 1)
+  rig.pose(1, 0, 0, 'sleep', 0.5)
+  assert.deepEqual(heights(lids), closed)
+  rig.pose(1, 0, 0, 'dance', 0.5)
+  const happy = heights(lips)
+  assert.ok(happy[corner] - neutral[corner] > 0.038)
+  assert.ok(Math.abs(happy[center] - neutral[center]) < 0.005)
+  rig.pose(1, 0, 0, 'read', 0.5)
+  assert.ok(heights(lips)[corner] < neutral[corner])
+  rig.pose(1, 0, 0)
+  assert.deepEqual(heights(lips), neutral)
+  assert.equal(lids.morphTargetInfluences[0], 0)
+  assert.ok(heights(lids).some((y, i) => y - closed[i] > 0.07))
+  rig.dispose()
+}
+console.log('Eyelids, blink, rest, concentration, smile curvature and older characters OK')

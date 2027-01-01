@@ -150,7 +150,8 @@ export function cinema(bar, actors, obstacles, game, togglePause) {
       const pitch = -atan2(localTarget.y, hypot(localTarget.x, localTarget.z))
       head.rotation.y += (yaw * (1 - glance) + (i ? -0.84 : 0.84) * glance - head.rotation.y) * fade
       head.rotation.x += (pitch * (1 - glance) - head.rotation.x) * fade
-      rig.smile.scale.x = 1 + 0.38 * glance
+      if (rig.express) rig.express(time, 'hug', glance)
+      else rig.smile.scale.x = 1 + 0.38 * glance
     }
   }
 }

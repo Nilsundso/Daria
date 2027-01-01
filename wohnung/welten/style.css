@@ -185,6 +185,9 @@ main[data-panel='editor'] {
   border-radius: 16px;
   justify-content: space-between;
 }
+.studio-stage.daylight {
+  background: radial-gradient(ellipse at 46% 41%, #fffbeb, #dce8df 55%, #abc7c9);
+}
 .studio-stage canvas {
   position: static;
   width: 100%;

@@ -12,6 +12,8 @@ export function editor(ctx) {
     angle = 0.27,
     style = world,
     closeup = false,
+    expression = 0,
+    repaint,
     rig
   main.innerHTML =
     '<div class="studio-stage"><canvas aria-label="3D-Vorschau zum Drehen"></canvas><div></div></div><div class="customize"><div class="choices"></div><div class="sections"></div><div class="controls"></div><div class="confirm"></div></div>'
@@ -23,8 +25,19 @@ export function editor(ctx) {
   renderer.setPixelRatio(Math.min(1.7, devicePixelRatio))
   const sun = new T.DirectionalLight(0xffedcd, 2.4)
   sun.position.set(3, 5, 4)
-  scene.add(sun, new T.HemisphereLight(0xfffaff, 0xffd6c6, 1.8))
+  const fill = new T.HemisphereLight(0xfffaff, 0xffd6c6, 1.8)
+  const rim = new T.DirectionalLight(0xdce9ff, 2.45)
+  rim.position.set(-3, 3, -4)
+  scene.add(sun, fill, rim)
   function update() {
+    cancelAnimationFrame(repaint)
+    const life = style === 'traum'
+    canvas.parentElement.classList.toggle('daylight', life)
+    sun.position.set(life ? -3 : 3, 5, life ? 6 : 4)
+    sun.color.setHex(life ? 0xfff3e7 : 0xffedcd)
+    sun.intensity = life ? 1.88 : 2.4
+    fill.intensity = life ? 2 : 1.8
+    rim.visible = life
     rig?.dispose()
     rig = avatar(drafts[who], style)
     scene.add(rig.root)
@@ -51,6 +64,7 @@ export function editor(ctx) {
     camera.updateProjectionMatrix()
     rig.root.rotation.y = angle
     rig.pose(1.3, 0, 0)
+    if (life && expression) rig.express(1.3, ['idle', 'wave', 'read', 'sleep'][expression], 1)
     renderer.render(scene, camera)
   }
   let drag
@@ -79,10 +93,9 @@ export function editor(ctx) {
   const keys = Object.keys(worlds)
   field(tools, 'Stil', worldOptions, keys.indexOf(style), (v) => {
     style = keys[v]
-    update()
-    draw()
+    refresh()
   })
-  function refresh() {
+  function refresh(rebuild = true) {
     const c = drafts[who],
       o = c.clothes[c.outfit]
     area.replaceChildren()
@@ -92,7 +105,8 @@ export function editor(ctx) {
       names.forEach((v, i) =>
         button(row, v, () => {
           set(i)
-          refresh()
+          area.scrollTop = 0
+          refresh(selector === '.choices')
         }).setAttribute('aria-pressed', String(index === i)),
       )
     }
@@ -112,14 +126,17 @@ export function editor(ctx) {
       if (type === 'range') Object.assign(input, { min: 0.75, max: 1.25, step: 0.01 })
       if (type === 'text') input.maxLength = 24
       if (type === 'checkbox') input.checked = base[k]
-      else input.value = base[k]
+      else input.value = base[k] ?? 1
       input.oninput = () => {
         base[k] =
           type === 'range' ? input.valueAsNumber : type === 'checkbox' ? input.checked : input.value
-        if (type !== 'text') {
+        if (type === 'text') return
+        // Coalesce rapid pointer changes into a single geometry rebuild per frame.
+        cancelAnimationFrame(repaint)
+        repaint = requestAnimationFrame(() => {
           update()
           draw()
-        }
+        })
       }
       const reset = button(row, 'Zurücksetzen · ' + label, () => {
         const d = character(who)
@@ -131,7 +148,7 @@ export function editor(ctx) {
       area.append(row)
     }
     function option(label, k, options, base = c) {
-      field(area, label, options, base[k], (v) => {
+      field(area, label, options, base[k] ?? 0, (v) => {
         base[k] = v
         refresh()
       })
@@ -145,18 +162,28 @@ export function editor(ctx) {
       tip.textContent = 'Frei erfundene Startfiguren. Ziehe zum Drehen über die Vorschau.'
       area.append(tip)
     } else if (page === 1) {
+      if (style === 'traum')
+        field(area, 'Mimik testen', ['Entspannt', 'Fröhlich', 'Konzentriert', 'Schlafend'], expression, (v) => {
+          expression = v
+          draw()
+        })
       add('Augenfarbe', 'eyes', 'color')
       for (const [k, l] of Object.entries({
         face: 'Gesichtsbreite',
+        ...(style === 'traum' && { jaw: 'Kiefer', cheek: 'Wangen' }),
         eye: 'Augen',
+        ...(style === 'traum' && { tilt: 'Augenwinkel' }),
         brow: 'Brauen',
         nose: 'Nase',
+        ...(style === 'traum' && { mouth: 'Mundbreite' }),
         lip: 'Lippen',
         ears: 'Ohren',
       }))
         add(l, k, 'range')
       add('Sommersprossen', 'freckles', 'checkbox')
       add('Rouge', 'blush', 'checkbox')
+      if (style === 'traum')
+        option('Make-up', 'makeup', ['Ohne', 'Rosenholz', 'Koralle', 'Beere'])
     } else if (page === 2) {
       option('Frisur', 'style', ['Kurz', 'Lang', 'Bob', 'Dutt', 'Doppelzopf', 'Locken'])
       add('Haarfarbe', 'hair', 'color')
@@ -178,14 +205,18 @@ export function editor(ctx) {
         ['Shirt', 'Sportset', 'Festlich', 'Schlafanzug', 'Jacke mit Schal'],
         o,
       )
+      if (style === 'traum' && o.cut === 0)
+        option('Motiv', 'print', ['Abendsonne', 'Bergnacht', 'Ohne'], o)
       add('Rock', 'skirt', 'checkbox', o)
       add('Oberteil', 'top', 'color', o)
       add(o.skirt ? 'Rockfarbe' : 'Hose', 'pants', 'color', o)
       add('Schuhe', 'shoe', 'color', o)
       add('Schmuck', 'pendant', 'checkbox', o)
     }
-    update()
-    draw()
+    if (rebuild) {
+      update()
+      draw()
+    }
   }
   button($('.confirm'), 'Zufall', () => {
     const c = drafts[who],
@@ -214,6 +245,7 @@ export function editor(ctx) {
   dialog.addEventListener(
     'close',
     () => {
+      cancelAnimationFrame(repaint)
       resize.disconnect()
       rig?.dispose()
       renderer.dispose()

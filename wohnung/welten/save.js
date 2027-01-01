@@ -36,6 +36,11 @@ export function character(i) {
     eyes: i ? '#42576b' : '#536542',
     style: i ? 0 : 1,
     face: 1,
+    jaw: i ? 1.18 : 0.87,
+    cheek: i ? 0.93 : 1.13,
+    tilt: i ? 0.94 : 1.13,
+    mouth: i ? 1.08 : 0.98,
+    makeup: 0,
     eye: 1,
     brow: 1,
     nose: 1,
@@ -54,6 +59,7 @@ export function character(i) {
     outfit: 0,
     clothes: outfits.map((_, n) => ({
       cut: [0, 1, 2, 3, 4][n],
+      print: i && !n ? 1 : 0,
       skirt: n === 2 && !i,
       pendant: n === 2,
       top: [i ? '#296a70' : '#ca5741', '#d49833', '#433666', '#93b3cc', '#626844'][n],
@@ -121,6 +127,7 @@ const numbers = (a, size, max) =>
   list(a, size) && a.every((n) => Number.isFinite(n) && Math.abs(n) <= max)
 const color = (c) => typeof c === 'string' && /^#[a-f0-9]{6}$/i.test(c)
 const bool = (v) => typeof v === 'boolean'
+const proportion = (n) => Number.isFinite(n) && n >= 0.65 && n <= 1.35
 function validAvatar(c) {
   return (
     typeof c.name === 'string' &&
@@ -144,11 +151,15 @@ function validAvatar(c) {
       'shoulder',
       'legs',
       'muscle',
-    ].every((k) => Number.isFinite(c[k]) && c[k] >= 0.65 && c[k] <= 1.35) &&
+    ].every((k) => proportion(c[k])) &&
+    // The original version 1 records predate the four face controls, make-up and prints.
+    ['jaw', 'cheek', 'tilt', 'mouth'].every((k) => c[k] === undefined || proportion(c[k])) &&
+    (c.makeup === undefined || int(c.makeup, 0, 3)) &&
     list(c.clothes, 5) &&
     c.clothes.every(
       (o) =>
         int(o.cut, 0, 4) &&
+        (o.print === undefined || int(o.print, 0, 2)) &&
         bool(o.skirt) &&
         bool(o.pendant) &&
         [o.top, o.pants, o.shoe].every(color),

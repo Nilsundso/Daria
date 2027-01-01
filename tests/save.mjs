@@ -101,3 +101,31 @@ test('Import schützt Einstieg, Regal, Materialgrenzen und Wegweiser', () => {
   delete island.signs
   assert.equal(parse(JSON.stringify(data)).worlds.block.bag[25], 7)
 })
+
+test('Die Gesichtsdetails und das Shirtmotiv sind optional in Spielstand 1', () => {
+  const older = fresh()
+  const features = ['jaw', 'cheek', 'tilt', 'mouth', 'makeup']
+  for (const c of older.avatars) {
+    for (const key of features) delete c[key]
+    for (const outfit of c.clothes) delete outfit.print
+  }
+  older.avatars[1].lip = 0.79
+  older.avatars[0].clothes[3].top = '#fda860'
+  const restored = parse(JSON.stringify(older))
+  assert.deepEqual(restored, older)
+  Object.assign(restored.avatars[0], { cheek: 1.15, jaw: 0.87, tilt: 0.78, mouth: 1.19, makeup: 2 })
+  restored.avatars[0].clothes[2].print = 2
+  assert.deepEqual(parse(JSON.stringify(restored)), restored)
+  for (const [k, bad] of [
+    ['jaw', 0.1], ['cheek', null], ['tilt', '1'], ['mouth', 1.36], ['makeup', 4], ['makeup', 0.5],
+  ]) {
+    const corrupt = structuredClone(restored)
+    corrupt.avatars[1][k] = bad
+    assert.throws(() => parse(JSON.stringify(corrupt)))
+  }
+  for (const bad of [false, null, -1, 0.5, 3]) {
+    const corrupt = structuredClone(restored)
+    corrupt.avatars[0].clothes[4].print = bad
+    assert.throws(() => parse(JSON.stringify(corrupt)))
+  }
+})
