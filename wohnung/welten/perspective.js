@@ -60,6 +60,15 @@ const closeups = {
     width: 2.45,
     height: 2.48,
   },
+  stations: {
+    label: 'Beide Kochplätze',
+    room: 0,
+    center: [4.1, 0.99, 4.77],
+    yaw: -0.62,
+    elevation: 1.02,
+    width: 5.18,
+    height: 5.15,
+  },
   oven: {
     label: 'Backofen von der Seite',
     room: 0,

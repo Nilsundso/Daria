@@ -89,8 +89,8 @@ function tool(parent, name, length, wood, fork = false, spatula = false) {
   const side = new V(),
     normal = new V(),
     basis = new T.Matrix4()
-  function place(hand, aim, end, blend) {
-    hand.reach(hand.gripTarget(end, aim, length), blend)
+  function place(hand, aim, end, blend, spread) {
+    hand.reach(hand.gripTarget(end, aim, length), blend, spread)
     g.visible = blend >= 0.9999
     if (!g.visible) return
     const palm = hand.palm()
@@ -390,7 +390,9 @@ function worktop(i, recipe) {
       rest.set(5.391, 1.25, 5.619)
     }
     rig.hands[0].reach(rest, blend)
-    spoon.place(rig.hands[1], target, tip, blend)
+    // The short stirring arc brings the wrist close to the chest. Guide
+    // the elbow outwards so the forearm cannot fold back through the shirt.
+    spoon.place(rig.hands[1], target, tip, blend, 1.65)
     rig.head.rotation.x += (0.18 - 0.14 * short) * blend
     if (pan) {
       // One half-turn on a 460 ms arc, evaluated from the shared clock.

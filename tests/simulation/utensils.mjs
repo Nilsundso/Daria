@@ -18,6 +18,7 @@ const counts = {
   fridge: 0,
   snackCarry: 0,
   stir: 0,
+  elbows: 0,
   mix: 0,
   turn: 0,
   plate: 0,
@@ -130,6 +131,12 @@ for (const style of ['traum', 'zuhause']) {
         )
         const step = scene.getObjectByName('Küchenstufe-' + i)
         const rig = actors[i].rig
+        // A valid spoon contact can still leave the elbow inside the back.
+        // Check the stirring arm in chest space, independent of body scale.
+        const elbow = rig.root.getObjectByName('forearm-positive')
+        const side = rig.torso.worldToLocal(location(elbow)).x
+        assert.ok(side > 0.21, 'Elbow crossed shirt · ' + context + ' · ' + [i, t, side])
+        counts.elbows++
         if (rig.root.position.y > 0) {
           assert.ok(step.visible)
           assert.ok(Math.abs(location(step.children[0]).y - rig.root.position.y) < 1e-6)

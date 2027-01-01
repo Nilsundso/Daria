@@ -533,7 +533,10 @@ export function initLife(ctx) {
       if (id === 'pages' || id === 'nook') detailButton(view, 'nook')
       if (id === 'music' || id === 'nook') detailButton(view, 'dance')
       if (id === 'games') detailButton(view, 'pages')
-      if (id === 'cooking') detailButton(view, 'oven')
+      if (id === 'cooking') {
+        detailButton(view, 'oven')
+        detailButton(view, 'stations')
+      }
       return true
     }
     if (typeof id === 'number' && hit?.point.y < 0.2) {

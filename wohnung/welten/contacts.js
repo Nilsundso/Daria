@@ -63,7 +63,7 @@ export function armContact(torso, { a, fore, s }, life) {
         point.copy(torso.localToWorld(delta.setLength(limit).add(a.position)))
       point.sub(offset)
     },
-    reach(point, weight) {
+    reach(point, weight, spread = 0.21) {
       const target = local(point)
       const distance = clamp(target.length(), minimum, limit)
       if (target.lengthSq() < 1e-10) return
@@ -71,7 +71,7 @@ export function armContact(torso, { a, fore, s }, life) {
       const along = (distance ** 2 + upper ** 2 - lower ** 2) / (2 * distance)
       // The elbow bends behind and just outside the arm, even if the
       // shoulder rotates while the other character is moving.
-      pole.set(0.21 * s, -0.55, -1)
+      pole.set(spread * s, -0.55, -1)
       pole.addScaledVector(target, -pole.dot(target))
       if (pole.lengthSq() < 1e-7) pole.crossVectors(target, down)
       elbow

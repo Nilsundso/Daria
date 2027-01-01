@@ -67,15 +67,15 @@ def smoke(page, width, height, compare=None):
         ev('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
         screenshot(shot)
 
-    def closeup(label, shot, world_point, action=None):
+    def closeup(label, shot, world_point, action=None, min_zoom=4.5):
         button('Kamerawinkel', '#camera')
         button(label, 'main')
-        page.wait_for_function("""([xyz,action])=>{
+        page.wait_for_function("""([xyz,action,minZoom])=>{
           const point=home.camera.position.clone().fromArray(xyz).project(home.camera)
-          return data.game.speed===0 && home.camera.zoom>4.5 &&
+          return data.game.speed===0 && home.camera.zoom>minZoom &&
             Math.abs(point.x)<.8 && Math.abs(point.y)<.7 &&
             (!action || home.at({clientX:(1+point.x)*innerWidth/2,clientY:(1-point.y)*innerHeight/2})===action)
-        }""",arg=[world_point,action])
+        }""",arg=[world_point,action,min_zoom])
         page.wait_for_function("""async()=>{
           const p=home.camera.position.clone(), z=home.camera.zoom
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -150,6 +150,7 @@ def smoke(page, width, height, compare=None):
         button('Zusammen kochen', 'main')
         pose_at('Kochen', 0, 'kueche', 2.2)
         assert ev('data.local.agenda.every(([q])=>q.key==="cook" && Math.abs(q.elapsed-2.2)<.001)')
+        closeup('Beide Kochplätze', 'kochplaetze', [4.1, 1, 4.77], min_zoom=3.4)
         finish_activity()
         assert ev("home.ctx.interact('music')")
         button('Zusammen tanzen', 'main')
