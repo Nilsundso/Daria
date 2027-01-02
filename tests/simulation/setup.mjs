@@ -20,6 +20,8 @@ const destination = new Promise((resolve) => {
 })
 url.replace = navigate
 const listeners = new Map()
+const pendingFrames = new Map()
+let frameId = 0
 Object.assign(globalThis, {
   document,
   window,
@@ -29,6 +31,11 @@ Object.assign(globalThis, {
   matchMedia: () => ({ matches: true }),
   location: url,
   setInterval: () => {},
+  requestAnimationFrame: (fn) => {
+    pendingFrames.set(++frameId, fn)
+    return frameId
+  },
+  cancelAnimationFrame: (id) => pendingFrames.delete(id),
   addEventListener: (name, fn) => {
     const a = listeners.get(name) || []
     a.push(fn)
@@ -123,7 +130,13 @@ const { game, local, parse, prefix, world: id } = await import('../../wohnung/we
 const { calendarPath, action } = await import('../../wohnung/interface.js')
 const { scene, lights } = await import('../../wohnung/model.js')
 const render = (n = 1, dt = 100) => {
-  for (let i = 0; i < n; i++) frame((ms += dt))
+  for (let i = 0; i < n; i++) {
+    ms += dt
+    for (const [id, callback] of [...pendingFrames]) {
+      if (pendingFrames.delete(id)) callback(ms)
+    }
+    frame(ms)
+  }
 }
 const click = (selector) => {
   const el = $(selector)

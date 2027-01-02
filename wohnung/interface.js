@@ -2,6 +2,16 @@ import { renderIdeas } from './ideas.js'
 import { rooms, lights, state } from './model.js'
 import { seasons, season } from './garden.js'
 const paths = {
+  film: 'M2 5h20v14H2zM7 5v14M17 5v14M2 10h5m-5 4h5m10-4h5m-5 4h5',
+  heart: 'M12 21 3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z',
+  flame: 'M12 22c-8 0-11-8-6-14l2 5Q14 8 11 2q9 5 9 12a8 8 0 0 1-8 8ZM9 21q-2-4 3-7l3 6',
+  photo: 'M3 4h18v16H3ZM3 17l5-5 4 3 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  playlist: 'M3 5h12M3 10h9M3 15h7M19 6v11a3 3 0 1 1-3-3h3m0-8 3 3',
+  record: 'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 10a2 2 0 1 1 0 4 2 2 0 1 1 0-4ZM6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 0 6-6',
+  next: 'M5 5l11 7-11 7ZM19 5v14',
+  shelf: 'M2 20h20M4 17V4h4v13m1 0V6h4v11m4 0L14 5l4-1 3 12Z',
+  dice: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM8 8h.1m3.9 4h.1m3.9 4h.1',
+  quiz: 'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM9 9a3 3 0 1 1 4 3l-1 2m0 3h.1',
   people:
     'M15 20a7 7 0 0 0-14 0M8 3a4 4 0 1 1 0 8A4 4 0 1 1 8 3M16 5a3 3 0 0 1 0 6m1 3a6 6 0 0 1 6 6',
   build: 'M14 5 6 13l-2 7 7-2 8-8Zm1 1 3-3 3 3-3 3M6 13l5 5M3 4l5 5m8 6 5 5',
@@ -60,6 +70,7 @@ export function show(title, html = '', wide = false) {
   else if (dialog.classList.contains('directory')) backToMenu.hidden = false
   dialog.classList.remove('directory', 'ideas', 'studio')
   delete main.dataset.panel
+  delete main.dataset.count
   dialog.classList.toggle('wide', wide)
   $('h2').textContent = title
   main.innerHTML = html
@@ -108,6 +119,8 @@ function legacy(title, path, selector, filter) {
 }
 const names = {
   tv: 'Filmabend',
+  movie: 'Filmideen',
+  camp: 'Lagerfeuer',
   fire: 'Kerzenlicht',
   album: 'Fotoalbum',
   anniversary: '18. August',
@@ -324,6 +337,16 @@ export function action(id) {
         'tierwelt.html',
         id === 'quiz' ? '#quiz-question' : '#' + id + '-grid',
       )
+    }
+    case 'movie': {
+      show('Filmideen')
+      const suggestion = document.createElement('p')
+      const choose = () => (suggestion.textContent = draw(movies))
+      choose()
+      main.append(suggestion)
+      button(main, 'Andere Filmidee', choose, 'film')
+      button(main, 'Lagerfeuer', () => action('camp'), 'flame')
+      break
     }
     case 'camp':
       return legacy('Lagerfeuer', 'lagerfeuer.html')

@@ -7,6 +7,13 @@ import { panel } from './menu.js'
 // Keep the line of sight alongside the worktop. Looking over the
 // characters' shoulders hides the bowls behind their heads.
 const closeups = {
+  sofa: {
+    label: 'Sofa aus der Nähe',
+    room: 1,
+    elevation: 0.815,
+    width: 5.2,
+    height: 4.3,
+  },
   bed: {
     label: 'Doppelbett aus der Nähe',
     room: 2,
@@ -102,7 +109,14 @@ export function detailButton(view, name) {
   button(main, shot.label, () => {
     dialog.close()
     const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (name === 'bed') {
+    if (name === 'sofa') {
+      const { position, rotation } = rooms[1].sofa
+      view.focus(shot.room, instant, {
+        ...shot,
+        center: [position.x, 0.84, position.z],
+        yaw: rotation.y - Math.PI + 0.15,
+      })
+    } else if (name === 'bed') {
       const { position, rotation } = rooms[2].bed
       const angle = rotation.y
       view.focus(shot.room, instant, {

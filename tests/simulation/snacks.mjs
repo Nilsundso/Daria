@@ -87,7 +87,7 @@ const fridge = () => {
   return at({ clientX: ((p.x + 1) * innerWidth) / 2, clientY: ((1 - p.y) * innerHeight) / 2 })
 }
 if (!local.people) {
-  assert.equal(fridge(), 'date')
+  assert.equal(fridge(), 'fridge')
   command('#camera', 'Figuren und Alltag')
   command('main', 'Figuren einblenden')
 }

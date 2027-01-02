@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { claySofa, teaTime } from './welten/clay.js'
 import { refrigerator } from './welten/fridge.js'
 import { gameBay, led as shelfLight, walnutGrain } from './regal/furniture.js'
 import {
@@ -384,31 +385,10 @@ function salon(p) {
     led.intensity = screen.visible ? 4.7 : 1.324
   })
   rug(p, -4, 2.24, 2.53, 3.68, '#839885', '#aeae83')
-  const sofa = group(p, -2.389, 0, 2.296, pi / 2, design ? 'sofa' : 'tv')
+  const sofa = group(p, -2.389, 0, 2.296, pi / 2, 'sofa')
+  rooms[1].sofa = sofa
   if (design) design.sofa(sofa)
-  else {
-    shadow(sofa, 0, 0, 4.78, 2.27, 0.05)
-    box(sofa, 0, 0.36, 0, 3.91, 0.488, 1.405, linen, 0.168)
-    box(sofa, 0, 0.818, 0.51, 3.92, 1.197, 0.351, linen, 0.152)
-    for (let i = -1; i <= 1; i++) {
-      box(sofa, i * 1.105, 0.651, -0.165, 1.099, 0.365, 1.132, 0xe9dacc, 0.166)
-      box(sofa, i * 1.105, 1.162, 0.25, 1.103, 0.925, 0.389, 0xe3d3c4, 0.187).rotation.x = 0.178
-    }
-    for (const s of [-1, 1]) {
-      box(sofa, 1.781 * s, 0.715, 0, 0.335, 0.866, 1.39, linen, 0.148)
-      box(
-        sofa,
-        1.283 * s,
-        1.111,
-        -0.143,
-        0.632,
-        0.644,
-        0.311,
-        s === 1 ? sage : mauve,
-        0.149,
-      ).rotation.set(-0.19, s * 0.359, s * 0.31)
-    }
-  }
+  else claySofa(sofa, linen)
   const coffee = design?.coffeeTable
     ? group(p, -3.996, 0, 2.243)
     : table(p, -3.996, 2.243, 0.926, 1.789, 0.621, 0x473431)
@@ -417,6 +397,7 @@ function salon(p) {
   design?.movable(13, coffee)
   if (design?.coffeeTable) design.coffeeTable(coffee)
   else {
+    teaTime(coffee)
     box(coffee, 0, 0.27, 0, 0.789, 0.07, 1.612, walnut, 0.032)
     for (let i = 0; i < 3; i++)
       box(
@@ -481,7 +462,7 @@ function salon(p) {
   rod(deck, [0.367, 0.956, -0.157], [0.204, 0.956, 0.139], 0.023, brass)
 }
 function bedroom(p) {
-  const bed = group(p, -3.18, 0, -1.799, pi, design ? 'bed' : 'anniversary')
+  const bed = group(p, -3.18, 0, -1.799, pi, 'bed')
   rooms[2].bed = bed
   shadow(bed, 0, 0, 4.323, 4.665)
   box(bed, 0, 0.4, 0, 2.964, 0.56, 3.193, linen, 0.132)

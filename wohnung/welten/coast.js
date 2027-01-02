@@ -3,6 +3,7 @@ import { scene, state, lights, pick } from '../model.js'
 import { $, button, toast, main, dialog } from '../interface.js'
 import { local, game } from './save.js'
 import { panel, field as choice } from './menu.js'
+import { personalMenu } from './personal.js'
 import { link } from './paired.js'
 import { avatar } from './avatar.js'
 import { farm, library } from './farm.js'
@@ -440,9 +441,9 @@ export function createCoast() {
     ctx.sound.play(id ? 'place' : 'dig')
     ctx.save()
   }
-  function use(hit, tool) {
+  function use(hit, tool, point) {
     if (!hit) return toast('Gehe etwas näher an dein Ziel.')
-    if (!hit.object.userData.voxel) return interactObject(pick(hit))
+    if (!hit.object.userData.voxel) return interactObject(pick(hit), point)
     const pos = pointOf(hit)
     const [x, y, z] = pos
     if (tool === 'dig') return alter(pos, 0)
@@ -452,6 +453,14 @@ export function createCoast() {
       return alter(at, local.selected)
     }
     const key = field.action(...pos)
+    // Use mode only. Building and digging have already returned above.
+    if (key === 'sofa' || key === 'anniversary') {
+      const sofa = key === 'sofa'
+      return personalMenu(ctx, sofa ? 'sofa' : 'bed', point,
+        playing() ? null : () => rest(sofa), sofa ? 'Entspannen' : 'Schlafen')
+    }
+    // Placed media blocks (31–37) keep their dedicated one-tap commands.
+    if (field.get(...pos) < 31 && personalMenu(ctx, key, point)) return
     if (key === 'sign') return tools.sign(pos, playing())
     if (key === 'chest') return tools.chest()
     if (key === 'oven') return tools.oven()
@@ -507,30 +516,7 @@ export function createCoast() {
     } else if (key === 'lamp') {
       toggleLights()
     } else if (key === 'craft') inventory()
-    else if (key === 'sofa' || key === 'anniversary') {
-      panel(key === 'sofa' ? 'Sofa' : 'Bett', 'actions')
-      if (!playing())
-        button(main, key === 'sofa' ? 'Zusammen entspannen' : 'Schlafen', () => {
-          for (const [i, p] of actors.entries()) {
-            p.rest = null
-            const at =
-              key === 'sofa'
-                ? [-2.56, 0.5, 1.55 + i * 1.22, 1.57]
-                : [-3.9 + i * 1.4, 0.42, -1.7, Math.PI]
-            if (field.obstructed(at[0], key === 'sofa' ? 0.5 : 1, at[2], p.height)) continue
-            p.rest = at
-            p.action = key === 'sofa' ? 'sit' : 'sleep'
-          }
-          dialog.close()
-          walk(false)
-          ctx.view.focus(key === 'sofa' ? 1 : 2)
-          restTime = 6
-        })
-      button(main, key === 'sofa' ? 'Filmabend' : '18. August', () =>
-        ctx.launch(key === 'sofa' ? 'tv' : 'anniversary'),
-      )
-      button(main, 'Fotoalbum', () => ctx.launch('album'))
-    } else if (key) ctx.launch(key)
+    else if (key) ctx.launch(key)
     else if (field.get(...pos) === 11) {
       panel('Am Wasser', 'actions')
       button(main, 'Angeln', () => {
@@ -543,25 +529,42 @@ export function createCoast() {
     } else toast(blocks[field.get(...pos)][0] + ' · Wähle Bauen oder Abbauen.')
   }
   let restTime = 0
-  function interactObject(id) {
+  function rest(sofa) {
+    for (const [i, p] of actors.entries()) {
+      p.rest = null
+      const at =
+        sofa
+          ? [-2.56, 0.5, 1.55 + i * 1.22, 1.57]
+          : [-3.9 + i * 1.4, 0.42, -1.7, Math.PI]
+      if (field.obstructed(at[0], sofa ? 0.5 : 1, at[2], p.height)) continue
+      p.rest = at
+      p.action = sofa ? 'sit' : 'sleep'
+    }
+    dialog.close()
+    walk(false)
+    ctx.view.focus(sofa ? 1 : 2)
+    restTime = 6
+  }
+  function interactObject(id, point) {
+    if (personalMenu(ctx, id, point)) return
     if (/^pet\d$/.test(id)) petMenu(+id.at(-1))
     else if (/^person[01]$/.test(id)) changePerson(+id.at(-1))
     else if (id != null && typeof id !== 'number') ctx.launch(id)
   }
-  function interact(id, hit) {
+  function interact(id, hit, point) {
     if (api.walking) {
-      use(aim(), mode)
+      use(aim(), mode, point)
       return true
     }
     if (hit?.object.userData.voxel) {
       if (field.action(...pointOf(hit)) || field.get(...pointOf(hit)) === 11) {
-        use(hit, 'use')
+        use(hit, 'use', point)
         return true
       }
       return false
     }
     if (typeof id === 'string') {
-      interactObject(id)
+      interactObject(id, point)
       return true
     }
     return false

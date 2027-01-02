@@ -2,6 +2,7 @@ import * as T from 'three'
 import { game, local, world } from './save.js'
 import { scene, state, walls, rooms } from '../model.js'
 import { $, button, main, dialog, toast, title } from '../interface.js'
+import { personalMenu } from './personal.js'
 import { panel, field } from './menu.js'
 import { perspective, detailButton } from './perspective.js'
 import { avatar } from './avatar.js'
@@ -495,6 +496,12 @@ export function initLife(ctx) {
       return true
     }
     if (mode.buildClick?.(id, hit, e)) return true
+    // A real tap opens the personal choices. The follow-up without a
+    // pointer goes straight to the existing simulation and camera controls.
+    if (e && typeof id === 'string') {
+      const more = local.people && targets[id] ? () => interact(id) : null
+      if (personalMenu(ctx, id, e, more)) return true
+    }
     if (!local.people) {
       const orig = {
         bed: 'anniversary',

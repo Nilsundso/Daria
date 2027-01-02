@@ -329,7 +329,6 @@ function examine(e) {
   })
   for (const hit of ray.intersectObjects(candidates, false)) {
     const id = pick(hit)
-    if (id === 'fridge' && world === 'zuhause' && !local.people) return { id: 'date', hit }
     if (id != null) return { id, hit }
     if (hit.point.y >= 0) {
       const r = rooms.find(

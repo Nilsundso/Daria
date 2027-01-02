@@ -194,7 +194,7 @@ if (id === 'zuhause') {
   const xyz = {
     1: { tv: [-5.4, 1.82, 1.922], fire: [-4.172, 0.846, 2.671] },
     3: { music: [-4.912, 0.94, 4.494], shelf: [-5.4, 2.4, 5.51] },
-    2: { album: [-3.753, 1.391, -2.209], anniversary: [-3.18, 1.22, -1.15] },
+    2: { album: [-3.753, 1.391, -2.209], bed: [-3.18, 1.22, -1.15] },
   }
   for (const [room, items] of Object.entries(xyz)) {
     ctx.view.focus(+room, true)
