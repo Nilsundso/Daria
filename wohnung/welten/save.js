@@ -6,8 +6,8 @@ export const worlds = {
   traum: ['Traumleben', 'Leben und einrichten', 'Gestaltet eure Figuren und zieht zusammen ein'],
   block: [
     'Blockabenteuer',
-    'Bauen an der Küste',
-    'Erkundet die Insel und baut mit eigenen Steinen',
+    'Wohnung an der Küste',
+    'Öffnet eure Inhalte oder baut die Insel um',
   ],
 }
 export const worldOptions = Object.entries(worlds).map(([id, [name, tag]]) =>

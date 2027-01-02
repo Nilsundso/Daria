@@ -1,3 +1,4 @@
+import { paintSurface } from './surfaces.js'
 // The same original 16 × 16 motifs are used by the inventory and the mesh.
 // Coordinates are integer texels. No external icon or texture requests.
 import { blocks } from './blocks.js'
@@ -144,15 +145,11 @@ export function paint(ctx, id, left = 0, top = 0) {
   }
 }
 export function swatch(button, id) {
-  if (!decorated(id)) {
-    const icon = document.createElement('i')
-    icon.style.setProperty('--swatch', '#' + blocks[id][1].toString(16).padStart(6, '0'))
-    button.prepend(icon)
-    return
-  }
   const icon = document.createElement('canvas')
   icon.width = icon.height = 16
   icon.setAttribute('aria-hidden', 'true')
-  paint(icon.getContext('2d'), id)
+  const brush = icon.getContext('2d')
+  if (decorated(id)) paint(brush, id)
+  else paintSurface(brush, id, blocks[id][1])
   button.prepend(icon)
 }

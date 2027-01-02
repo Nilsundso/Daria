@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { scene, state, lights, pick } from '../model.js'
-import { $, button, toast, main, dialog } from '../interface.js'
+import { $, button, toast, main, dialog, title } from '../interface.js'
 import { local, game } from './save.js'
 import { panel, field as choice } from './menu.js'
 import { personalMenu } from './personal.js'
@@ -14,12 +14,17 @@ import { workshop } from './workshop.js'
 import { blocks, unit, landscape, move, cell, overlaps, craft, recipes } from './voxel.js'
 
 const V = T.Vector3
-const pointOf = (hit, side = -1) =>
-  hit.point
-    .clone()
-    .addScaledVector(hit.face.normal, side * 0.002)
-    .toArray()
-    .map(cell)
+function pointOf(hit) {
+  // Every triangle belongs to exactly one block. Its centre also identifies
+  // that block for clicks on seams where the ray lies on two grid planes.
+  const { a, b, c, normal } = hit.face
+  const position = hit.object.geometry.attributes.position
+  return [0, 1, 2].map((axis) => {
+    const mean = (position.getComponent(a, axis) + position.getComponent(b, axis) +
+      position.getComponent(c, axis)) / 3
+    return cell(mean - normal.getComponent(axis) * 0.002)
+  })
+}
 const home = (i) => [-i, 0, i ? 3.25 : 3.55, 0]
 const tints = {
   door: 'Tür bewegen',
@@ -31,7 +36,13 @@ const tints = {
   music: 'Plattenspieler',
   album: 'Fotoalbum',
   date: 'Date-Ideen',
-  games: 'Spiele',
+  games: 'Spieletisch',
+  countdown: '18. August',
+  water: 'Am Wasser',
+  sign: 'Wegweiser',
+  oven: 'Backofen',
+  hatch: 'Falltür',
+  chest: 'Vorratstruhe',
   tv: 'Heimkino',
   calendar: 'Fotokalender',
   bath: 'Dusche',
@@ -146,6 +157,13 @@ export function createCoast() {
     },
     focus() {
       api.release()
+    },
+    // Chunks contain many objects. A room name is only a fallback for
+    // unassigned cells. The hit and its precise face still go to use().
+    identify(hit) {
+      if (!hit.object.userData.voxel) return
+      const pos = pointOf(hit)
+      return field.action(...pos) ?? (field.get(...pos) === 11 ? 'water' : undefined)
     },
     mount(context) {
       ctx = context
@@ -331,6 +349,37 @@ export function createCoast() {
     if (i < 2) button(main, 'Tierfotos', () => ctx.launch(i ? 'hippo' : 'cow'))
     button(main, 'Tierquiz', () => ctx.launch('quiz'))
   }
+  function openContent(action) {
+    ctx.launch(action === 'countdown' ? 'anniversary' : action)
+  }
+  function shortcuts() {
+    panel('Für uns', 'island')
+    const grid = document.createElement('div')
+    grid.className = 'island-links'
+    main.append(grid)
+    for (let id = 31; id <= 37; id++) {
+      const action = blocks[id][2]
+      const label = action === 'calendar' ? 'Fotokalender' : title(action) || tints[action]
+      swatch(button(grid, label, () => openContent(action)), id)
+    }
+    swatch(button(grid, title('cooking'), () => ctx.launch('cooking')), 28)
+    const heading = document.createElement('h3')
+    heading.textContent = 'Auf der Insel'
+    main.append(heading)
+    const views = document.createElement('div')
+    views.className = 'island-links'
+    main.append(views)
+    for (const [label, room, center, width, height, yaw, elevation, icon] of [
+      ['Sofa & Regal', 1, [-3.8, 1, 3.75], 8.3, 8.8, 1.04, 0.79, 'living'],
+      ['Am Wasser', 7, [1.5, 0.72, 17.8], 24, 14, 0.55, 0.75, 'compass'],
+    ]) {
+      button(views, label, () => {
+        dialog.close()
+        ctx.view.focus(room, false, { center, width, height, yaw, elevation })
+      }, icon)
+    }
+    grid.querySelector('button').focus({ preventScroll: true })
+  }
   function inventory() {
     panel('Kreativvorrat', 'inventory')
     main.innerHTML =
@@ -403,6 +452,9 @@ export function createCoast() {
     panel('Auf der Insel', 'help')
     main.innerHTML =
       '<p>Wechsle zu „Erkunden“. Ziehe zum Umschauen und richte das Fadenkreuz auf dein Ziel. Tippe auf die Szene oder drücke E, um das gewählte Werkzeug zu verwenden.</p><p>WASD bewegt deine Figur. Halte R zum Rennen oder Umschalt zum Schleichen. Die Leertaste lässt dich springen. Im Flug geht es mit Leertaste aufwärts und mit Umschalt abwärts.</p><p>Mit 1 bis 8 wählst du Steine, I öffnet den Vorrat, F schaltet den Flug um, V die Perspektive. Rechtsklick baut einen Block ab. Esc kehrt zur Übersicht zurück.</p><p>Auf dem Touchscreen kannst du die Richtungstasten gedrückt halten. Der Bauplatz direkt am Einstieg und das Spieleregal sind geschützt.</p>'
+    const direct = document.createElement('p')
+    direct.textContent = 'In der Übersicht öffnet ein Tipp aufs Sofa die Filmauswahl. Tippe auf das Regal für eure Spiele oder auf „Für uns“ für alle sieben persönlichen Blöcke.'
+    main.prepend(direct)
     const items = document.createElement('p')
     items.textContent =
       'Platziere Objektblöcke aus dem Vorrat. Wechsle dann zu Benutzen. Zum Beispiel öffnet die Spielekiste euer Regal, der Backofen verarbeitet Sand, Erde oder Schiefer. Der Lichtschalter steuert alle Laternen.'
@@ -459,12 +511,13 @@ export function createCoast() {
       return personalMenu(ctx, sofa ? 'sofa' : 'bed', point,
         playing() ? null : () => rest(sofa), sofa ? 'Entspannen' : 'Schlafen')
     }
-    // Placed media blocks (31–37) keep their dedicated one-tap commands.
-    if (field.get(...pos) < 31 && personalMenu(ctx, key, point)) return
+    // Placed media blocks and the shortcuts share the same one-tap commands.
+    const id = field.get(...pos)
+    if (id >= 31 && id <= 37) return openContent(key)
+    if (personalMenu(ctx, key, point)) return
     if (key === 'sign') return tools.sign(pos, playing())
     if (key === 'chest') return tools.chest()
     if (key === 'oven') return tools.oven()
-    if (key === 'countdown') return ctx.launch('anniversary')
     if (key === 'hatch') {
       const next = field.get(...pos) === 26 ? 25 : 26
       if (next === 26 && actors.some((a) => overlaps(a.p, pos, a.height)))
@@ -557,11 +610,9 @@ export function createCoast() {
       return true
     }
     if (hit?.object.userData.voxel) {
-      if (field.action(...pointOf(hit)) || field.get(...pointOf(hit)) === 11) {
-        use(hit, 'use', point)
-        return true
-      }
-      return false
+      if (!api.identify(hit)) return false
+      use(hit, 'use', point)
+      return true
     }
     if (typeof id === 'string') {
       interactObject(id, point)
@@ -704,6 +755,7 @@ export function createCoast() {
       hotbar.hidden = pad.hidden = sight.hidden = targetName.hidden = !on
       hotbar.replaceChildren()
       bar.replaceChildren()
+      if (!on) swatch(button(bar, 'Für uns', shortcuts), 36)
       button(bar, on ? 'Übersicht' : 'Erkunden', () => walk(!on), 'compass')
       if (on) {
         for (const [id, name] of [

@@ -2,19 +2,20 @@ import { scene, ticks, group, box, moving, glow } from '../model.js'
 import { gameBay } from '../regal/furniture.js'
 export function library() {
   // Same orientation, opening, detail layer and photo loader as the original.
-  const g = group(scene, -5.85, 0, 5.51, Math.PI / 2, 'boards')
+  const g = group(scene, -5.85, 0, 5.51, Math.PI / 2, 'shelf')
   const wood = 0x77412e
   box(g, 0.27, 1.455, 0.01, 1.42, 2.88, 0.096, wood)
   for (const s of [-1, 1]) box(g, 0.27 + s * 0.67, 1.454, 0.205, 0.117, 2.91, 0.427, wood)
   for (const y of [0.08, 0.615, 1.126, 1.638, 2.113, 2.548, 2.87])
     box(g, 0.27, y, 0.208, 1.402, 0.076, 0.435, 0xa76136)
+  const boards = group(g, 0, 0, 0, 0, 'boards')
   for (let i = 0; i < 4; i++)
     for (let j = 0; j < 10; j++)
       box(
-        g,
+        boards,
         -0.255 + 0.116 * j,
         0.305 + i * 0.508,
-        0.173,
+        0.277,
         0.1,
         0.326 + (j % 3) * 0.033,
         0.274,

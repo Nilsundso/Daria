@@ -342,7 +342,7 @@ function examine(e) {
     if (o.isMesh && o.material.depthWrite) candidates.push(o)
   })
   for (const hit of ray.intersectObjects(candidates, false)) {
-    const id = pick(hit)
+    const id = mode.identify?.(hit) ?? pick(hit)
     if (id != null) return { id, hit }
     if (hit.point.y >= 0) {
       const r = rooms.find(

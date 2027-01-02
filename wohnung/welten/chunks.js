@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { paint, decorated } from './pixels.js'
+import { faceTile, grass, leaf, paintSurface, surface } from './surfaces.js'
+import { shore } from './shore.js'
 import { scene, canvas, state } from '../model.js'
 import {
   unit,
@@ -13,46 +15,55 @@ import {
   adjacentChunks,
 } from './voxel.js'
 
-// One small, hand-programmed pixel atlas. Tile edges sample the centres of
-// the outer texels, avoiding bleed from neighbouring swatches at a distance.
+// Each 16 × 16 tile sits inside a 32 × 32 square with padded edges. Smaller
+// mip levels filter within one swatch even at the overview camera distance.
 function atlas() {
   const tex = canvas((c) => {
-    for (let id = 1; id < blocks.length; id++) {
-      const left = (id % 8) * 16,
-        row = Math.floor(id / 8) * 16
-      if (decorated(id)) {
-        paint(c, id, left, row)
-        continue
-      }
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const n = hash(x, y, id),
-            edge = x === 0 || y === 0
-          let v = 225 + Math.floor(n * 29)
-          if (id === 1)
-            v =
-              y % 8 === 0 || x === (y < 8 ? 4 : 12)
-                ? 144
-                : 191 + Math.floor(hash(Math.floor(x / 5), y, 6) * 64)
-          if (id === 12 && (!(y % 5) || !((x + (Math.floor(y / 5) % 2) * 6) % 11))) v = 158
-          if (id === 13 || id === 22 || id === 23)
-            v = 165 + Math.floor(hash(x, Math.ceil(y / 8), 2) * 90)
-          if (id === 6) v = edge ? 195 : x === y || x + 1 === y ? 255 : 224
-          if (id === 15 || id === 7 || id === 20) v = edge ? 205 : 237 + Math.floor(n * 16)
-          if (id === 4 || id === 9 || id === 2)
-            v = 180 + Math.floor(hash(x >> 1, y >> 1, id) * 50 + n * 25)
-          if (id === 11) v = n > 0.97 || hash(x >> 2, y, 18) > 0.91 ? 255 : 220
-          if (id === 21) v = x % 7 === 3 || y % 7 === 3 ? 255 : 203
-          c.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'
-          c.fillRect(left + x, row + y, 1, 1)
-        }
+    const tile = document.createElement('canvas')
+    tile.width = tile.height = 16
+    const brush = tile.getContext('2d')
+    const sheet = c.createImageData(256, 256)
+    const pixels = new Uint32Array(sheet.data.buffer)
+    const clamp = (n) => Math.min(15, Math.max(0, n - 8))
+    for (let id = 1; id <= faceTile.calendar; id++) {
+      if (id === faceTile.album) paint(brush, 32)
+      else if (id === faceTile.calendar) paint(brush, 31)
+      else if (id < blocks.length && decorated(id)) paint(brush, id)
+      else paintSurface(brush, id)
+      const source = new Uint32Array(brush.getImageData(0, 0, 16, 16).data.buffer)
+      const left = (id % 8) * 32, top = (id >> 3) * 32
+      for (let dy = 0; dy < 32; dy++)
+        for (let dx = 0; dx < 32; dx++)
+          pixels[(top + dy) * 256 + left + dx] = source[clamp(dy) * 16 + clamp(dx)]
     }
-  }, 128)
-  tex.magFilter = tex.minFilter = T.NearestFilter
+    c.putImageData(sheet, 0, 0)
+  }, 256)
+  tex.magFilter = T.NearestFilter
+  tex.minFilter = T.NearestMipmapLinearFilter
   tex.anisotropy = 1
-  tex.generateMipmaps = false
   return tex
 }
+
+const white = new T.Color(0xffffff)
+const sea = [0x3189b6, 0x31a8c9, 0x43c1cb, 0x74e1d3, 0xd8fff0].map((n) => new T.Color(n))
+function water(field, x, y, z) {
+  // All faces sharing this corner sample the same four columns. A jetty or
+  // a new canal changes the waterline without changing the saved terrain.
+  let depth = 0
+  for (let i = x - 1; i <= x; i++)
+    for (let j = z - 1; j <= z; j++) {
+      const n = field.get(i, y, j)
+      if (n && n !== 11) return sea[4]
+      depth += Math.max(0, y - field.column(i, j).level)
+    }
+  return sea[Math.max(0, 3 - Math.round(depth / 4))]
+}
+
+function contact(field, x, y, z, i, k) {
+  const casts = (id) => id && id !== 6 && id !== 11 && id !== 23 ? 0.18 : 0
+  return 1 - casts(field.get(x + i, y + 1, z)) - casts(field.get(x, y + 1, z + k))
+}
+
 // Face winding, normal and two in-plane directions, in grid coordinates.
 const faces = [
   [
@@ -114,41 +125,50 @@ export function tiles(field, changes, lantern) {
   for (const [id, color] of colors.entries()) if (decorated(id)) color.setHex(0xffffff)
   function palette() {
     season = state.season
-    colors[4].set([0xa3ce61, 0x88bd59, 0xdaba62, 0xeff6f8][season])
-    colors[9].set([0x78ae45, 0x468851, 0xc16434, 0x39796d][season])
+    colors[4].set(grass[season])
+    colors[9].set(leaf[season])
   }
   function build(cx, cz) {
+    const garden = shore(field, changes, season)
     const bins = mats.map(() => ({ position: [], normal: [], color: [], uv: [], indices: [] }))
     function face(x, y, z, id, [normal, u, v], amount = 1) {
       const idx = id === 6 ? 1 : id === 11 ? 2 : id === 10 ? 3 : 0
       const { position, normal: ns, color, uv, indices } = bins[idx]
-      const offset = position.length / 3,
-        rgb = colors[id]
-      const shade = (0.935 + 0.065 * hash(x, z, y)) * (normal[1] < 0 ? 0.69 : 1)
+      const offset = position.length / 3
+      const action = id === 12 || id === 20 ? field.action(x, y, z) : null
+      const tile = surface(id, x, y, z, normal, season, action)
+      // Photos, blossoms and seasonal edges already have their own colours.
+      const fullColor = tile === 21 || (tile >= faceTile.pages && tile !== faceTile.drift)
+      const rgb = fullColor ? white : colors[id]
+      const [nx, ny, nz] = normal
+      const shade = id === 11 ? 1 : (0.945 + 0.055 * hash(x, z, y)) * (ny < 0 ? 0.69 : 1)
+      const interior = !idx && ny > 0 && Math.abs(x) <= 12 && Math.abs(z) <= 22
       for (const [a, b] of quad) {
-        let ox = Math.max(normal[0], 0) + a * u[0] + b * v[0],
-          oy = Math.max(normal[1], 0) + a * u[1] + b * v[1],
-          oz = Math.max(normal[2], 0) + a * u[2] + b * v[2]
+        const i = a * u[0] + b * v[0],
+          j = a * u[1] + b * v[1],
+          k = a * u[2] + b * v[2]
+        let ox = Math.max(nx, 0) + i,
+          oy = Math.max(ny, 0) + j,
+          oz = Math.max(nz, 0) + k
         if (id === 23) ox *= 0.105
         if (id === 25) oz *= 0.105
         if (id === 26) oy = 0.8 + 0.2 * oy
         position.push((x + ox) * unit, (y + oy * amount) * unit, (z + oz) * unit)
         ns.push(...normal)
-        color.push(rgb.r * shade, rgb.g * shade, rgb.b * shade)
-        let s = a,
-          t = b
-        if (decorated(id)) {
-          // Keep motifs upright regardless of the face's winding.
-          const [nx, ny, nz] = normal
-          const x = a * u[0] + b * v[0],
-            y = a * u[1] + b * v[1],
-            z = a * u[2] + b * v[2]
-          s = nx > 0 ? 1 - z : nx < 0 ? z : nz < 0 ? 1 - x : x
-          t = ny > 0 ? z : ny < 0 ? 1 - z : 1 - y
+        const ink = id === 11 && oy ? water(field, x + ox, y, z + oz) : rgb
+        const light = interior ? shade * contact(field, x, y, z, i * 2 - 1, k * 2 - 1) : shade
+        color.push(ink.r * light, ink.g * light, ink.b * light)
+        // Keep wood grain horizontal on the floor and bark upright on all sides.
+        let s = nx > 0 ? 1 - k : nx < 0 ? k : nz < 0 ? 1 - i : i,
+          t = ny > 0 ? k : ny < 0 ? 1 - k : 1 - j
+        if (tile === faceTile.album) s = (x + 8 + s) / 2
+        if (tile === faceTile.calendar) {
+          s = ((nx > 0 ? -1 - z : z + 2) + s) / 2
+          t = (4 - y + t) / 3
         }
         uv.push(
-          ((id % 8) * 16 + 0.5 + 15 * s) / 128,
-          1 - (Math.floor(id / 8) * 16 + 0.5 + 15 * t) / 128,
+          ((tile % 8) * 32 + 8.5 + 15 * s) / 256,
+          1 - ((tile >> 3) * 32 + 8.5 + 15 * t) / 256,
         )
       }
       indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3)
@@ -158,6 +178,7 @@ export function tiles(field, changes, lantern) {
     for (let x = x0; x < x0 + size; x++)
       for (let z = z0; z < z0 + size; z++) {
         const { level, tree } = field.column(x, z)
+        garden.plant(x, z, level)
         const max = Math.min(
           top,
           Math.max(
@@ -210,12 +231,18 @@ export function tiles(field, changes, lantern) {
       scene.add(m)
       parts.push(m)
     })
+    const foliage = garden.finish()
+    if (foliage) {
+      scene.add(foliage)
+      parts.push(foliage)
+    }
     loaded.set(cx + ',' + cz, parts)
   }
   function remove(k) {
     for (const m of loaded.get(k) || []) {
       m.removeFromParent()
-      m.geometry.dispose()
+      if (m.isInstancedMesh) m.dispose()
+      else m.geometry.dispose()
     }
     loaded.delete(k)
   }
@@ -224,6 +251,10 @@ export function tiles(field, changes, lantern) {
     for (const [x, y, z] of rows) {
       index(x, y, z)
       for (const k of adjacentChunks(x, z)) affected.add(k)
+      // Water at a corner also depends on the diagonally adjacent chunk.
+      for (const i of [-1, 1])
+        for (const j of [-1, 1])
+          affected.add(chunk(x + i) + ',' + chunk(z + j))
     }
     for (const k of affected)
       if (loaded.has(k)) {
