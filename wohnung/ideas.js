@@ -255,6 +255,13 @@ export const recipeBook = Object.freeze(
 export function renderIdeas(main, id, prepare) {
   const cooking = id === 'cooking'
   const items = cooking ? Object.values(recipes) : dates
+  // Use the unfiltered order from tools/rezeptbilder.js for the 4 × 3 sheet.
+  const picture = (item) => {
+    if (!cooking) return ''
+    const index = items.indexOf(item)
+    const x = (index % 4) * 100 / 3, y = Math.floor(index / 4) * 50
+    return `<span aria-hidden="true" class="dish-picture" style="background-position:${x}% ${y}%"></span>`
+  }
   const categories = ['Alle', ...new Set(items.map((item) => item[0]))]
   const dialog = main.closest('dialog')
   let filter = 'Alle',
@@ -275,8 +282,9 @@ export function renderIdeas(main, id, prepare) {
     }</span><button class="surprise">Überrasch uns</button></div>
      <div class="idea-grid">${list
        .map(
-         ([category, title, time, description]) => `
+         ([category, title, time, description], i) => `
        <button data-group="${categories.indexOf(category)}">
+         ${picture(list[i])}
          <span class="meta">${category} · ${time} Min.</span><strong>${title}</strong>
          <span>${description}</span>
        </button>`,
@@ -288,7 +296,6 @@ export function renderIdeas(main, id, prepare) {
         (b.onclick = () => {
           filter = categories[i]
           overview()
-          main.querySelector('.filters [aria-pressed=true]').focus({ preventScroll: true })
         }),
     )
     main.querySelector('.surprise').onclick = surprise
@@ -296,6 +303,7 @@ export function renderIdeas(main, id, prepare) {
     cards.forEach((b, i) => (b.onclick = () => detail(list[i])))
     dialog.scrollTop = 0
     if (back) cards[list.indexOf(last)]?.focus()
+    else main.querySelector('.filters [aria-pressed=true]').focus({ preventScroll: true })
   }
   function detail(item) {
     last = item
@@ -303,6 +311,7 @@ export function renderIdeas(main, id, prepare) {
     main.innerHTML = `
      <button class="back">← Zur Auswahl</button>
      <article data-group="${categories.indexOf(category)}">
+       ${picture(item)}
        <div class="meta">${category} · ${time} Min.</div>
        <h3 tabindex="-1">${title}</h3>
        <p>${description}</p>

@@ -136,6 +136,7 @@ const names = {
   shelf: 'Spieleregal',
   date: 'Date-Ideen',
   cooking: 'Kochideen',
+  cookbook: 'Kochbuch',
   tour: 'Wohnungstour',
   bath: 'Dusche',
   cow: 'Kühe',
@@ -377,6 +378,8 @@ export function action(id) {
       break
     case 'tour':
       return startTour()
+    case 'cookbook':
+      return action('cooking')
     case 'date':
     case 'cooking':
       show(names[id])
@@ -497,10 +500,13 @@ export function setup(view) {
       'full',
       false,
     )
-  backToMenu = button($('.title'), 'Zurück zum Menü', directory, 'menu', false)
+  let returnAction
+  backToMenu = button($('.title'), 'Zurück zum Menü', () => directory(returnAction), 'menu', false)
   $('.title').prepend(backToMenu)
   backToMenu.hidden = true
-  function directory() {
+  function directory(restore) {
+    returnAction = undefined
+    let returnButton
     show(
       'Alle Funktionen',
       `
@@ -526,6 +532,7 @@ export function setup(view) {
       view.focus(id)
     }
     const launch = (key) => {
+      returnAction = key
       if (['shelf', 'tour', 'bath'].includes(key)) dialog.close()
       action(key)
     }
@@ -537,7 +544,8 @@ export function setup(view) {
       button(card, labels[i], () => go(id), keys[i]).className = 'room-link'
       for (const key of rooms[id].actions) {
         if (id === 1 && rooms[4].actions.includes(key)) continue
-        button(card, names[key], () => launch(key))
+        const entry = button(card, names[key], () => launch(key))
+        if (key === restore) returnButton = entry
       }
       if (id === 1) button(card, 'Lagerfeuer', () => legacy('Lagerfeuer', 'lagerfeuer.html'))
       if (id === 5) button(card, 'Hauswirtschaft', () => go(8))
@@ -554,9 +562,10 @@ export function setup(view) {
     })
     view.more?.(settings)
     settings.insertAdjacentHTML('beforeend', '<a href="klassisch.html">Klassische Website →</a>')
+    returnButton?.focus()
   }
   view.addWorlds?.(tools)
-  button(tools, 'Menü', directory, 'menu')
+  button(tools, 'Menü', () => directory(), 'menu')
   for (const [text, icon, fn] of [
     ['Näher', 'plus', () => view.zoom(1.25)],
     ['Weiter', 'minus', () => view.zoom(0.8)],

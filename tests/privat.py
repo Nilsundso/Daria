@@ -62,7 +62,8 @@ async def check(tls=None, client_tls=None):
                     return body, response.headers
 
             static = ['/2.jpg', '/kalender/1_Kalender_1.jpg', '/Musik1.mp3',
-                      '/wohnung/main.js', '/docs/welten/traum.jpg', '/extras.js',
+                      '/wohnung/main.js', '/docs/welten/traum.jpg', '/docs/welten/gerichte.png',
+                      '/extras.js',
                       '/' + str(next((ROOT / 'assets/games').rglob('*.webp')).relative_to(ROOT))]
             for path in static + ['/sitzung', '/insel', '/tools/anmeldung.html']:
                 await visit(path, 401)

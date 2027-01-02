@@ -667,6 +667,7 @@ function station(previous, recipe, create, preparing = false) {
 // or a different world owns the clock, no independent time source runs.
 export function kitchen(mode, surface) {
   const stations = []
+  const idlePot = mode.pot ?? rooms[0].restingPot
   const serve = (id) => table(id, surface)
   let dinner, board
   function show(root, on) {
@@ -685,7 +686,7 @@ export function kitchen(mode, surface) {
         for (const work of stations) releaseStation(work)
         stations.length = 0
         rooms[0].oven?.set(0, false, 0)
-        show(mode.pot, false)
+        show(idlePot, false)
       }
       board = station(board, current.recipe, plating)
       board.animate(actors, current)
@@ -707,7 +708,7 @@ export function kitchen(mode, surface) {
           q.progress > 0.03 &&
           (q.progress < 0.97 || (preparing && !a.i))
       if (a.i === 0) {
-        show(mode.pot, !cooking)
+        show(idlePot, !cooking)
         if (!cooking || preparing || !baked(q.recipe) || q.hob) rooms[0].oven?.set(0, false, 0)
       }
       if (cooking) {

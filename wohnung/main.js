@@ -346,10 +346,10 @@ export function at(e) {
 }
 let start,
   hover,
-  tap = false,
+  tap,
   active = new Set()
 canvas.addEventListener('pointerdown', (e) => {
-  tap = false
+  tap = null
   active.add(e.pointerId)
   start = active.size === 1 && e.button === 0 ? e : null
 })
@@ -364,19 +364,23 @@ canvas.addEventListener('pointerleave', () => {
 canvas.addEventListener('pointercancel', (e) => {
   active.delete(e.pointerId)
   start = null
+  tap = null
 })
 canvas.addEventListener('pointerup', (e) => {
   active.delete(e.pointerId)
   if (start?.pointerId !== e.pointerId) return
   start = null
   tip.hidden = true
-  tap = true
+  // WebKit can round click coordinates down to whole pixels. Keep the
+  // original release point for small neighbouring objects and their menu.
+  tap = { clientX: e.clientX, clientY: e.clientY }
 })
-canvas.addEventListener('click', (e) => {
-  if (tour.active || shelf.active || !tap) return
-  tap = false
-  const { id, hit } = mode.walking ? {} : examine(e) || {}
-  if (ctx.interact?.(id, hit, e)) return
+canvas.addEventListener('click', () => {
+  const point = tap
+  tap = null
+  if (tour.active || shelf.active || !point) return
+  const { id, hit } = mode.walking ? {} : examine(point) || {}
+  if (ctx.interact?.(id, hit, point)) return
   if (id?.door) ctx.sound.play('door')
   if (id != null) typeof id === 'number' ? focus(id) : action(id)
 })

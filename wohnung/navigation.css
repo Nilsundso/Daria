@@ -429,3 +429,61 @@ dialog .title {
     font-size: 23px;
   }
 }
+
+/* These are the same dishes that appear at the table. The image is
+   decorative so the text remains complete if a picture fails to load. */
+.ideas .dish-picture {
+  display: block;
+  background-image: url('../docs/welten/gerichte.png');
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  aspect-ratio: 1;
+  filter: drop-shadow(1px 5px 3px #55351730);
+  pointer-events: none;
+}
+.ideas .idea-grid button:has(.dish-picture) {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 4px 12px;
+  padding: 14px;
+  align-items: start;
+  background: var(--tint);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ideas .idea-grid .dish-picture {
+  width: 100%;
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+}
+.ideas .idea-grid .dish-picture + .meta { align-self: end; }
+.ideas .idea-grid .dish-picture ~ span:last-child {
+  grid-column: 1 / -1;
+  padding-top: 4px;
+}
+.ideas article .dish-picture {
+  float: right;
+  width: min(27%, 175px);
+  margin: 0 0 10px 14px;
+}
+.ideas article h4 { clear: right; }
+.ideas button:focus-visible, .directory button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  scroll-margin-block: 74px 12px;
+}
+.ideas .filters button { min-height: 44px; }
+.ideas .filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 380px) {
+  .ideas .idea-grid button:has(.dish-picture) {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 4px 10px;
+    padding: 12px;
+  }
+  .ideas .meta { letter-spacing: .025em; }
+  .idea-count { flex-wrap: wrap; gap: 6px; }
+}

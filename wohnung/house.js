@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { claySofa, teaTime } from './welten/clay.js'
+import { clayKitchen, clayTiles, stovePot } from './welten/clay-kitchen.js'
 import { refrigerator } from './welten/fridge.js'
 import { gameBay, led as shelfLight, walnutGrain } from './regal/furniture.js'
 import {
@@ -191,7 +192,8 @@ function wall(axis, line, from, to, side, openings = [], color = cream, interior
     }
   }
   panel(cursor, to)
-  design?.wall?.(g, axis, line, from, to, openings, interior)
+  if (design) design.wall?.(g, axis, line, from, to, openings, interior)
+  else clayTiles(g, axis, line, from, to)
   return g
 }
 function shell() {
@@ -550,51 +552,16 @@ function bedroom(p) {
     box(p, -5.865, 0.422, -2.564 + i * 0.093, 0.147, 0.762, 0.084, cream, 0.028)
 }
 function kitchen(p) {
-  const fittings = design?.kitchen
+  const fittings = design?.kitchen ?? clayKitchen()
   // Cabinets run around three sides, stopping at the open passage.
   function unit(x, z, w, a, builtIn = false) {
     const u = group(p, x, 0, z, a)
-    if (fittings) return fittings.base(u, w, builtIn)
-    box(u, 0, 1.032, 0, w + 0.006, 0.114, 0.947, honey, 0.027)
-    if (builtIn) {
-      box(u, 0, 0.082, 0, w, 0.098, 0.892, cream, 0.018)
-      for (const s of [-1, 1])
-        box(u, s * (w / 2 - 0.022), 0.54, 0, 0.044, 0.85, 0.892, cream, 0.013)
-      return u
-    }
-    box(u, 0, 0.512, 0, w, 0.959, 0.892, cream, 0.044)
-    box(u, 0, 0.561, 0.46, w - 0.042, 0.804, 0.048, milk, 0.019)
-    box(u, w * 0.198, 0.862, 0.512, w * 0.368, 0.03, 0.041, ash)
-    return u
+    fittings.base(u, w, builtIn)
   }
   const fridge = group(p, 2.74, 0, 3.339, 0, 'fridge')
-  const appliance = refrigerator(fridge, !fittings, fittings ? 0x44615d : ash)
+  const appliance = refrigerator(fridge, !design, design ? 0x44615d : 0x49847b)
   rooms[0].fridge = appliance
-  const { door } = appliance
-  if (fittings) fittings.fridge(fridge, door)
-  else {
-    box(fridge, 0, 0.385, 0.531, 1.076, 0.701, 0.146, 0x69646a, 0.064)
-    box(door, 0, 1.56, 0.531, 1.076, 1.592, 0.146, 0x69646a, 0.064)
-    for (const y of [1.223, 1.767]) box(door, 0.445, y, 0.624, 0.052, 0.043, 0.078, ash, 0.014)
-    box(door, 0.445, 1.495, 0.657, 0.052, 0.59, 0.052, ash, 0.02)
-    box(fridge, 0, 2.663, 0, 0.972, 0.52, 0.755, ink, 0.05)
-    box(fridge, -0.094, 2.653, 0.38, 0.675, 0.364, 0.022, 0x413b46)
-    for (let i = 0; i < 18; i++) {
-      const u = box(
-        door,
-        -0.378 + (i % 4) * 0.249,
-        2.151 - Math.floor(i / 4) * 0.239,
-        0.615,
-        0.134 + random() * 0.071,
-        0.103 + random() * 0.069,
-        0.028,
-        [gold, rust, pine, ivory, 0x86bdc3, rose][i % 6],
-        0.014,
-      )
-      u.rotation.z = random() * 0.402 - 0.2
-    }
-    heart(door, 0.224, 1.184, 0.656, 0.134)
-  }
+  fittings.fridge(fridge, appliance.door)
   for (let i = 0; i < 3; i++) unit(3.616 + i * 0.705, 3.278, 0.704, 0)
   for (let i = 0; i < 4; i++) unit(5.713, 3.374 + 0.985 * i, 0.984, -pi / 2, i === 2)
   for (let i = 0; i < 4; i++) unit(2.624 + i * 0.894, 7.218, 0.893, pi)
@@ -656,26 +623,13 @@ function kitchen(p) {
   box(oven, 0, 1.094, 0, 0.935, 0.032, 0.729, ink)
   for (const a of [-1, 1])
     for (const s of [-1, 1]) ring(oven, 0.212 * a, 1.118, 0.164 * s, 0.14, 0.012, ash)
-  if (fittings) fittings.upper(p)
-  else {
-    for (let i = 0; i < 2; i++) {
-      box(p, 5.939, 2.36, 4.135 + i * 0.93, 0.579, 1.105, 0.923, milk, 0.046)
-      box(p, 5.631, 2.131, 4.532 + i * 0.132, 0.047, 0.248, 0.041, ash)
-    }
-    for (let i = 0; i < 2; i++) box(p, 5.984, 1.777 + i * 0.644, 3.238, 0.483, 0.064, 0.779, oak)
-    plant(p, 5.963, 3.143, 0.371, 1.809, rust)
-  }
+  fittings.upper(p)
+  if (!design) rooms[0].restingPot = stovePot(p)
   const coffee = group(p, 4.472, 1.095, 3.177, 0, 'cooking')
   box(coffee, 0, 0.287, 0, 0.493, 0.58, 0.406, 0x30313e, 0.078)
   box(coffee, 0, 0.427, 0.214, 0.411, 0.215, 0.257, ash, 0.047)
   cup(coffee, 0, 0, 0.289)
-  if (fittings) fittings.sink(p)
-  else {
-    box(p, 4.094, 1.114, 7.164, 1.11, 0.043, 0.663, ash, 0.021)
-    box(p, 4.094, 1.14, 7.164, 0.986, 0.022, 0.527, 0x929f9d)
-    rod(p, [4.49, 1.11, 7.536], [4.49, 1.68, 7.536], 0.032, ash)
-    rod(p, [4.49, 1.68, 7.536], [4.26, 1.68, 7.35], 0.031, ash)
-  }
+  fittings.sink(p)
   box(p, 5.038, 0.534, 6.724, 0.831, 0.879, 0.062, ash, 0.028)
   box(p, 2.107, 0.688, 6.118, 0.218, 1.356, 3.06, milk, 0.04)
   box(p, 2.107, 1.397, 6.118, 0.317, 0.082, 3.093, ivory, 0.034)

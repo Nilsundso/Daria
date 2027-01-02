@@ -56,6 +56,15 @@ const closeups = {
     width: 1.61,
     height: 1.72,
   },
+  cookbook: {
+    label: 'Kochbuch aus der Nähe',
+    room: 0,
+    center: [5.66, 1.31, 6.29],
+    yaw: -1.27,
+    elevation: .88,
+    width: 1.94,
+    height: 2.43,
+  },
   fridge: {
     label: 'Kühlschrank aus der Nähe',
     room: 0,
@@ -103,9 +112,16 @@ const closeups = {
   },
 }
 export function detailButton(view, name) {
+  if (name === 'cookbook' && world !== 'zuhause') return
   if ((name === 'nook' || name === 'pages') && world !== 'traum') return
   if ((name === 'dance' || name === 'bed') && !local.people) return
-  const shot = closeups[name]
+  // With the characters hidden, frame the fridge magnets and the soup.
+  // Leave the original side views intact for reaching and serving.
+  const composition = world === 'zuhause' && !local.people && {
+    fridge: { center: [3.05, 1.45, 3.78], yaw: .34, elevation: .49, width: 2.23, height: 3.96 },
+    cooking: { center: [5.6, 1.18, 5.36], yaw: -1.11, elevation: 1.15, width: 2.98, height: 3.19 },
+  }[name]
+  const shot = { ...closeups[name], ...composition }
   button(main, shot.label, () => {
     dialog.close()
     const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
