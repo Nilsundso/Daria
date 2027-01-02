@@ -120,3 +120,9 @@
 - [43a1ae49](https://github.com/Nilsundso/Daria/commit/43a1ae495645e6de94915e516a5607705f5e1fea) dokumentiert die Änderungen mit [Browserbildern der drei Stile](docs/welten/SPIELEN.md#direkt-in-der-wohnung).
 - [282ec136](https://github.com/Nilsundso/Daria/commit/282ec136679d2a5185030048fdc4cc6aeaeef8e2) ergänzt die Web-App, eigene Symbole, Installationshilfe, Updateprüfung und Sicherung vor dem Aktualisieren. Der zusätzliche private Server prüft auch Medienaufrufe und Unterseiten. Er unterstützt HTTPS im Heimnetz, zeitlich begrenzte Sitzungen, Abmeldung und eine Begrenzung der Anmeldeversuche.
 - [Einrichtung und Grenzen](PRIVAT.md) · [Prüfergebnisse](TEST_REPORT.md#wohnung-als-oberfläche) · [Nächster Arbeitsschritt](DEVELOPMENT_STATUS.md#bei-weiter). Die öffentliche Website und die Sichtbarkeit des Projekts blieben unverändert.
+
+## 2. Januar 2027 · Knetküche und Kochbuch
+
+- [563bd21b](https://github.com/Nilsundso/Daria/commit/563bd21b8904a120edf8aba962eb07838a287b89) ergänzt ein antippbares Kochbuch, handgeformtes Geschirr und neue Nahansichten. Die Magnete am Kühlschrank öffnen Tierfotos, Quiz, Countdown und eine Nachricht.
+- Die zwölf Rezeptkarten zeigen die Gerichte aus der 3D-Wohnung. Beim Zurückgehen bleiben Filter, Fokus und Kameraposition erhalten. Kleine Ziele reagieren auf den genauen Berührungspunkt, auch wenn der Browser den Klick rundet.
+- App-Kennung auf `3.0.0-20270102.2` erhöht. Das Rezeptbild ist in der Prüfung des privaten Dienstes enthalten. [Bilder und Bedienung](docs/welten/SPIELEN.md#in-der-knetküche) · [Vergleich und Tests](TEST_REPORT.md#knetküche-und-kochbuch).

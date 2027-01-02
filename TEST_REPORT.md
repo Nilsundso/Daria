@@ -1,6 +1,6 @@
 # Prüfbericht · Unser Zuhause 3.0
 
-**Aktuell am 2. Januar 2027** · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
+**Aktuell am 2. Januar 2027** · [Knetküche und Kochbuch](#knetküche-und-kochbuch) · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
 
 Die älteren Einträge beschreiben den jeweiligen damaligen Stand. Die ersten Browseraufnahmen und die aktuelle Testbilanz stehen am Ende.
 
@@ -37,6 +37,7 @@ Im vollständigen Checkout des Entwicklungsbranches aus dem Projektordner starte
 node --test tests/*.mjs
 node tests/simulation/room.mjs
 node tests/simulation/app.mjs
+node tests/simulation/clay-kitchen.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
@@ -433,3 +434,27 @@ WebKitGTK mit WebGL 2 und Softwaregrafik lief unter anderem bei 320 × 568, 390 
 ### Noch zu prüfen
 
 Auf einem echten Android-Gerät und einem iPhone jeweils per vertrauenswürdigem HTTPS anmelden, installieren, über das Symbol erneut öffnen, den App-Wechsel sowie Hoch- und Querformat testen. Die lokale Datenhaltung im Browser und im App-Fenster vergleichen. Bei einem zweiten Update die App nach Konflikt und veränderter Passphrase wieder öffnen. Eine echte private Adresse ist noch nicht eingerichtet. Die öffentliche Website und das öffentliche GitHub-Projekt sind weiterhin eigenständig erreichbar. Die bisherigen Einschränkungen bei Chromium, physischem Controller, Smart-TV und Messungen auf den Zielgeräten gelten weiter.
+
+## Knetküche und Kochbuch
+
+**2. Januar 2027** · [Code 563bd21b](https://github.com/Nilsundso/Daria/commit/563bd21b8904a120edf8aba962eb07838a287b89) · [Anleitung mit Bildern](docs/welten/SPIELEN.md#in-der-knetküche)
+
+Alle 83 Logiktests, 38 zusätzliche Node-Aufrufe und die zwei Python-Prüfungen für Vorschau und Anmeldung bestanden. Die neue Szene enthält beim Test 243 Meshes und 337.470 Dreiecke im Knetmodus, zuvor 240 und 292.348. In Traumleben und auf der Insel blieben die Zahlen gleich. Die Bildrate auf dem Handy ist noch offen.
+
+| Ansicht | Vor dem Umbau | Nach dem Umbau |
+| --- | --- | --- |
+| [Küche in V2](docs/wohnung/kitchen.jpg) | [Übersicht](docs/welten/knetkueche/vorher.jpg) mit einfarbigen Arbeitsflächen und wenig Geschirr | [Gleicher Grundriss](docs/welten/knetkueche/kueche.jpg) mit Holzmaserung, weichen Griffen, Blütenfliesen, Kräutern und Schalen mit unregelmäßigen Rändern |
+| Herd | [Der Hängeschrank verdeckte zwei Kochfelder teilweise.](docs/welten/knetkueche/herd-vorher.jpg) | [Der Suppentopf ist frei sichtbar.](docs/welten/knetkueche/herd.jpg) Rechts steht das [Kochbuch](docs/welten/knetkueche/kochbuch.jpg). Bei der Zubereitung weicht der Topf den beweglichen Utensilien. |
+| Kühlschrank | [Der Blick fiel fast nur auf die Seite.](docs/welten/knetkueche/kuehlschrank-vorher.jpg) | [Die Tür ist von vorn zu sehen.](docs/welten/knetkueche/kuehlschrank.jpg) Bei eingeblendeten Figuren bleibt für ihre Handbewegungen der bisherige Kamerawinkel verfügbar. |
+
+### Eingabe und Rückweg
+
+- WebKitGTK mit WebGL 2 und Softwaregrafik lief in 320 × 568, 390 × 844, 844 × 390 und 1250 × 800. Aus den 3D-Positionen berechnete Berührungspunkte mussten auf der Leinwand liegen und den richtigen Gegenstand treffen. Simulierte Zeigerereignisse öffneten [Herd](docs/welten/knetkueche/auswahl.jpg), Kühlschrank und Kochbuch ohne Figuren. In jedem Fall waren zwölf Bilder und Titel verfügbar. Über „Süßes“ ging es zu den [Bananen-Pancakes](docs/welten/knetkueche/rezept.jpg). Die Rückkehr behielt Filter, gewählte Karte und Kamera. Die beiden Geräte wurden in Traumleben mit Figuren bei 390 × 844 ebenfalls geprüft.
+- Im [Querformat](docs/welten/knetkueche/querformat.jpg) meldete WebKit beim Loslassen ungefähr (336,43 / 187,85) auf der Tür, beim Klick hingegen (336 / 187) auf dem Kalenderblatt. Die Auswahl übernimmt jetzt den Punkt vom Loslassen. Der Wiederholungstest für Tür, Jahrestag, Herz und beide [Tiermagnete](docs/welten/knetkueche/magnet.jpg) bestand in allen vier Größen. Die Tierseiten und die Quizfrage ließen sich öffnen.
+- Bei 320, 390 und 1250 Pixeln Breite startete der Tastaturtest mit Fokus auf „Menü“. Tab und Eingabe öffneten „Kochideen“, „Süßes“ und „Bananen-Pancakes“. Umschalt-Tab und Eingabe führten über „Zur Auswahl“ und „Zurück zum Menü“ zur Taste „Kochideen“. Esc schloss das Menü und setzte den Fokus zurück auf „Menü“.
+- `tests/simulation/clay-kitchen.mjs` prüft die Treffer einschließlich gerundeter Klicks, die Date-Ideen, die Zuordnung aller zwölf Vorschaubilder und den Topf beim Kochen und Backen samt Abbruch. Die vollständigen Rezeptfolgen und Griffprüfungen liefen für beide Wohnwelten durch.
+- Der lokale private Dienst lieferte das Rezeptbild ohne Sitzung mit HTTP 401 und mit gültiger Anmeldung mit HTTP 200 über HTTP und HTTPS. In WebKit blieb beim simulierten Wechsel von `3.0.0-20270102.2` auf eine Testversion die Abendbeleuchtung erhalten. Abmeldung und vorgezogener Sitzungsablauf führten zur Anmeldung. Die Prüfungen ersetzen keine Installation auf Android und iPhone. Die öffentliche Website bleibt unabhängig davon erreichbar.
+
+### Rezeptbilder erneuern
+
+Bei Änderungen an Modellen oder Reihenfolge die lokale Vorschau mit `python3 tools/vorschau.py` öffnen. Den Ausdruck aus [tools/rezeptbilder.js](tools/rezeptbilder.js) in der Entwicklerkonsole dieser Vorschau ausführen. Er rendert aus den vorhandenen 3D-Modellen ein transparentes Raster von vier mal drei Tellern. Die heruntergeladene [gerichte.png](docs/welten/gerichte.png) unter `docs/welten/` sichern. Die Schlüssel in `tests/simulation/clay-kitchen.mjs` und das Raster in `wohnung/ideas.js` sowie `wohnung/navigation.css` bei Bedarf anpassen. Übersicht und Detailansicht anschließend auch mit gesetztem Filter vergleichen.

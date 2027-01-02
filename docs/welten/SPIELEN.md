@@ -11,6 +11,8 @@ Klicke oder tippe auf den Gegenstand. Auf größeren Bildschirmen öffnen sich d
 | Sofa | Filmabend, Filmideen, Lagerfeuer, Fotoalbum und Date-Ideen |
 | Bett | Fotoalbum, 18. August und Date-Ideen |
 | Kühlschrank oder Herd | Kochideen und Date-Ideen |
+| Aufgeschlagenes Kochbuch im Knetmodus | Alle zwölf Rezepte für zwei |
+| Magnete am Kühlschrank im Knetmodus | Tierfotos, Tierquiz, Jahrestag und eine kleine Nachricht |
 | Plattenspieler | Sechs Lieder, Wiedergabe, nächster Titel und Spotify |
 | Spieletisch | Spieleregal mit 58 Hüllen, Brettspiele und Minispiele |
 | Kuh oder Nilpferd | Passende Tierfotos und Tierquiz |
@@ -24,6 +26,25 @@ Dafür kann die Zeit angehalten bleiben. Selbst wenn Daria und Nils beschäftigt
 ![Knetsofa mit Kuh und Nilpferd](bedienung/1250-zuhause-couch.jpg)
 
 [Menü auf dem Handy](bedienung/390-traum-sofa.jpg) · [Knetsofa im Hochformat](bedienung/390-zuhause-couch.jpg) · [Werkzeugleiste der Insel](bedienung/1250-block-play.jpg) · [Objektmenü der Insel](bedienung/1250-block-personal.jpg)
+
+## In der Knetküche
+
+Öffnet **Unser Zuhause → Küche**. Rechts neben dem Herd steht das aufgeschlagene Kochbuch. Tippt auf eine der beiden Seiten, um die zwölf Gerichte zu sehen. Wenn das Buch zu klein ist, holt es mit **Kamerawinkel → Kochbuch aus der Nähe** heran.
+
+![Küche mit Kochbuch, Suppentopf und Kühlschrank](knetkueche/kueche.jpg)
+
+Probiert **Süßes → Bananen-Pancakes** aus. Darunter stehen die Zutaten für zwei und die Zubereitung. **Zur Auswahl** bringt euch zum selben Rezept in derselben Kategorie zurück. Über **Menü → Kochideen** kommt ihr auch mit der Tastatur dorthin. Wenn die Figuren eingeblendet sind, könnt ihr sie das Gericht gemeinsam kochen lassen.
+
+![Kochideen mit Abbildungen der Gerichte aus der Wohnung](knetkueche/gerichte.jpg)
+
+Unter **Kamerawinkel → Kühlschrank aus der Nähe** findet ihr vier kleine Überraschungen. Die Kuh und das Nilpferd führen zu den jeweiligen Tierbildern und zum Quiz. Das Kalenderblatt zeigt, wie lange es noch bis zum 18. August ist. Hinter dem Herzen steckt eine Nachricht. Ein Tipp auf den Griff oder auf den Herd öffnet die Koch- und Date-Ideen.
+
+| Auf dem Handy | Nach dem Antippen |
+| --- | --- |
+| [Kochbuch aus der Nähe](knetkueche/kochbuch.jpg) | [Bananen-Pancakes](knetkueche/rezept.jpg) |
+| [Auswahl am Herd](knetkueche/auswahl.jpg) | [Kuhmagnet mit geöffnetem Menü](knetkueche/magnet.jpg) |
+
+[Vorher und nachher im Prüfbericht](../../TEST_REPORT.md#knetküche-und-kochbuch)
 
 ## Lokale Vorschau auf einem Rechner
 
