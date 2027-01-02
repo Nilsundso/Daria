@@ -25,7 +25,23 @@ Dafür kann die Zeit angehalten bleiben. Selbst wenn Daria und Nils beschäftigt
 
 ![Knetsofa mit Kuh und Nilpferd](bedienung/1250-zuhause-couch.jpg)
 
-[Menü auf dem Handy](bedienung/390-traum-sofa.jpg) · [Knetsofa im Hochformat](bedienung/390-zuhause-couch.jpg) · [Werkzeugleiste der Insel](bedienung/1250-block-play.jpg) · [Objektmenü der Insel](bedienung/1250-block-personal.jpg)
+[Menü auf dem Handy](bedienung/390-traum-sofa.jpg) · [Knetsofa im Hochformat](bedienung/390-zuhause-couch.jpg) · [Werkzeugleiste der Insel](kueste/leiste.jpg) · [Objektmenü der Insel](kueste/sofa.jpg)
+
+## Direktzugriff in Blockabenteuer
+
+Tippt in der **Übersicht** auf das Sofa, um einen Filmabend zu starten, Ideen zu sammeln oder gemeinsam Fotos anzusehen. Das Buch mit dem kleinen Landschaftsbild auf dem Bett öffnet das Album direkt. Die Figur kann dabei am Eingang stehen bleiben.
+
+![Sofa mit sechs Aktionen auf der Insel](kueste/sofa.jpg)
+
+Über das Herz **Für uns** erreicht ihr Fotokalender, Fotoalbum, Plattenspieler, Filmabend, Spieleregal, den 18. August sowie Date- und Kochideen. Das funktioniert auch, wenn ihr die Wohnung umgebaut habt. Mit der Tastatur wählt ihr eine Taste mit Tab und öffnet sie mit Eingabe. Esc bringt euch zurück.
+
+![Die acht Inhalte und zwei Ansichten im Querformat](kueste/quer.jpg)
+
+- **Sofa & Regal** rückt das Wohnzimmer näher heran. Tippt auf den Rahmen oder die obere Reihe für die 58 Spielehüllen. Die bunten Schachteln in den unteren Fächern führen zu den Brettspielen.
+- **Am Wasser** zeigt euch die Tiere am Teich und den Strand. Ein Tipp auf die Wasserfläche öffnet die Auswahl zum Angeln. Unter **Wetter** könnt ihr zwischen Sommergrün und Schnee wechseln.
+- Bereits platzierte persönliche Blöcke öffnen ihre Inhalte auch aus der Übersicht. Eure acht Schnellplätze zum Bauen findet ihr nach wie vor unter **Erkunden**.
+
+[Für uns auf dem Handy](kueste/fuer-uns.jpg) · [Sofamenü](kueste/sofa-mobil.jpg) · [Nahansicht des Regals](kueste/regal.jpg) · [Insel im Sommer](kueste/mobil.jpg) · [Vergleich bei Tag und am Abend](../../TEST_REPORT.md#blockwohnung-und-küste)
 
 ## Schlafzimmer in Traumleben
 
@@ -233,7 +249,7 @@ Wenn ihr mehrere Gerichte vorbereitet, esst ihr sie in der Reihenfolge der Zuber
 
 ![Blockabenteuer im Browser](block.jpg)
 
-**Blockabenteuer** öffnet die Inselübersicht. Hier könnt ihr bereits die Gegenstände in der Wohnung antippen. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
+**Blockabenteuer** öffnet die Inselübersicht. Hier könnt ihr bereits die Gegenstände in der Wohnung antippen oder [Für uns](#direktzugriff-in-blockabenteuer) öffnen. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
 
 | Eingabe | Funktion |
 | --- | --- |

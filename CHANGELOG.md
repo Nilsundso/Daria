@@ -132,3 +132,9 @@
 - [d0072219](https://github.com/Nilsundso/Daria/commit/d00722198d6ac68fc278fdb28c7304661e162038) ergänzt ein gestepptes Kopfteil, Stoffkissen, eine Tagesdecke mit Fransen, zwei einzeln einstellbare Nachttischlampen und gerahmte Pflanzenmotive. Die zwei beweglichen Schlafdecken und die Leseposen bleiben erhalten.
 - Album und Brief sind am Einband und am Datum erkennbar. **Kamerawinkel → Doppelbett aus der Nähe** funktioniert in Traumleben auch ohne Figuren. Auf kleinen Bildschirmen liegen Jahrestag, Fotoalbum und Date-Ideen nebeneinander.
 - Die Web-App trägt die Kennung `3.0.0-20270102.3`. [Ansichten und Bedienung](docs/welten/SPIELEN.md#schlafzimmer-in-traumleben) · [Prüfbericht](TEST_REPORT.md#schlafzimmer-in-traumleben). Die bisherige Website bleibt unverändert.
+
+## 2. Januar 2027 · Blockwohnung und Küste
+
+- [f494a585](https://github.com/Nilsundso/Daria/commit/f494a5859ac245c1e354f4f606bfde702e25aaf9) ergänzt [Für uns](docs/welten/SPIELEN.md#direktzugriff-in-blockabenteuer) mit acht persönlichen Zielen sowie den Ansichten **Sofa & Regal** und **Am Wasser**. Die Auswahl erkennt die angeklickte Fläche auch an Blockkanten. Die unteren Schachteln öffnen die Brettspiele, der Regalrahmen führt zu den 58 Hüllen.
+- Das Album trägt ein Landschaftsbild. Dielen, Stoffe, Teppich, Rinde und Sand haben eigene Pixelmuster. Schnee liegt auf den Baumkronen. Am Wasser stehen Schilf und Blumen. Die Vorschau im Weltenmenü zeigt die neue Sommerinsel.
+- Die Web-App trägt die Kennung `3.0.0-20270102.4`. Die bisherigen Inseländerungen und Schnellplätze bleiben im selben Speicherformat. [Bilder, Bedienung und Prüfungen](TEST_REPORT.md#blockwohnung-und-küste)

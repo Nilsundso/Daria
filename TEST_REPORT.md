@@ -1,6 +1,6 @@
 # Prüfbericht · Unser Zuhause 3.0
 
-**Aktuell am 2. Januar 2027** · [Schlafzimmer in Traumleben](#schlafzimmer-in-traumleben) · [Knetküche und Kochbuch](#knetküche-und-kochbuch) · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
+**Aktuell am 2. Januar 2027** · [Blockwohnung und Küste](#blockwohnung-und-küste) · [Schlafzimmer in Traumleben](#schlafzimmer-in-traumleben) · [Knetküche und Kochbuch](#knetküche-und-kochbuch) · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
 
 Die älteren Einträge beschreiben den jeweiligen damaligen Stand. Die ersten Browseraufnahmen und die aktuelle Testbilanz stehen am Ende.
 
@@ -39,6 +39,7 @@ node tests/simulation/room.mjs
 node tests/simulation/app.mjs
 node tests/simulation/clay-kitchen.mjs
 node tests/simulation/bedroom.mjs
+node tests/simulation/island.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
@@ -481,3 +482,35 @@ Als visuelle Orientierung dienten die [Wohnraumreferenz im Master-Prompt](https:
 - WebKitGTK mit WebGL 2 und Softwaregrafik lief bei [320 × 568](docs/welten/schlafzimmer/kompakt.jpg), [390 × 844](docs/welten/schlafzimmer/ohne-figuren.jpg), [844 × 390](docs/welten/schlafzimmer/querformat.jpg) und [1100 × 740](docs/welten/schlafzimmer/auswahl.jpg). Simulierte Berührungen erfolgten in allen vier Größen, zusätzliche Mausereignisse am großen Bildschirm. Getestet wurden Bett, Album, Jahrestag, die kleinen Bücher, beide Lampenschalter und die Rückkehr zur vorherigen Ansicht. Auf kleinen Bildschirmen verschwindet die untere Leiste, solange die Objektauswahl davorliegt.
 - Die Tastaturprüfung startete bei 390 und 1100 Pixeln Breite mit Fokus auf „18. August“. Tab, Eingabe und Esc öffneten und schlossen Jahrestag, Fotoalbum und Date-Ideen. Der Fokus kehrte jeweils zur Ausgangstaste zurück. Die größte Abweichung der gemessenen Kamerawerte lag unter 0,000001.
 - Die Web-App erkannte lokal eine simulierte Folgeversion zu `3.0.0-20270102.3`. Speichern, Neuladen, Abendlicht, Abmeldung und Ablauf der Sitzung bestanden erneut. Die Prüfungen liefen ohne Installation auf einem echten Mobilgerät. Der aktualisierte Playwright-Test `tests/navigation.py` wurde auf Syntax geprüft. Die Chromium-Datei fehlte weiterhin.
+
+## Blockwohnung und Küste
+
+Am 2. Januar 2027 wurden [Ausgangsstand 92df6f18](https://github.com/Nilsundso/Daria/commit/92df6f188519d2154344e8bc810f3b797dc9f7d6) und [f494a585](https://github.com/Nilsundso/Daria/commit/f494a5859ac245c1e354f4f606bfde702e25aaf9) verglichen. Die Bildpaare stammen aus WebKitGTK mit WebGL 2 und Softwaregrafik bei 1152 × 768 Pixeln. Für alle vier Paare waren Winter, Sonne und derselbe Blickwinkel eingestellt. Die Figuren und Tiere bewegen sich frei.
+
+### Vergleich mit den Bildvorlagen
+
+Die [Minecraft-Küstenhäuser](https://www.sportskeeda.com/minecraft/10-best-minecraft-beach-house-designs) dienten als Vorbild für die Farbabstufungen am Strand, Holz und Bepflanzung. Die [Aufnahmen der Werkzeugleiste](https://www.lemon8-app.com/reflectpulse/7217847313774920198?region=us) zeigen die Markierung der aktiven Auswahl und die Materialvorschau. Die eigenen Motive sind im 16 × 16-Raster gezeichnet. Unsere acht gespeicherten Plätze und die offene Wohnung aus der Vogelperspektive bleiben erhalten. Die Referenzbilder sind keine Bestandteile der App.
+
+| Szene | Vorher | Jetzt | Sichtbarer Unterschied |
+| --- | --- | --- | --- |
+| Wohnen bei Tag | [Ausgangsbild](docs/welten/kueste/wohnen-alt.jpg) | [Wohnung](docs/welten/kueste/wohnen.jpg) | Das Buch auf dem Bett zeigt ein zusammenhängendes Foto über zwei Blöcke. Die unteren Regalreihen sind gefüllt. Dielen und Teppich trennen Wohnbereich und Terrasse. |
+| Wohnen am Abend | [Ausgangsbild](docs/welten/kueste/wohnen-abend-alt.jpg) | [Abendlicht](docs/welten/kueste/wohnen-abend.jpg) | Kontaktflächen unter Möbeln sind dunkler. Die Laternen und der warme Farbton bleiben erhalten. Die Leiste lässt die Oberkante des Regals frei. |
+| Ufer bei Tag | [Ausgangsbild](docs/welten/kueste/strand-alt.jpg) | [Winter](docs/welten/kueste/strand.jpg) und [Sommer](docs/welten/kueste/sommer.jpg) | Von der hellen Wasserkante über Türkis bis Blau unterscheidet sich die Tiefe. Schilf, Kiesel und Blüten unterbrechen die großen Flächen. Baumkronen wechseln mit der Jahreszeit. |
+| Ufer am Abend | [Ausgangsbild](docs/welten/kueste/strand-abend-alt.jpg) | [Ufer](docs/welten/kueste/strand-abend.jpg) | Der Rand des Teichs bleibt gegenüber der Wiese erkennbar. Helle Schneekappen heben sich vom dunklen Laub ab. Die Küste bleibt stufig und bebaubar. |
+
+Beim ersten Versuch wiederholte WebKit die zuletzt gezeichnete Kachel auf allen Flächen. Seit der Korrektur werden die Pixel jeder Kachel beim Erstellen des Texturatlas direkt kopiert. Ein Rand um jedes Motiv reduziert das Überlaufen benachbarter Farben beim Herauszoomen. Zehn Stichproben waren in Node und WebKit jeweils verschieden. Die [Vorschau der Welt](docs/welten/block.jpg) wurde mit der Sommeransicht ohne Bedienelemente erneuert.
+
+### Wege aus der Übersicht
+
+1. Ein separater Teststand enthielt [sieben gesetzte Funktionsblöcke](docs/welten/kueste/umbau.jpg), zwei weitere Bauänderungen, acht selbst belegte Plätze und eine angehaltene Uhr. Nach dem erneuten Laden führten Sofa, Album und Regal zum gewünschten Inhalt. Die Auswahl an der Sofakante traf anfangs vereinzelt den Boden. Die Zuordnung verwendet nun die Mitte des getroffenen Dreiecks. Das [Sofamenü](docs/welten/kueste/sofa.jpg) bleibt am tatsächlichen Berührungspunkt verankert.
+2. Fotokalender, Fotoalbum, Plattenspieler, Filmabend, Spieleregal, Jahrestag und Date-Ideen wurden einzeln über die Blöcke und zusätzlich über **Für uns** geöffnet. Dort wurden auch die zwölf Kochideen getestet. Geprüft wurden die jeweilige Ansicht, 58 Einträge im Regal, die Kamerawerte nach der Rückkehr und der gespeicherte Bauzustand. Die privaten Albumfotos waren bei der Browserprüfung gesperrt. Geprüft wurden die drei Albumplätze. Die Bilder im Bericht zeigen keine persönlichen Fotos.
+3. Die Mausereignisse liefen bei 1152 × 768, simulierte Berührungen bei 390 × 844, 320 × 568 und 844 × 390. Die Kameraansichten [Sofa & Regal](docs/welten/kueste/regal.jpg) und **Am Wasser** führten zur Filmauswahl, zu den Hüllen und zur Taste **Angeln**. Das [Sofamenü auf dem Handy](docs/welten/kueste/sofa-mobil.jpg) blieb erreichbar. Bei 320 Pixeln Breite verdeckte die obere Leiste anfangs das Bett, im Querformat das Regal. Die Positionen wurden korrigiert.
+4. Bei [320 × 568](docs/welten/kueste/fuer-uns.jpg) und im [Querformat](docs/welten/kueste/quer.jpg) sind die zehn Tasten ohne Scrollen zu sehen. Die Prüfung kontrollierte an den Tastenmitten, welches Element einen Klick erhalten würde. Alle [acht Schnellplätze](docs/welten/kueste/leiste.jpg) waren nach dem Wechsel zu **Erkunden** sichtbar. Die zusätzlichen Richtungsfelder wurden zur Platzprüfung in den drei mobilen Fenstergrößen per CSS eingeblendet.
+5. In zwei virtuellen WebKit-Fenstern mit 390 und 1152 Pixeln Breite wurden Tab, Eingabe und Esc über die Tastatur ausgelöst. Nach Album, Filmabend, Jahrestag, Kochideen und Regal kehrte der Fokus zu **Für uns** zurück. Die Kamerawerte blieben innerhalb einer Toleranz von 0,000001.
+
+### Wiederholung und Grenzen
+
+- [island.mjs](tests/simulation/island.mjs) lädt den umgebauten Teststand in einem eigenen Prozess. Es prüft die vier Jahreszeiten, die Freigabe alter Pflanzenobjekte, die Kacheln, Menüs und den Rückweg. [objects.mjs](tests/simulation/objects.mjs) prüft getrennt das Platzieren, Benutzen und Entfernen im Erkundungsmodus. Die zusätzlichen Pflanzen belegen keine Bauzellen und können keine Klicks abfangen.
+- Im lokalen privaten Dienst erkannte die Version `3.0.0-20270102.4` eine simulierte Folgeversion. Die Abendansicht der Insel blieb nach **Speichern & aktualisieren** erhalten. Abmeldung und simulierter Sitzungsablauf führten zur Anmeldung. Die Simulation war auf den Testserver beschränkt.
+- Die Bildrate und die Treffergenauigkeit mit echten Fingern sind offen. Die kleinsten Objekte bleiben aus der [Gesamtansicht auf dem Handy](docs/welten/kueste/mobil.jpg) schwer zu treffen. Die Direktzugriffe und Nahansichten bieten einen größeren Zugang. Die Tests ersetzen keine Installation auf iOS oder Android. Es gab keine Veröffentlichung und keine Änderung der bisherigen öffentlichen Zugänge.
+- Der vollständige Durchlauf am 2. Januar bestand aus 83 bestandenen Logiktests, 40 erfolgreichen zusätzlichen Node-Aufrufen einschließlich der zwölf Programmstarts beim Weltenwechsel und zwei erfolgreichen Python-Prüfungen. Die Prüfung des privaten Servers lief lokal über HTTP und HTTPS. Das Programm für Chromium fehlt in dieser Umgebung weiterhin.
