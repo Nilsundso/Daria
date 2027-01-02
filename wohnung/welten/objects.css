@@ -196,9 +196,13 @@ main[data-panel='personal'] button:focus-visible { outline: 3px solid #0c65b8; o
 @media (max-width: 370px) {
   main[data-panel='personal'] button { font-size: 13px; padding-inline: 5px; gap: 4px; }
   main[data-panel='personal'] svg { width: 17px; }
+  /* The three bedroom shortcuts fit alongside each other on small phones. */
+  #actions:has(button:nth-child(3)) button { padding-inline: 7px; }
+  [data-world='traum'] #actions:has(button:nth-child(3)) button::before { display: none; }
 }
 @media (max-width: 629px), (max-height: 429px) {
   main[data-panel='personal'] button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  body:has(dialog[open] main[data-panel='personal']) #dock { visibility: hidden; }
 }
 @media (min-width: 630px) and (min-height: 430px) {
   dialog:has(main[data-panel='personal']) {

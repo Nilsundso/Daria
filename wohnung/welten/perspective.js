@@ -114,7 +114,7 @@ const closeups = {
 export function detailButton(view, name) {
   if (name === 'cookbook' && world !== 'zuhause') return
   if ((name === 'nook' || name === 'pages') && world !== 'traum') return
-  if ((name === 'dance' || name === 'bed') && !local.people) return
+  if (!local.people && (name === 'dance' || (name === 'bed' && world !== 'traum'))) return
   // With the characters hidden, frame the fridge magnets and the soup.
   // Leave the original side views intact for reaching and serving.
   const composition = world === 'zuhause' && !local.people && {
@@ -135,10 +135,13 @@ export function detailButton(view, name) {
     } else if (name === 'bed') {
       const { position, rotation } = rooms[2].bed
       const angle = rotation.y
+      const dream = world === 'traum'
+      const front = dream ? 0.17 : 0.64
       view.focus(shot.room, instant, {
         ...shot,
-        center: [position.x + 0.64 * Math.sin(angle), 1.15, position.z + 0.64 * Math.cos(angle)],
-        yaw: angle - 0.56,
+        ...(dream && { elevation: local.people ? 0.94 : 0.79, width: 5.55, height: 5.93 }),
+        center: [position.x + front * Math.sin(angle), 1.15, position.z + front * Math.cos(angle)],
+        yaw: angle - (dream ? 0.24 : 0.56),
       })
     } else if (name === 'pages') {
       const { position, rotation } = rooms[1].coffee

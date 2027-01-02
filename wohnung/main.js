@@ -265,6 +265,18 @@ function aim(dt) {
   shelf.update(dt)
   const back = camera.position.clone().sub(orbit.target).normalize()
   const detail = camera.zoom > 1.3
+  // OrbitControls also starts on a tap, clearing the camera preset. Use
+  // the actual framing so the wardrobe stays out of the picture on return.
+  const { workCorner: corner, bed } = rooms[2]
+  if (corner) {
+    const nearBed = selected === 2 && detail &&
+      Math.hypot(orbit.target.x - bed.position.x, orbit.target.z - bed.position.z) < 0.7
+    const visible = !nearBed || mode.eye || mode.editing || tour.active || back.z >= 0
+    if (corner.visible !== visible) {
+      corner.visible = visible
+      state.shadows = true
+    }
+  }
   const canopy = rooms[7].canopy
   if (canopy) {
     const visible = mode.eye || !detail || orbit.target.z >= 7.8 || back.z <= 0

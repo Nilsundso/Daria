@@ -23,6 +23,7 @@ import {
 import { plant, cup, picture, pattern } from '../decor.js'
 import { local } from './save.js'
 import { quilt } from './quilt.js'
+import { bedFrame, cushion, keepsakes, bedroomWall } from './dream-bedroom.js'
 import { mediaUnit, turntable } from './dream-lounge.js'
 import { readingChair, coffeeTable } from './reading.js'
 import { dreamKitchen } from './dream-kitchen.js'
@@ -159,6 +160,7 @@ export function createDream() {
   const design = {
     movable,
     kitchen,
+    keepsakes,
     mediaUnit,
     coffeeTable,
     readingChair: (seat, grain) => readingChair(seat, fabric(0xd58a4c), grain),
@@ -169,6 +171,7 @@ export function createDream() {
     wall(g, axis, line, from, to, openings, inside) {
       if (openings.length || to - from < 1.6) return
       kitchen.wall(g, axis, line, from, to)
+      if (axis === 'z' && line === 0 && from === -6 && to === 0) bedroomWall(g)
       const w = to - from
       const tint =
         (axis === 'x' && line === -6) || (axis === 'z' && line === -6) ? plaster : 0xe6c8a9
@@ -240,16 +243,13 @@ export function createDream() {
           rod(g, [x + a * 0.019, 0.33, -0.722], [x + a * 0.024, 0.245, -0.738], 0.008, ivory)
       }
     },
-    bedding(g) {
+    bedding(g, portrait) {
       movable(14, g)
+      bedFrame(g, portrait, fabric)
       rooms[2].quilts = [quilt(g, 1), quilt(g, -1)]
-      for (let j = -6; j <= 6; j++) {
-        box(g, j * 0.222, 1.25, 1.078, 0.237, 0.103, 0.89, j % 5 ? blanket : ivory, 0.048)
-        box(g, j * 0.222, 0.94, 1.532, 0.231, 0.659, 0.073, j % 5 ? blanket : ivory, 0.039)
-      }
       rooms[2].pillows = [1, -1].map((s) => {
         const pillow = moving(group(g, s * 0.678, 1.25, -0.927))
-        box(pillow, 0, 0, 0, 0.823, 0.377, 0.495, woven, 0.166)
+        cushion(pillow, s)
         pillow.rotation.x = 0.174
         return (u, key) => {
           const close = key === 'cuddle' ? u : 0

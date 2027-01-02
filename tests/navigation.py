@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright
 
 rooms = {
-    'Schlafen': ['18. August', 'Fotoalbum'],
+    'Schlafen': ['18. August', 'Fotoalbum', 'Date-Ideen'],
     'Musik': ['Plattenspieler', 'Spotify'],
     'Gaming': ['Spieleregal', 'Minispiele', 'Brettspiele'],
     'Flur': ['Kalender', 'Wohnungstour', 'Hauswirtschaft'],

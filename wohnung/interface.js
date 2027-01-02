@@ -404,6 +404,7 @@ export function selectRoom(id, focus, record = false) {
     const control = button(a, title(key), () => action(key))
     if (key === 'recordToggle') control.id = key
   }
+  if (id === 2) button(a, title('date'), () => action('date'))
   if (id === 5) button(a, 'Hauswirtschaft', () => focus(8))
   if (id === 8) button(a, 'Zum Flur', () => focus(5))
   a.scrollLeft = 0

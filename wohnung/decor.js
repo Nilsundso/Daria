@@ -101,24 +101,28 @@ export function plant(p, x, z, s = 1, y = 0, pot = milk) {
   }
   shadow(g, 0, 0, 1, 1)
 }
-export function lamp(p, x, z, y = 0, tall = false) {
+export function lamp(p, x, z, y = 0, tall = false, fixture) {
   const l = { on: true, value: 1, design: { level: 1, tint: '#ffb358' } },
     g = group(p, x, y, z, 0, l),
     h = tall ? 1.77 : 0.62
-  cyl(g, 0, 0.036, 0, 0.21, 0.07, gold)
-  cyl(g, 0, h / 2, 0, 0.026, h, gold)
-  if (!tall) ball(g, 0, 0.22, 0, 0.16, 0.2, 0.16, sage)
   const shade = glow(0xffe6a3)
-  cyl(g, 0, h, 0, 0.32, 0.4, shade, 0.19)
-  ring(g, 0, h - 0.19, 0, 0.32, 0.018, honey)
-  ball(g, 0, h + 0.2, 0, 0.046, 0.048, 0.046, gold)
+  if (fixture) fixture.draw(g, shade)
+  else {
+    cyl(g, 0, 0.036, 0, 0.21, 0.07, gold)
+    cyl(g, 0, h / 2, 0, 0.026, h, gold)
+    if (!tall) ball(g, 0, 0.22, 0, 0.16, 0.2, 0.16, sage)
+    cyl(g, 0, h, 0, 0.32, 0.4, shade, 0.19)
+    ring(g, 0, h - 0.19, 0, 0.32, 0.018, honey)
+    ball(g, 0, h + 0.2, 0, 0.046, 0.048, 0.046, gold)
+  }
   const light = new T.PointLight(0xffb358, 3, 4.6, 1.7)
   g.add(light)
-  light.position.y = h - 0.18
+  light.position.y = fixture?.source ?? h - 0.18
   lights.push(l)
   moving(new T.Group(), (t, dt) => {
     l.value += (Number(l.on) - l.value) * Math.min(1, dt * 6)
-    light.intensity = l.value * (1.9 + state.night * 5) * l.design.level
+    const power = fixture ? fixture.day + state.night * fixture.boost : 1.9 + state.night * 5
+    light.intensity = l.value * power * l.design.level
     light.color.set(l.design.tint)
     shade.color
       .set(0xa18668)

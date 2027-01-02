@@ -466,29 +466,37 @@ function salon(p) {
 function bedroom(p) {
   const bed = group(p, -3.18, 0, -1.799, pi, 'bed')
   rooms[2].bed = bed
-  shadow(bed, 0, 0, 4.323, 4.665)
-  box(bed, 0, 0.4, 0, 2.964, 0.56, 3.193, linen, 0.132)
-  box(bed, 0, 0.87, -1.527, 3.093, 1.546, 0.294, 0xe1cfba, 0.115)
-  box(bed, 0, 0.755, 0, 2.946, 0.417, 3.063, cream, 0.184)
-  for (const s of [-1, 1]) {
-    box(bed, 0.705 * s, 1.033, -1, 1.367, 0.359, 0.846, milk, 0.172).rotation.x = 0.184
-    const t = table(bed, s * 2.013, -1.09, 0.768, 0.704, 0.686, s === 1 ? honey : pine)
-    lamp(t, 0.148 * s, 0, 0.7)
-    portrait(group(bed, 0, 0, -1.426), 1.816 * s, 1.013, 0.42, 0.49, s === 1 ? '2.jpg' : '4.jpg')
+  if (design) {
+    design.bedding(bed, portrait)
+    // Keep the seven original blanket samples in the seeded sequence.
+    for (let i = 0; i < 7; i++) random()
+  } else {
+    shadow(bed, 0, 0, 4.323, 4.665)
+    box(bed, 0, 0.4, 0, 2.964, 0.56, 3.193, linen, 0.132)
+    box(bed, 0, 0.87, -1.527, 3.093, 1.546, 0.294, 0xe1cfba, 0.115)
+    box(bed, 0, 0.755, 0, 2.946, 0.417, 3.063, cream, 0.184)
+    for (const s of [-1, 1]) {
+      box(bed, 0.705 * s, 1.033, -1, 1.367, 0.359, 0.846, milk, 0.172).rotation.x = 0.184
+      const t = table(bed, s * 2.013, -1.09, 0.768, 0.704, 0.686, s === 1 ? honey : pine)
+      lamp(t, 0.148 * s, 0, 0.7)
+      portrait(group(bed, 0, 0, -1.426), 1.816 * s, 1.013, 0.42, 0.49, s === 1 ? '2.jpg' : '4.jpg')
+    }
+    box(bed, 0, 0.98, 0.438, 3.108, 0.409, 2.516, cream, 0.199)
+    for (let i = -3; i <= 3; i++)
+      ball(bed, i * 0.356, 1.128, 0.423, 0.437, 0.093 + random() * 0.046, 1.157, cream).rotation.y =
+        0.063 * i
+    box(bed, 0, 1.16, -0.579, 3.033, 0.237, 0.446, milk, 0.116)
   }
-  box(bed, 0, 0.98, 0.438, 3.108, 0.409, 2.516, cream, 0.199)
-  for (let i = -3; i <= 3; i++)
-    ball(bed, i * 0.356, 1.128, 0.423, 0.437, 0.093 + random() * 0.046, 1.157, cream).rotation.y =
-      0.063 * i
-  box(bed, 0, 1.16, -0.579, 3.033, 0.237, 0.446, milk, 0.116)
-  design?.bedding(bed)
   const album = group(bed, 0.573, 1.272, 0.41, 0.18, 'album')
-  box(album, 0, 0.049, 0, 0.664, 0.103, 0.75, walnut, 0.035)
-  box(album, 0, 0.108, 0, 0.57, 0.02, 0.624, ivory)
-  heart(album, 0, 0.133, 0, 0.123, 'album').rotation.x = -pi / 2
   const note = group(bed, -0.431, 1.306, 0.33, -0.15, 'anniversary')
-  box(note, 0, 0, 0, 0.51, 0.041, 0.354, milk, 0.019)
-  heart(note, 0, 0.031, 0, 0.08, 'anniversary').rotation.x = -pi / 2
+  if (design) design.keepsakes(album, note)
+  else {
+    box(album, 0, 0.049, 0, 0.664, 0.103, 0.75, walnut, 0.035)
+    box(album, 0, 0.108, 0, 0.57, 0.02, 0.624, ivory)
+    heart(album, 0, 0.133, 0, 0.123, 'album').rotation.x = -pi / 2
+    box(note, 0, 0, 0, 0.51, 0.041, 0.354, milk, 0.019)
+    heart(note, 0, 0.031, 0, 0.08, 'anniversary').rotation.x = -pi / 2
+  }
   // Keep both personal actions reachable while the two sleeping places
   // are in use. The album and letter share the strip between the blankets.
   moving(album)
@@ -507,16 +515,20 @@ function bedroom(p) {
     note.position.set(-0.431 * (1 - u) - edge, 1.306 + 0.017 * u, 0.33 - 0.056 * u)
     note.rotation.y = -0.15 * (1 - u)
   }
-  const fluffy = cyl(p, -1.08, 0.04, -1.4, 0.648, 0.069, ivory)
-  fluffy.scale.z *= 1.33
+  if (!design) {
+    const fluffy = cyl(p, -1.08, 0.04, -1.4, 0.648, 0.069, ivory)
+    fluffy.scale.z *= 1.33
+  }
+  const corner = design ? moving(group(p)) : p
+  if (design) rooms[2].workCorner = corner
   for (let j = 0; j < 2; j++) {
     const x = -1.342 - j * 1.193
-    box(p, x, 1.448, -5.442, 1.189, 2.883, 0.912, ink, 0.047)
-    box(p, x, 1.445, -4.973, 1.135, 1.493, 0.03, 0xacc4c2)
-    for (const h of [0.709, 1.445, 2.184]) box(p, x, h, -4.954, 1.156, 0.027, 0.02, milk)
-    box(p, x, 1.457, -4.944, 0.023, 2.853, 0.022, ivory)
+    box(corner, x, 1.448, -5.442, 1.189, 2.883, 0.912, ink, 0.047)
+    box(corner, x, 1.445, -4.973, 1.135, 1.493, 0.03, 0xacc4c2)
+    for (const h of [0.709, 1.445, 2.184]) box(corner, x, h, -4.954, 1.156, 0.027, 0.02, milk)
+    box(corner, x, 1.457, -4.944, 0.023, 2.853, 0.022, ivory)
   }
-  const desk = table(p, -4.087, -5.318, 2.255, 1.057, 0.922, honey)
+  const desk = table(corner, -4.087, -5.318, 2.255, 1.057, 0.922, honey)
   desk.userData.action = 'pc'
   for (const s of [-1, 1]) {
     const m = group(desk, s * 0.529, 0, -0.209, -s * 0.137)
@@ -544,9 +556,9 @@ function bedroom(p) {
   }
   box(desk, 0, 0.96, 0.157, 0.723, 0.062, 0.28, ink, 0.029)
   for (let i = -4; i <= 4; i++) box(desk, i * 0.074, 0.995, 0.157, 0.056, 0.014, 0.194, ash)
-  const deskChair = moving(chair(p, -4.097, -4.187, -0.1, ink, true))
+  const deskChair = moving(chair(corner, -4.097, -4.187, -0.1, ink, true))
   deskChair.name = 'Schreibtischstuhl'
-  box(p, -5.618, 1.54, -5.451, 0.68, 3.08, 0.964, milk)
+  box(corner, -5.618, 1.54, -5.451, 0.68, 3.08, 0.964, milk)
   for (const z of [-3.47, -1.67]) plant(p, -5.836, z, 0.31, 0.945)
   for (let i = 0; i < 15; i++)
     box(p, -5.865, 0.422, -2.564 + i * 0.093, 0.147, 0.762, 0.084, cream, 0.028)
