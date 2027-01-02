@@ -1,6 +1,6 @@
 # Prüfbericht · Unser Zuhause 3.0
 
-**Aktuell am 2. Januar 2027** · [Knetküche und Kochbuch](#knetküche-und-kochbuch) · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
+**Aktuell am 2. Januar 2027** · [Schlafzimmer in Traumleben](#schlafzimmer-in-traumleben) · [Knetküche und Kochbuch](#knetküche-und-kochbuch) · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
 
 Die älteren Einträge beschreiben den jeweiligen damaligen Stand. Die ersten Browseraufnahmen und die aktuelle Testbilanz stehen am Ende.
 
@@ -38,6 +38,7 @@ node --test tests/*.mjs
 node tests/simulation/room.mjs
 node tests/simulation/app.mjs
 node tests/simulation/clay-kitchen.mjs
+node tests/simulation/bedroom.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
@@ -458,3 +459,25 @@ Alle 83 Logiktests, 38 zusätzliche Node-Aufrufe und die zwei Python-Prüfungen 
 ### Rezeptbilder erneuern
 
 Bei Änderungen an Modellen oder Reihenfolge die lokale Vorschau mit `python3 tools/vorschau.py` öffnen. Den Ausdruck aus [tools/rezeptbilder.js](tools/rezeptbilder.js) in der Entwicklerkonsole dieser Vorschau ausführen. Er rendert aus den vorhandenen 3D-Modellen ein transparentes Raster von vier mal drei Tellern. Die heruntergeladene [gerichte.png](docs/welten/gerichte.png) unter `docs/welten/` sichern. Die Schlüssel in `tests/simulation/clay-kitchen.mjs` und das Raster in `wohnung/ideas.js` sowie `wohnung/navigation.css` bei Bedarf anpassen. Übersicht und Detailansicht anschließend auch mit gesetztem Filter vergleichen.
+
+## Schlafzimmer in Traumleben
+
+**2. Januar 2027** · [Code d0072219](https://github.com/Nilsundso/Daria/commit/d00722198d6ac68fc278fdb28c7304661e162038) · [Bedienung](docs/welten/SPIELEN.md#schlafzimmer-in-traumleben)
+
+### Bilder und Gestaltung
+
+Als visuelle Orientierung dienten die [Wohnraumreferenz im Master-Prompt](https://www.simtimes.de/sims4/sets/leseecke-set/) und das [Schlafzimmer aus dem Modern Luxe Kit von EA](https://www.ea.com/en-ca/games/the-sims/the-sims-4-modern-luxe-kit). Beim Vergleich ging es um die Höhe des gepolsterten Kopfteils, Stoffkanten und Lichtinseln neben dem Bett. Das neue Modell verwendet eigene Geometrien und Muster. Die Bilderrahmen zeigen in allen hier gespeicherten Aufnahmen die eingebauten Landschaftsmotive. Der lokale Testserver ließ die drei persönlichen Fotos für diese Aufnahmen aus.
+
+| Ansicht | Früher | Aktueller Stand |
+| --- | --- | --- |
+| [Raum bei Tag](docs/welten/schlafzimmer/vorher.jpg) | Die Tagesdecke bestand aus einzelnen Quadern. Buch und Brief hatten fast dasselbe Herzmotiv. | [Tagesansicht](docs/welten/schlafzimmer/jetzt.jpg) mit gestepptem Kopfteil, durchgehendem Stoff, gefalteter Kante und Fransen. Das Album trägt die Aufschrift „Fotos“, der Brief das Datum. |
+| [Nahaufnahme bei 390 Pixeln Breite](docs/welten/schlafzimmer/vorher-mobil.jpg) | Eine Lampe war angeschnitten, die Schreibtischecke lag vor dem Fußende. Ohne Figuren fehlte die Nahaufnahme. | [Abend](docs/welten/schlafzimmer/bett-mobil.jpg) und [Nacht](docs/welten/schlafzimmer/nacht.jpg) mit zwei Lampen. Die Nahaufnahme übersteht das Öffnen des Albums. Beim Rückweg zur Raumansicht erscheint der Schreibtisch wieder. |
+| [Nahaufnahme ohne Figuren](docs/welten/schlafzimmer/abend.jpg) | Die Beleuchtung überstrahlte die Umgebung der Schirme. | Die vorhandenen beiden Lichtquellen arbeiten mit niedrigerer Tageshelligkeit. Am Abend hebt sich der Faltenwurf der Schirme vom Licht auf der Wand ab. Beide Lichtfarben und Helligkeiten sind weiter einstellbar. |
+
+### Treffer, Animation und Bedienung
+
+- Alle 83 Logiktests, 39 zusätzlichen Node-Aufrufe und beide Python-Prüfungen bestanden. In der simulierten Szene enthielt Traumleben 318 Meshes mit 505.636 Dreiecken, vorher 311 mit 473.700. Die Werte für Knetmodus und Insel blieben gleich. Der separate Prüfaufruf für das Schlafzimmer wurde nach der letzten Kamerakorrektur wiederholt.
+- `tests/simulation/bedroom.mjs` prüft 216 Treffer in vier Fenstergrößen mit und ohne Figuren. Für vier Drehungen wurde das Bett direkt im 3D-Modell versetzt. Der Test trennt Kamerageometrie und zulässige Stellplätze. `bed.mjs` nutzt separat das echte Einrichtungsmenü, prüft Lesen, Kuscheln, Abbruch, Schlafen und vier Neustarts im pausierten Zustand. `quilt.mjs` prüft 212 Punkte an den Schuhspitzen. Im [WebKit-Bild der Schlafposition](docs/welten/schlafzimmer/schlafen.jpg) bleiben die getrennten Decken und der Platz für beide Erinnerungsstücke sichtbar.
+- WebKitGTK mit WebGL 2 und Softwaregrafik lief bei [320 × 568](docs/welten/schlafzimmer/kompakt.jpg), [390 × 844](docs/welten/schlafzimmer/ohne-figuren.jpg), [844 × 390](docs/welten/schlafzimmer/querformat.jpg) und [1100 × 740](docs/welten/schlafzimmer/auswahl.jpg). Simulierte Berührungen erfolgten in allen vier Größen, zusätzliche Mausereignisse am großen Bildschirm. Getestet wurden Bett, Album, Jahrestag, die kleinen Bücher, beide Lampenschalter und die Rückkehr zur vorherigen Ansicht. Auf kleinen Bildschirmen verschwindet die untere Leiste, solange die Objektauswahl davorliegt.
+- Die Tastaturprüfung startete bei 390 und 1100 Pixeln Breite mit Fokus auf „18. August“. Tab, Eingabe und Esc öffneten und schlossen Jahrestag, Fotoalbum und Date-Ideen. Der Fokus kehrte jeweils zur Ausgangstaste zurück. Die größte Abweichung der gemessenen Kamerawerte lag unter 0,000001.
+- Die Web-App erkannte lokal eine simulierte Folgeversion zu `3.0.0-20270102.3`. Speichern, Neuladen, Abendlicht, Abmeldung und Ablauf der Sitzung bestanden erneut. Die Prüfungen liefen ohne Installation auf einem echten Mobilgerät. Der aktualisierte Playwright-Test `tests/navigation.py` wurde auf Syntax geprüft. Die Chromium-Datei fehlte weiterhin.

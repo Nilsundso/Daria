@@ -126,3 +126,9 @@
 - [563bd21b](https://github.com/Nilsundso/Daria/commit/563bd21b8904a120edf8aba962eb07838a287b89) ergänzt ein antippbares Kochbuch, handgeformtes Geschirr und neue Nahansichten. Die Magnete am Kühlschrank öffnen Tierfotos, Quiz, Countdown und eine Nachricht.
 - Die zwölf Rezeptkarten zeigen die Gerichte aus der 3D-Wohnung. Beim Zurückgehen bleiben Filter, Fokus und Kameraposition erhalten. Kleine Ziele reagieren auf den genauen Berührungspunkt, auch wenn der Browser den Klick rundet.
 - App-Kennung auf `3.0.0-20270102.2` erhöht. Das Rezeptbild ist in der Prüfung des privaten Dienstes enthalten. [Bilder und Bedienung](docs/welten/SPIELEN.md#in-der-knetküche) · [Vergleich und Tests](TEST_REPORT.md#knetküche-und-kochbuch).
+
+## 2. Januar 2027 · Schlafzimmer in Traumleben
+
+- [d0072219](https://github.com/Nilsundso/Daria/commit/d00722198d6ac68fc278fdb28c7304661e162038) ergänzt ein gestepptes Kopfteil, Stoffkissen, eine Tagesdecke mit Fransen, zwei einzeln einstellbare Nachttischlampen und gerahmte Pflanzenmotive. Die zwei beweglichen Schlafdecken und die Leseposen bleiben erhalten.
+- Album und Brief sind am Einband und am Datum erkennbar. **Kamerawinkel → Doppelbett aus der Nähe** funktioniert in Traumleben auch ohne Figuren. Auf kleinen Bildschirmen liegen Jahrestag, Fotoalbum und Date-Ideen nebeneinander.
+- Die Web-App trägt die Kennung `3.0.0-20270102.3`. [Ansichten und Bedienung](docs/welten/SPIELEN.md#schlafzimmer-in-traumleben) · [Prüfbericht](TEST_REPORT.md#schlafzimmer-in-traumleben). Die bisherige Website bleibt unverändert.

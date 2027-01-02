@@ -27,6 +27,23 @@ Dafür kann die Zeit angehalten bleiben. Selbst wenn Daria und Nils beschäftigt
 
 [Menü auf dem Handy](bedienung/390-traum-sofa.jpg) · [Knetsofa im Hochformat](bedienung/390-zuhause-couch.jpg) · [Werkzeugleiste der Insel](bedienung/1250-block-play.jpg) · [Objektmenü der Insel](bedienung/1250-block-personal.jpg)
 
+## Schlafzimmer in Traumleben
+
+Wählt **Traumleben → Schlafen**. Das grüne Buch öffnet euer Fotoalbum. Hinter dem Brief mit dem roten Herzen steckt der Countdown zum 18. August. Tippt auf die Bettdecke, wenn ihr zwischen Fotos, Jahrestag und Date-Ideen wählen möchtet. Alle drei Ziele stehen auch unten am Bildschirm zur Auswahl.
+
+![Bett mit der Auswahl für Fotoalbum, Jahrestag und Date-Ideen](schlafzimmer/auswahl.jpg)
+
+**Kamerawinkel → Doppelbett aus der Nähe** funktioniert auch mit ausgeblendeten Figuren. Die Ansicht folgt beim nächsten Aufruf der neuen Position und Drehung des Betts. Beim Wechsel zurück zu **Schlafen** seht ihr wieder die Schreibtischecke. Tippt auf eine der beiden Lampen, um Helligkeit und Lichtfarbe einzustellen. Die kleinen Bücher daneben führen zu euren Date- und Kochideen.
+
+![Schlafzimmer am Abend mit dem Fotoalbum und dem Brief zum 18. August](schlafzimmer/abend.jpg)
+
+| Ansicht | Auf dem Handy |
+| --- | --- |
+| Bedienung | [Schnellzugriffe](schlafzimmer/kompakt.jpg) · [Ohne Figuren](schlafzimmer/ohne-figuren.jpg) · [Querformat](schlafzimmer/querformat.jpg) |
+| Mit Licht und Figuren | [Abend](schlafzimmer/bett-mobil.jpg) · [Nacht](schlafzimmer/nacht.jpg) · [Zwei Bettdecken](schlafzimmer/schlafen.jpg) |
+
+Die Fotos in den Bilderrahmen sind für die Aufnahmen durch die eingebauten Landschaftsmotive ersetzt. [Vorher und nachher im Prüfbericht](../../TEST_REPORT.md#schlafzimmer-in-traumleben)
+
 ## In der Knetküche
 
 Öffnet **Unser Zuhause → Küche**. Rechts neben dem Herd steht das aufgeschlagene Kochbuch. Tippt auf eine der beiden Seiten, um die zwölf Gerichte zu sehen. Wenn das Buch zu klein ist, holt es mit **Kamerawinkel → Kochbuch aus der Nähe** heran.
