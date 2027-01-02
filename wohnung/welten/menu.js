@@ -201,6 +201,7 @@ export function initMenu(ctx) {
     button(main, 'Figuren gestalten', () => ctx.editor())
     button(main, 'Spielstände', saves)
     button(main, 'Klang', ctx.sound.settings)
+    button(main, 'App & Zugang', view.appInfo)
     button(main, 'Alle Funktionen', () => $('#tools [aria-label="Menü"]').click())
     if (lastError) report(Error(lastError))
   }
@@ -212,6 +213,7 @@ export function initMenu(ctx) {
     button(settings, 'Welten', chooser, 'worlds')
     button(settings, 'Figuren', () => ctx.editor())
     button(settings, 'Spielstände', saves)
+    button(settings, 'App & Zugang', view.appInfo)
   }
   if (disk.problem) toast('Automatisches Speichern pausiert. Bitte den Spielstand prüfen.')
   setInterval(() => {

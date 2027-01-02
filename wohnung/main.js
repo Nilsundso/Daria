@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { world, levels, local } from './welten/save.js'
+import { startApp } from './app.js'
 import { initMenu } from './welten/menu.js'
 import { gamepad } from './welten/pad.js'
 import { audioKit } from './welten/sound.js'
@@ -222,6 +223,7 @@ const ctx = {
 }
 ctx.sound = audioKit(ctx)
 initMenu(ctx)
+startApp(ctx)
 setup(view)
 const initialView = local.view
 resize()

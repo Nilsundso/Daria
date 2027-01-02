@@ -1,0 +1,23 @@
+main[data-panel='app'] p {
+  margin: 0 0 12px;
+}
+main[data-panel='app'] p[role='status'] {
+  font-weight: 700;
+}
+main[data-panel='app'] button {
+  margin: 0 5px 12px 0;
+}
+main[data-panel='app'] [hidden] {
+  display: none !important;
+}
+body.has-update #tools [aria-label='Menü']::after {
+  content: '';
+  background: #e85f38;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+  position: absolute;
+  right: 2px;
+  top: 2px;
+}

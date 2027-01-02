@@ -33,7 +33,7 @@ document.querySelector('form').onsubmit=async e=>{
   else document.querySelector('#error').textContent='Der Einladungscode ist ungültig.'
 }
 </script></html>"""
-STATIC = re.compile(r'(?:index\.html|klassisch\.html|spiele\.html|tierwelt\.html|lagerfeuer\.html|'
+STATIC = re.compile(r'(?:app\.webmanifest|app-(?:180|192|512)\.png|index\.html|klassisch\.html|spiele\.html|tierwelt\.html|lagerfeuer\.html|'
                     r'Titelbild\.jpg|extras\.js|universe\.(?:css|js)|[245]\.jpg|Musik[1-6]\.mp3|'
                     r'wohnung/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9._-]+\.(?:js|css)|'
                     r'(?:assets/games|cover|kalender|Bilder|bilder|docs/welten)/[\w/ .-]+\.(?:webp|jpg|jpeg|png))')

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#214d47">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/app-180.png">
+  <title>Unser Zuhause · Anmelden</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0; min-height: 100dvh; display: grid; place-items: center;
+      background: #e6ecde; color: #214d47; font: 16px/1.5 system-ui, sans-serif;
+      padding: max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+    }
+    main {
+      width: min(386px, 100%); background: #fffaf0; padding: 32px;
+      border-radius: 30px; box-shadow: 0 16px 46px #2c49331a, 0 3px 4px #34493618;
+    }
+    img { display: block; border-radius: 24px; width: 74px; margin: auto }
+    h1 { font: 34px/1.15 Georgia,serif; text-align: center; margin: 20px 0 8px; letter-spacing: -.03em }
+    p { text-align: center; margin: 0 0 22px }
+    label { font-size: 15px; font-weight: 650 }
+    input,button {
+      width: 100%; padding: 13px 15px; font: inherit; border-radius: 14px;
+      border: 1px solid #9db8a9; margin-top: 6px; color: inherit;
+    }
+    button { background: #214d47; margin-top: 18px; color: white; border: 0; font-weight: 650; cursor: pointer }
+    :focus-visible { outline: 3px solid #c2703a; outline-offset: 3px }
+    [role=status]:not(:empty) { margin: 14px 0 0; color: #943d2b; font-size: 14px }
+  </style>
+</head>
+<body>
+  <main>
+    <img alt="" src="/app-192.png">
+    <h1>Unser Zuhause</h1>
+    <p>Schön, dass du da bist.</p>
+    <form method="post" action="/anmelden">
+      <label for="secret">Passwort</label>
+      <input id="secret" type="password" maxlength="512" autocomplete="current-password" required>
+      <button>Wohnung öffnen</button>
+    </form>
+    <p role="status"></p>
+    <noscript>Bitte aktiviere JavaScript für die Anmeldung und die Wohnung.</noscript>
+  </main>
+  <script>
+    const secret = document.querySelector('#secret')
+    const submit = document.querySelector('button')
+    const message = document.querySelector('[role=status]')
+    document.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault()
+      if (submit.disabled) return
+      submit.disabled = true
+      message.textContent = ''
+      try {
+        const response = await fetch('/anmelden', {
+          method: 'POST', body: secret.value, redirect: 'error',
+          signal: AbortSignal.timeout(12000),
+        })
+        if (response.status === 204) {
+          location.reload()
+          return
+        }
+        message.textContent = response.status === 429
+          ? 'Bitte warte eine Minute und versuche es erneut.'
+          : 'Anmeldung fehlgeschlagen. Prüfe dein Passwort.'
+      } catch {
+        message.textContent = 'Der Zugang ist gerade nicht erreichbar.'
+      } finally {
+        secret.value = ''
+        submit.disabled = false
+        secret.focus()
+      }
+    }
+  </script>
+</body>
+</html>
