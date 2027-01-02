@@ -1,6 +1,6 @@
 # Prüfbericht · Unser Zuhause 3.0
 
-**Aktuell am 1. Januar 2027** · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
+**Aktuell am 2. Januar 2027** · [Objektmenüs und Knetsofa](#wohnung-als-oberfläche) · [App und Anmeldung](#app-und-anmeldung) · [WebGL im Browser](#webgl-im-browser) · [Vergleich und Korrekturen](#browserbilder-und-referenzen) · [Tests wiederholen](#wiederholung-der-prüfungen)
 
 Die älteren Einträge beschreiben den jeweiligen damaligen Stand. Die ersten Browseraufnahmen und die aktuelle Testbilanz stehen am Ende.
 
@@ -36,12 +36,14 @@ Im vollständigen Checkout des Entwicklungsbranches aus dem Projektordner starte
 ```sh
 node --test tests/*.mjs
 node tests/simulation/room.mjs
+node tests/simulation/app.mjs
 node tests/simulation/coop.mjs
 node tests/simulation/atlas.mjs
 node tests/simulation/portraits.mjs
 node tests/simulation/looks.mjs
 node tests/simulation/objects.mjs
 node tests/simulation/pose.mjs
+node tests/simulation/quilt.mjs
 node tests/simulation/utensils.mjs
 for id in zuhause traum
 do
@@ -54,15 +56,26 @@ do
   node tests/simulation/snacks.mjs "$id" || exit 1
   node tests/simulation/reading.mjs "$id" || exit 1
   node tests/simulation/dance.mjs "$id" || exit 1
+  node tests/simulation/bed.mjs "$id" || exit 1
 done
 for id in zuhause traum block
 do
   node tests/simulation/scene.mjs "$id" || exit 1
+  node tests/simulation/personal.mjs "$id" || exit 1
 done
 node tests/simulation/journey.mjs
 ```
 
 Die Szenentests verwenden standardmäßig `linkedom/worker`. Für die protokollierten Läufe zeigte `DOM_MODULE` auf die separat geladene worker.js von LinkeDOM als lokales ES-Modul (Git-Blob fa7dc792b82e558ed5265cbe5b175e7a859264cf). Three.js, Anwendungscode, Geometrie, Kamera, Projektion, Bewegungslogik, Eingabe-Handler und Speicherlogik werden ausgeführt. Ersetzt sind Browserfenster, HTML-Darstellung, Uhrsteuerung, WebGL-Ausgabe, Audioplayer und TextureLoader. Beim Laden der Hüllen prüft der Test die Existenz der Dateien und die Texturzuordnung.
+
+### Private App und Server
+
+Aus dem Projektordner mit Python 3, aiohttp, Pillow und der OpenSSL-Kommandozeile ausführen. Der Test erzeugt eine kurzlebige Passphrase und ein lokales Testzertifikat. Er benötigt keine echten Zugangsdaten.
+
+```sh
+python3 tests/preview.py
+python3 tests/privat.py
+```
 
 ### Playwright mit Chromium
 
@@ -386,3 +399,37 @@ Die Links **breit** und **schmal** beziehen sich auf Fenster mit 1250 × 800 und
 - **Leseplatz.** Beide Figuren reservieren denselben Zugang nacheinander. In vier simulierten Fenstergrößen wurden sechs Ziele und der Tisch in allen vier Drehungen geprüft. Zwei neue Prozesse reproduzierten die pausierte Lesepose. Unzulässige gleichzeitige Belegungen und Sesselaufträge im Knetmodus werden verworfen.
 - **Tanz.** Für beide Wohnstile und drei Kombinationen von Körpermaßen wurden 6.744 Fußpositionen und 2.052 Handkontakte während der vollen Griffphase gemessen. Weitere Tests prüfen freie und verstellte Tanzflächen, den Standfuß sowie Abbruch vor und nach der Mitte. Je Wohnung gelangen drei Neustarts während Drehung, Schritt und Abbruch.
 - **Speichern und Audio.** Beim Einstieg über die Uhr fehlte die Snacksorte. Ein Regressionstest reproduzierte den ungültigen Auftrag. Beide Zugänge wählen jetzt zuerst die Sorte. Der einfache Python-Dateiserver lieferte bei einem MP3-Teilabruf die ganze Datei, worauf WebKit die Wiedergabe abbrach. Die lokale Vorschau nutzt den Dateihandler des Bauraums. Für alle sechs Dateien wurden HTTP 206, der angeforderte Bereich und die tatsächlichen Bytes kontrolliert. Raum und Anmeldung werden in der Vorschau nicht gestartet.
+
+## Wohnung als Oberfläche
+
+**2. Januar 2027** · [Code der Bedienung](https://github.com/Nilsundso/Daria/commit/e7feb0659fab73ded25fedfd94033b6574222ce5) · [Aufnahmen aus WebKit](docs/welten/bedienung) · [Anleitung](docs/welten/SPIELEN.md#direkt-in-der-wohnung)
+
+83 Logiktests, 37 weitere Node-Aufrufe und die beiden Python-Tests für die lokale Vorschau und den privaten Zugang bestanden. Die Szenen im simulierten DOM umfassten in dieser Konfiguration 240 Meshes und 292.348 Dreiecke im Knetmodus, 311 und 473.700 in Traumleben sowie 109 und 23.362 auf der Insel. Das sind Geometriezahlen. Die Bildrate auf dem Handy bleibt zu messen.
+
+### Bildvergleich und Bedienung
+
+| Stil | Vorbild und vorheriger Stand | Beobachtung im Browser |
+| --- | --- | --- |
+| Traumleben | [Aktionsmenü aus Die Sims 4](https://simscommunity.info/2023/03/03/first-look-at-the-new-social-pie-menu-coming-to-base-game/) und [bisheriges Wohnzimmer](docs/welten/browser/1250-traum-wohnzimmer.jpg) | Helle Einzeltasten bilden einen Ring um den [Plattenspieler](docs/welten/bedienung/1250-traum-personal.jpg). Die Auswahl ist grün markiert. Unten links liegen die Porträts. Auf dem [Handy](docs/welten/bedienung/390-traum-sofa.jpg) bleibt der Blick aufs Sofa frei, weil die Aktionsflächen in zwei Spalten nach unten rücken. |
+| Blockabenteuer | [Minecraft mit Werkzeugleiste](https://digitane.jp/online/topics/minecraft/27177/) und [frühere Inselansicht](docs/welten/block.jpg) | Die [acht Plätze](docs/welten/bedienung/1250-block-play.jpg) haben quadratische, kantig schattierte Rahmen. Der aktive Block ist doppelt hervorgehoben. Die [Objektauswahl](docs/welten/bedienung/1250-block-personal.jpg) funktioniert aus der Übersicht. Materialvielfalt und Vegetation bleiben ausbaufähig. |
+| Unser Zuhause | [V2](docs/wohnung/living.jpg) und [vorheriges Knetsofa](docs/welten/browser/1250-zuhause-wohnzimmer.jpg) | Die [Raumansicht](docs/welten/bedienung/1250-zuhause-living.jpg) behält die Aufteilung. In der [Nahaufnahme](docs/welten/bedienung/1250-zuhause-couch.jpg) sind die eingedrückten Polster, Kanten, Deckenfalten und Tiergesichter sichtbar. In der ersten Ansicht verdeckten Möbel das Sofa. Der geänderte Blickwinkel hält beide Kissen auch [im Hochformat](docs/welten/bedienung/390-zuhause-couch.jpg) erreichbar. |
+
+WebKitGTK mit WebGL 2 und Softwaregrafik lief unter anderem bei 320 × 568, 390 × 844, 844 × 390 und 1250 × 800. Zum Test des Plattenspielers wurden 3D-Koordinaten auf die Leinwand projiziert und Zeigerereignisse ausgelöst. Die Liedauswahl mit sechs Liedern und Spotify ließ sich in allen drei Stilen öffnen. In den Wohnwelten folgten Filmideen und zwölf Kochideen. Für sieben Objektmenüs wurden zusätzlich die linke obere und rechte untere Ecke vorgegeben. Die Mittelpunkte der Tasten lagen im Fenster und waren anklickbar. Die ausgewählten Aufnahmen enthalten keine privaten Albumfotos.
+
+### Automatische Prüfungen
+
+- `personal.mjs` läuft in allen drei Welten. Geprüft sind unter anderem die unveränderte Kamera nach Liedwahl und Filmidee, das Album, die Pause und die zusätzlichen Inselaktionen. In den Wohnungen bleiben Kochideen, Jahrestag, Quiz und Regal mit 58 Hüllen bei unsichtbaren Figuren und mit acht bereits vergebenen Aktionsplätzen erreichbar. Die Warteschlange bleibt gleich. Die Kissen wurden über Kamerastrahlen ausgewählt.
+- Beim ersten Lauf öffneten nur vier von sieben Funktionsblöcken ihre Inhalte direkt. Die übrigen blieben im zusätzlichen Menü hängen. Der Modus „Benutzen“ öffnet jetzt alle sieben direkt. `objects.mjs` und die zwei Bauraumtests bestanden erneut.
+- Der Testaufbau führt angeforderte Animationsbilder in Reihenfolge aus und kann sie abbrechen. Die Reise mit zwölf Starts einschließlich Editor, Weltwechsel und Wiederaufnahme lief durch. Beide Wohnstile bestanden die Bettprüfung mit vier unterbrochenen und wieder geladenen Ständen je Welt. `quilt.mjs` prüfte 212 Positionen unter den Decken. Die Porträt-, Lese-, Tanz-, Küchen-, Musik- und Regaltests liefen erneut.
+
+## App und Anmeldung
+
+[Geprüfter Code](https://github.com/Nilsundso/Daria/commit/282ec136679d2a5185030048fdc4cc6aeaeef8e2) · [Einrichtung](PRIVAT.md) · [Anmeldung](docs/welten/bedienung/390-anmeldung.jpg) · [Update](docs/welten/bedienung/390-update.jpg)
+
+- `tests/privat.py` lief auf der Loopback-Adresse über HTTP und HTTPS mit einem dafür erzeugten und vom Client geprüften Testzertifikat. Geprüft wurden öffentliche Symbole und Manifest, Anmeldung auf allen sechs HTML-Seiten, gesperrte Direktlinks zu Medien und Skripten, Zugriff mit Sitzung, MP3-Teilabrufe, zwei unabhängige Sitzungen, Ablauf, Abmeldung, Begrenzung der Anmeldeversuche und Ablehnung von fremdem Host und fremder Herkunft. Ohne gültige Sitzung erhielten direkte Medienanfragen HTTP 401. Mit gültiger Sitzung lieferte der Teilabruf 31 Bytes mit HTTP 206. Ungeschütztes HTTP auf einer Heimnetzadresse wurde beim Start abgelehnt.
+- `tests/simulation/app.mjs` prüft die aktuelle und eine abweichende Versionskennung, Verlust der Verbindung, die Anmeldeseite anstelle eines Updates, eine unbekannte Antwort und den Abbruch vor dem Neuladen. Während des Einrichtens, nach einem abgelehnten Verlassen und bei einem echten Konflikt im simulierten Speicher bleibt die Seite offen. Nur der letzte erfolgreiche Durchlauf ruft nach dem Speichern das Neuladen auf.
+- Im separaten WebKit-Durchlauf auf dem lokalen Rechner mit 390 × 844 Pixeln wurde der Versionswechsel auf dem Testserver simuliert. Nach **Speichern & aktualisieren** blieb die gewählte Abendbeleuchtung erhalten. Abmeldung und ein im Test vorgezogener Ablauf der Sitzung führten zurück zur Anmeldung. Die Browserprüfung lief über lokales HTTP. HTTPS war Gegenstand des separaten Python-Tests.
+
+### Noch zu prüfen
+
+Auf einem echten Android-Gerät und einem iPhone jeweils per vertrauenswürdigem HTTPS anmelden, installieren, über das Symbol erneut öffnen, den App-Wechsel sowie Hoch- und Querformat testen. Die lokale Datenhaltung im Browser und im App-Fenster vergleichen. Bei einem zweiten Update die App nach Konflikt und veränderter Passphrase wieder öffnen. Eine echte private Adresse ist noch nicht eingerichtet. Die öffentliche Website und das öffentliche GitHub-Projekt sind weiterhin eigenständig erreichbar. Die bisherigen Einschränkungen bei Chromium, physischem Controller, Smart-TV und Messungen auf den Zielgeräten gelten weiter.

@@ -1,6 +1,33 @@
 # Unser Zuhause 3.0 ausprobieren
 
-Diese Version liegt im [Entwicklungszweig](https://github.com/Nilsundso/Daria/tree/feature/multiverse-v3). Die öffentliche Website bleibt unverändert. Für die lokale Vorschau mit Musik brauchst du Python 3 und das Paket `aiohttp`, das auch der optionale Bauraum verwendet. Starte im entpackten Projektordner den Vorschau-Server.
+Diese Version liegt im [Entwicklungszweig](https://github.com/Nilsundso/Daria/tree/feature/multiverse-v3). Die öffentliche Website bleibt unverändert. Die [Anleitung zur privaten App](../../PRIVAT.md) beschreibt die Anmeldung, die Einrichtung auf dem Handy und den Update-Ablauf. Der hier beschriebene Vorschau-Server läuft ohne Anmeldung.
+
+## Direkt in der Wohnung
+
+Klicke oder tippe auf den Gegenstand. Auf größeren Bildschirmen öffnen sich die Aktionen rund um die Auswahl. Auf dem Handy findest du die gleichen Tasten am unteren Rand. Ein Klick auf das Kreuz schließt die Auswahl und lässt die Kamera an ihrem Platz. **Menü** bietet einen zweiten Weg zu den persönlichen Funktionen.
+
+| In der Wohnung | Das könnt ihr direkt öffnen |
+| --- | --- |
+| Sofa | Filmabend, Filmideen, Lagerfeuer, Fotoalbum und Date-Ideen |
+| Bett | Fotoalbum, 18. August und Date-Ideen |
+| Kühlschrank oder Herd | Kochideen und Date-Ideen |
+| Plattenspieler | Sechs Lieder, Wiedergabe, nächster Titel und Spotify |
+| Spieletisch | Spieleregal mit 58 Hüllen, Brettspiele und Minispiele |
+| Kuh oder Nilpferd | Passende Tierfotos und Tierquiz |
+
+Dafür kann die Zeit angehalten bleiben. Selbst wenn Daria und Nils beschäftigt oder ganz ausgeblendet sind, lassen sich die Inhalte öffnen. Über **Mit Figuren** bekommt ihr bei eingeblendeten Figuren die zusätzlichen Aktionen. Die frei gesetzten Funktionsblöcke auf der Insel öffnen ihre Inhalte im Modus **Benutzen** direkt.
+
+![Liedwahl am Plattenspieler in Traumleben](bedienung/1250-traum-personal.jpg)
+
+**Im Knetmodus** findet ihr unter **Kamerawinkel → Sofa aus der Nähe** zwei besondere Kissen. Tippt auf die Kuh oder das Nilpferd, um die zugehörigen Fotos oder das Tierquiz zu öffnen. Die Kamera folgt auch einem umgestellten Sofa.
+
+![Knetsofa mit Kuh und Nilpferd](bedienung/1250-zuhause-couch.jpg)
+
+[Menü auf dem Handy](bedienung/390-traum-sofa.jpg) · [Knetsofa im Hochformat](bedienung/390-zuhause-couch.jpg) · [Werkzeugleiste der Insel](bedienung/1250-block-play.jpg) · [Objektmenü der Insel](bedienung/1250-block-personal.jpg)
+
+## Lokale Vorschau auf einem Rechner
+
+Für die lokale Vorschau mit Musik brauchst du Python 3 und das Paket `aiohttp`, das auch der optionale Bauraum verwendet. Starte im entpackten Projektordner den Vorschau-Server.
 
 ```sh
 python3 tools/vorschau.py
@@ -14,7 +41,7 @@ Für die 3D-Ansicht wird ein aktueller Browser mit WebGL 2 benötigt. Beim direk
 
 ## Bildvergleich
 
-Diese Aufnahmen stammen direkt aus dem Spiel im Browser. Beide Wohnstile zeigen denselben Sommertag, dieselben fiktiven Startfiguren und dieselben Kamerapositionen. Alle Motive findet ihr im [breiten und schmalen Fenster](../../TEST_REPORT.md#browserbilder-und-referenzen).
+Die folgenden älteren Browserbilder dokumentieren den Stand vor der neuen Objektauswahl und dem neuen Knetsofa. Beide Wohnstile zeigen denselben Sommertag, dieselben fiktiven Startfiguren und dieselben Kamerapositionen. Alle Motive findet ihr im [breiten und schmalen Fenster](../../TEST_REPORT.md#browserbilder-und-referenzen).
 
 | Im Spiel | Traumleben | Unser Zuhause · Knetmodus |
 | --- | --- | --- |
@@ -26,7 +53,7 @@ Im [Editor](browser/390-traum-editor.jpg) könnt ihr beide Figuren verändern. D
 
 ## Lesen und Tanzen
 
-**In Traumleben** wählst du oben Daria oder Nils aus. Tippe auf den Sessel neben dem Plattenspieler oder auf das Buch auf dem Couchtisch. Mit **Im Sessel lesen** geht die Figur zum Regal, setzt sich und blättert um. Wenn beide lesen möchten, wartet die zweite Figur, bis der Sessel wieder frei ist.
+**In Traumleben** wählst du Daria oder Nils über das Porträt aus. Tippe auf den Sessel neben dem Plattenspieler oder auf das Buch auf dem Couchtisch. Wähle **Mit Figuren → Im Sessel lesen**. Die Figur geht zum Regal, setzt sich und blättert um. Wenn beide lesen möchten, wartet die zweite Figur, bis der Sessel wieder frei ist.
 
 ![Daria im Lesesessel neben dem Plattenspieler](browser/1250-lesen.jpg)
 
@@ -34,7 +61,7 @@ Unter **Kamerawinkel → Lesesessel aus der Nähe** siehst du die Leseecke auch 
 
 ![Auf dem Couchtisch liegt das Buch vom 18. August](browser/1250-couchtisch.jpg)
 
-**In beiden Wohnungen** kannst du am Plattenspieler oder über die Uhr **Zusammen tanzen** auswählen. Im Knetmodus zuerst unter **Figuren und Alltag** die Figuren einblenden. Sobald beide angekommen sind, drehen sie sich zueinander, fassen sich an den Händen und machen acht Schritte. Über **Kamerawinkel → Tanz aus der Nähe** siehst du die Bewegung vor dem Fenster. Einen Musiktitel kannst du getrennt auswählen.
+**In beiden Wohnungen** findest du am Plattenspieler unter **Mit Figuren → Zusammen tanzen** den gemeinsamen Tanz. Du kannst ihn auch über die Uhr starten. Im Knetmodus zuerst unter **Figuren und Alltag** die Figuren einblenden. Sobald beide angekommen sind, drehen sie sich zueinander, fassen sich an den Händen und machen acht Schritte. Über **Kamerawinkel → Tanz aus der Nähe** siehst du die Bewegung vor dem Fenster. Einen Musiktitel kannst du getrennt auswählen.
 
 | Traumleben | Knetmodus |
 | --- | --- |
@@ -46,13 +73,13 @@ Du kannst beim Lesen oder Tanzen pausieren und die Welt wechseln. Wenn du zurüc
 
 ![Unser Zuhause im Browser](zuhause.jpg)
 
-**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich. Die 3D-Ansichten auf dieser Seite sind Software-Renderings der Modelle ohne Bedienoberfläche.
+**Welten** oder **F2** öffnet die Auswahl. Hier stellst du die Startwelt für die Grundadresse ohne Weltparameter ein. Ein direkter Link mit `?welt=…` hat Vorrang. Beim Wechsel wird gespeichert und dieselbe Startseite mit der gewählten Welt neu geladen. Die Musik pausiert dabei. Beim nächsten Öffnen des Plattenspielers kannst du einen lokalen Titel an der gesicherten Position fortsetzen. Die Fotosammlung und die persönlichen Funktionen bleiben über das Menü zugänglich.
 
 **Unser Zuhause – Knetmodus (Klassik)** startet mit den bisherigen Räumen. Ziehen dreht, die rechte Maustaste oder zwei Finger verschieben, das Mausrad oder zwei Finger zoomen. Mit **0** geht es zur Übersicht. Über **Gaming → Spieleregal** erscheinen alle Hüllen. Suche oder filtere, wähle eine Hülle und drehe sie durch Ziehen. Mit **Esc** legst du sie zurück. Das Personen-Symbol am Kameramenü schaltet die optionalen Figuren ein.
 
 ![Traumleben im Browser](traum.jpg)
 
-**Traumleben** zeigt eure Wohnung mit den beiden Figuren. Tippe auf ein Porträt, um die Figur zu steuern. Die goldene Umrandung zeigt deine Auswahl. Über die schmale Linie unter dem Aktionsnamen siehst du den Fortschritt. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
+**Traumleben** zeigt eure Wohnung mit den beiden Figuren. Tippe auf ein Porträt, um die Figur zu steuern. Das ausgewählte Porträt hat einen grünen Rand. Über die schmale Linie unter dem Aktionsnamen siehst du den Fortschritt. Ein freier Platz auf dem Boden ist ein Bewegungsziel. Tippe auf das Sofa, den Herd oder den Plattenspieler, um eine Aktion auszuwählen. Über die Uhr erreichst du gemeinsame Aktionen, Kamera, Geschwindigkeit und Bedürfnisse. Mit **Welten → Figuren gestalten** bearbeitest du die zwei fiktiven Startfiguren. **Übernehmen** speichert beide Entwürfe. Der Editor unterstützt fünf Outfits je Figur. Beim Weltenwechsel bleibt die Auswahl erhalten.
 
 ![Fiktive Startfiguren in Traumleben, Software-Rendering](figuren.jpg)
 
@@ -62,7 +89,7 @@ Die kleinen Porträts folgen den Einstellungen im Editor, unter anderem Frisur, 
 
 ### Musik am Plattenspieler
 
-Öffne **Kamerawinkel → Plattenspieler aus der Nähe**. Mit **Lied 1 abspielen** startest du das erste Lied. Wenn du schon Musik gehört hast, zeigt die Taste die gespeicherte Liednummer. Zum Weiterschalten tippe auf **Nächstes Lied**. Nach dem sechsten folgt wieder das erste. **Plattenspieler** öffnet die sechs Lieder mit ihren persönlichen Begleittexten und dem Link zur Playlist.
+Öffne **Kamerawinkel → Plattenspieler aus der Nähe**. Mit **Lied 1 abspielen** startest du das erste Lied. Wenn du schon Musik gehört hast, zeigt die Taste die gespeicherte Liednummer. Zum Weiterschalten tippe auf **Nächstes Lied**. Nach dem sechsten folgt wieder das erste. Am Gerät öffnet **Lieder wählen** die sechs Lieder mit ihren persönlichen Begleittexten und dem Link zur Playlist.
 
 In Traumleben kannst du auch die beiden Messingtasten direkt am Gerät antippen. Die Platte hat für jedes Lied ein anderes Etikett mit der Liednummer und dem 18. August. Die Nadel wandert im Laufe des Lieds nach innen. Beim Pausieren fährt der Tonarm zurück. Für Musik aus Spotify nutzt du weiterhin die separate Playlist.
 
@@ -72,7 +99,7 @@ In Traumleben kannst du auch die beiden Messingtasten direkt am Gerät antippen.
 
 ### Etwas zu zweit machen
 
-Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kuscheln**. Beide beenden zuerst frühere Aufgaben. In der Figurenleiste siehst du, wer noch unterwegs ist, Platz macht oder wartet. Die gemeinsame Zeit beginnt, wenn beide angekommen sind. Erst nach dem Abschluss zählt die Aktion als gemeinsamer Moment.
+Wähle am Plattenspieler **Mit Figuren → Händchen halten** oder über die Uhr **Zusammen kuscheln**. Beide beenden zuerst frühere Aufgaben. In der Figurenleiste siehst du, wer noch unterwegs ist, Platz macht oder wartet. Die gemeinsame Zeit beginnt, wenn beide angekommen sind. Erst nach dem Abschluss zählt die Aktion als gemeinsamer Moment.
 
 Über die Uhr siehst du die Reihenfolge der Aktionen für die ausgewählte Figur. **Abbrechen** entfernt den gewählten Auftrag. Bei einer gemeinsamen Aktivität endet er für beide. Spätere Einträge bleiben erhalten. **Aktionen beenden** leert beide Listen. Über **Pause** hältst du die Zeit für beide an. Das gilt auch in der klassischen Wohnung, sobald du die Figuren einblendest.
 
@@ -80,7 +107,7 @@ Wähle am Plattenspieler **Händchen halten** oder über die Uhr **Zusammen kusc
 
 ### Kino zu zweit
 
-Tippe bei eingeblendeten Figuren auf den Fernseher, das Wohnsofa oder die Uhr und wähle **Kino zu zweit**. Beide gehen zum Sofa und setzen sich. Im Kurzfilm **Abend am See** fährt ein kleines Papierboot in die Dämmerung. Eine Kuh und ein Nilpferd beobachten die Glühwürmchen.
+Tippe bei eingeblendeten Figuren auf den Fernseher oder das Wohnsofa und wähle **Mit Figuren → Kino zu zweit**. Über die Uhr kommst du ebenfalls zum Kino. Beide gehen zum Sofa und setzen sich. Im Kurzfilm **Abend am See** fährt ein kleines Papierboot in die Dämmerung. Eine Kuh und ein Nilpferd beobachten die Glühwürmchen.
 
 ![Die beiden Figuren auf dem Sofa vor dem Fernsehbild, freigestellte Modellansicht](filmabend.jpg)
 
@@ -88,7 +115,7 @@ Der Film läuft bei normalem Tempo 20 Sekunden. Mit **Großbild** kannst du ihn 
 
 ### Ein Snack auf dem Sofa
 
-Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Snack auswählen** oder **Tagesablauf → Snack zubereiten** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur öffnet die Tür, nimmt die vorbereiteten Häppchen heraus, richtet sie auf der Arbeitsfläche an und trägt den Teller zum Sofa. Dort isst sie drei Bissen.
+Blende die Figuren ein, tippe auf ein Porträt und dann auf den **Kühlschrank**. Über **Mit Figuren → Snack auswählen** oder **Tagesablauf → Snack zubereiten** bestellst du **Obstspieße**, **Käsebrote** oder **Gurkentaler**. Die Figur öffnet die Tür, nimmt die vorbereiteten Häppchen heraus, richtet sie auf der Arbeitsfläche an und trägt den Teller zum Sofa. Dort isst sie drei Bissen.
 
 Wähle **Kamerawinkel → Kühlschrank aus der Nähe**, um die Handgriffe zu sehen. Wenn beide Figuren einen Snack möchten, nutzen sie den Kühlschrank nacheinander. Du kannst einen Auftrag einzeln abbrechen. Die gemeinsamen Mahlzeiten am Esstisch bleiben im Vorrat.
 
@@ -96,13 +123,13 @@ Wähle **Kamerawinkel → Kühlschrank aus der Nähe**, um die Handgriffe zu seh
 
 ![Käsebrote auf dem Sofa, zwei freigestellte Modellansichten](snacks.jpg)
 
-Bei ausgeblendeten Figuren öffnet der Kühlschrank im Knetmodus weiterhin die **Date-Ideen**. Ältere Spielstände mit einem begonnenen Snack setzen die Aktion direkt am Sofa fort.
+Am Kühlschrank kannst du jederzeit **Date-Ideen** oder **Kochideen** öffnen. Ältere Spielstände mit einem begonnenen Snack setzen die Aktion direkt am Sofa fort.
 
 ### Kochen und zusammen essen
 
 Über **Kamerawinkel** kommst du direkt zu **Beide Kochplätze**, **Herd von oben**, **Backofen von der Seite** und **Esstisch aus der Nähe**. Mit den Figuren kannst du die passenden Ansichten auch am Herd und am servierten Essen auswählen. Ziehen oder Zoomen gibt dir die freie Steuerung zurück. Mit **0** geht es zur Übersicht.
 
-Tippe in **Traumleben** auf den Herd und dann auf **Rezept auswählen**. In der klassischen Wohnung blendest du vorher die Figuren ein. Wähle eine Kategorie, öffne das Rezept und tippe auf **Dieses Rezept zusammen kochen**. Du kannst auch über **Kochideen** oder **Überrasch uns** zur passenden Rezeptseite kommen. Auf der Insel und bei ausgeblendeten Figuren kannst du weiterhin alle Rezepte lesen.
+Tippe auf den Herd und dann auf **Kochideen**. Wähle eine Kategorie und öffne das Rezept. Über **Überrasch uns** kannst du dir auch ein Gericht vorschlagen lassen. Alle Rezepte lassen sich ohne Figuren lesen. Wenn ihr gemeinsam kochen möchtet, blendet in einer der beiden Wohnungen die Figuren ein und wählt auf der Rezeptseite **Dieses Rezept zusammen kochen**.
 
 ![Die zwölf Gerichte in der Reihenfolge der Kochideen, Software-Rendering](rezepte.jpg)
 
@@ -130,7 +157,7 @@ Eine kleinere Figur bekommt beim Rühren automatisch eine passende Stufe.
 
 ![Kleine Figur auf der Küchenstufe, freigestellte Modellansicht](stufe.jpg)
 
-Für die bisherige Suppe mit Salat wähle am Herd oder über die Uhr **Zusammen kochen**. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
+Für die bisherige Suppe mit Salat wähle am Herd **Mit Figuren → Zusammen kochen** oder starte die Aktion über die Uhr. Eine Figur rührt im Topf, die zweite bereitet Salat zu. Das einzelne **Kochen** bleibt eine Aktivität für eine Person.
 
 ![Die beiden Kochplätze in der neuen Küche von Traumleben](kochen.jpg)
 
@@ -146,7 +173,7 @@ Ist der Esstisch frei, tragen beide Figuren je eine Portion dorthin und stellen 
 
 ![Auf dem Weg zum Tisch und beim Abstellen der Teller, freigestellte Modellansichten](servieren.jpg)
 
-Tippe auf das angerichtete Essen, den Herd oder die Uhr und wähle **Zusammen essen**. Die beiden treten an ihre Plätze, setzen sich und rücken die Stühle heran.
+Tippe auf das angerichtete Essen oder den Herd und wähle **Mit Figuren → Zusammen essen**. Auch über die Uhr kannst du das Essen starten. Die beiden treten an ihre Plätze, setzen sich und rücken die Stühle heran.
 
 ![Das Hinsetzen in drei Phasen, freigestellte Modellansichten](sitzen.jpg)
 
@@ -168,7 +195,7 @@ Wenn ihr mehrere Gerichte vorbereitet, esst ihr sie in der Reihenfolge der Zuber
 
 ![Blockabenteuer im Browser](block.jpg)
 
-**Blockabenteuer** öffnet die Inselübersicht. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
+**Blockabenteuer** öffnet die Inselübersicht. Hier könnt ihr bereits die Gegenstände in der Wohnung antippen. Über **Erkunden** steuerst du eine Figur. Ziehe zum Umschauen und richte das Fadenkreuz auf eine Fläche. Wähle **Benutzen**, **Bauen** oder **Abbauen** und tippe in die Szene oder drücke **E**. **Hilfe → Zum Eingang** bringt dich bei Bedarf wieder in die Wohnung.
 
 | Eingabe | Funktion |
 | --- | --- |
@@ -212,6 +239,8 @@ Die beiden Wohnungen behalten ihre eigenen Aktionsfolgen und fertigen Mahlzeiten
 Unter **Welten → Spielstände** gibt es drei Plätze und den vorherigen automatisch gesicherten Stand. Vor einem Browser- oder Gerätewechsel eine Datei exportieren. Nur eigene Spielstände importieren. Speicherstände gelten pro Browser und Adresse einschließlich Port. Beispielsweise sind GitHub Pages und ein lokaler Server voneinander getrennt. Persönliche Bilder, eigene Album-Uploads, Musik und Anmeldedaten sind nicht Teil der JSON-Datei. Ein Wechsel des Servers überträgt diese Inhalte nicht. Beim Löschen der Browserdaten können lokale Spielstände und lokale Album-Uploads verloren gehen.
 
 ## Optionaler gemeinsamer Bauraum
+
+Der Bauraum ist ein eigenes Programm für die Insel. Für den Passwortschutz der gesamten Wohnung folgt der [Anleitung für die private App](../../PRIVAT.md).
 
 Die statische Startseite baut keine Verbindung zum Bauraum auf. Für gemeinsames Bauen läuft ein eigener Python-Prozess. Er stellt die Spielseite einschließlich der vorhandenen Projektmedien für eingeladene Personen bereit. **Den Einladungslink nur direkt mit der zweiten Person teilen.** Er gewährt Zugriff auf die Projektmedien. Keine Portfreigabe im Router einrichten. Das Fenster mit dem Server zum Schluss mit Strg+C schließen.
 

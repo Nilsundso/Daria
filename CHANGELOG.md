@@ -107,3 +107,16 @@
 - [cb0a76d6](https://github.com/Nilsundso/Daria/commit/cb0a76d6a38382b02875e964132faec4f08bf9df) stellt über `python3 tools/vorschau.py` eine lokale Vorschau mit MP3-Teilabrufen bereit. Dafür wird der bereits vorhandene Dateihandler des Bauraums genutzt.
 - [738ab91c](https://github.com/Nilsundso/Daria/commit/738ab91c3296603ae45d0b93e1ccd45d4bdb1495) korrigiert die Ellbogenführung beim Rühren und ergänzt die Ansicht **Beide Kochplätze**. Der Geometrietest misst jetzt auch die Position des Ellbogens.
 - [3a8f09d9](https://github.com/Nilsundso/Daria/commit/3a8f09d9c398eef6ba11ca8e067d81040ff1bd7e) aktualisiert die drei Vorschauen der Weltenauswahl. 59 [Browserbilder](docs/welten/browser) zeigen die beiden Wohnungen, Editor, Insel und Interaktionen. [Spielen](docs/welten/SPIELEN.md#lesen-und-tanzen) · [Prüfergebnisse und Grenzen](TEST_REPORT.md#webgl-im-browser)
+
+## 1. Januar 2027 · Neuer Auftrag
+
+- Die Arbeiten bis [12308046](https://github.com/Nilsundso/Daria/commit/123080467b8a6781c22ea817eb33dbd32f384598) umfassen Gesichtsausdrücke, Aktionen am verschiebbaren Bett, getrennte Decken und die Rückkehr aus der Blockwelt. Die zugehörigen Prüfungen sind in die aktuelle Testfolge aufgenommen.
+- [36581c24](https://github.com/Nilsundso/Daria/commit/36581c2465148c3ac01d7d0f5707a64588124544) priorisiert im [Master-Prompt](MASTER_PROMPT.md) den direkten Zugang zu persönlichen Inhalten in drei eigenständigen Stilen. Die früheren Phasen bleiben verfügbar. Der [Startprompt](STARTPROMPT.md) enthält den Auftrag für einen neuen Chat. Im Master-Prompt können Daria und Nils eigene Wünsche ergänzen.
+
+## 2. Januar 2027 · Die Wohnung als Oberfläche und private App
+
+- [e7feb065](https://github.com/Nilsundso/Daria/commit/e7feb0659fab73ded25fedfd94033b6574222ce5) öffnet persönliche Aktionen direkt am Objekt, auf kleinen Bildschirmen am unteren Rand. Die Figurenaktionen bleiben freiwillig. In Traumleben liegen die Porträts am Bildrand. Blockabenteuer bekommt eine kontrastreichere Werkzeugleiste. Die sieben persönlichen Funktionsblöcke führen im Modus „Benutzen“ direkt zum Inhalt.
+- Das Knetsofa hat neue Polster, eine Decke, kleine persönliche Details und zwei antippbare Tierkissen. **Kamerawinkel → Sofa aus der Nähe** funktioniert auch nach dem Umstellen.
+- [43a1ae49](https://github.com/Nilsundso/Daria/commit/43a1ae495645e6de94915e516a5607705f5e1fea) dokumentiert die Änderungen mit [Browserbildern der drei Stile](docs/welten/SPIELEN.md#direkt-in-der-wohnung).
+- [282ec136](https://github.com/Nilsundso/Daria/commit/282ec136679d2a5185030048fdc4cc6aeaeef8e2) ergänzt die Web-App, eigene Symbole, Installationshilfe, Updateprüfung und Sicherung vor dem Aktualisieren. Der zusätzliche private Server prüft auch Medienaufrufe und Unterseiten. Er unterstützt HTTPS im Heimnetz, zeitlich begrenzte Sitzungen, Abmeldung und eine Begrenzung der Anmeldeversuche.
+- [Einrichtung und Grenzen](PRIVAT.md) · [Prüfergebnisse](TEST_REPORT.md#wohnung-als-oberfläche) · [Nächster Arbeitsschritt](DEVELOPMENT_STATUS.md#bei-weiter). Die öffentliche Website und die Sichtbarkeit des Projekts blieben unverändert.
